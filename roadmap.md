@@ -14,3 +14,4 @@
 - [x] Fjerne unødvendig luft i toppen av seleksjons- og mutasjonsboksene
 - [x] Flytte forklaringane til eit info-ikon rett etter titlane de høyrer til
 - [x] Gjemme parametrlista og felt som dukkar opp ved drift/genflyt bak sammanslåtte boksar
+- [x] La drift- og genflyt-avkryssingane bruke heile breidda og flytte køyr/tilbakestill-knappane nedanfor

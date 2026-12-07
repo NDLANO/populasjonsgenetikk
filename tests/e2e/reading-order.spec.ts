@@ -128,3 +128,17 @@ for (const [lang, t] of langs) {
     expect(axe.violations).toEqual([]);
   });
 }
+
+for (const [lang, t] of langs) {
+  test(`tabellen har egen side (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    await page.getByRole("button", { name: t.tableToggle }).click();
+    await expect(page.getByRole("heading", { name: t.tableCaption })).toBeVisible();
+    await expect(page.getByRole("table")).toBeVisible();
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(axe.violations).toEqual([]);
+    await page.getByRole("button", { name: t.backToResults }).click();
+    await expect(page.getByRole("heading", { name: t.resultsHeading, exact: true })).toBeVisible();
+  });
+}

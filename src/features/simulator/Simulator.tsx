@@ -268,7 +268,7 @@ function Info({ summary, children }: { summary: string; children: ReactNode }) {
 export function Simulator({ lang }: { lang: Lang }) {
   const t = translator(lang);
   const fmt = (x: number, d = 3) => formatNumber(lang, x, d);
-  const [page, setPage] = useState<"settings" | "results">("settings");
+  const [page, setPage] = useState<"settings" | "results" | "table">("settings");
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [run, setRun] = useState<{ settings: Settings; result: SimResult } | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -421,8 +421,12 @@ export function Simulator({ lang }: { lang: Lang }) {
   const navBtn = (target: "settings" | "results", label: string) => (
     <Button
       type="button"
-      variant={page === target ? "default" : "secondary"}
-      aria-current={page === target ? "page" : undefined}
+      variant={
+        page === target || (page === "table" && target === "results") ? "default" : "secondary"
+      }
+      aria-current={
+        page === target || (page === "table" && target === "results") ? "page" : undefined
+      }
       onClick={() => setPage(target)}
     >
       {label}
@@ -719,6 +723,59 @@ export function Simulator({ lang }: { lang: Lang }) {
                 </div>
               </div>
             </section>
+          ) : page === "table" && run ? (
+            <section aria-labelledby="table-h" className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="table-h" className="text-xl font-semibold">
+                  {t("tableCaption")}
+                </h2>
+                <Button type="button" variant="outline" onClick={() => setPage("results")}>
+                  {t("backToResults")}
+                </Button>
+              </div>
+              <table className="mt-2 w-full max-w-md border-collapse text-sm">
+                <caption className="sr-only">{t("tableCaption")}</caption>
+                <thead>
+                  <tr>
+                    <th
+                      scope="col"
+                      className="border-b border-border px-2 py-1 text-left font-semibold"
+                    >
+                      {t("axisGeneration")}
+                    </th>
+                    {series.map((name) => (
+                      <th
+                        key={name}
+                        scope="col"
+                        className="border-b border-border px-2 py-1 text-right font-semibold"
+                      >
+                        {name}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sampleRows(chartData, 40).map((row) => (
+                    <tr key={row["g"] ?? 0}>
+                      <th
+                        scope="row"
+                        className="border-b border-border px-2 py-1 text-left font-normal"
+                      >
+                        {row["g"] ?? 0}
+                      </th>
+                      {series.map((name, k) => (
+                        <td
+                          key={name}
+                          className="border-b border-border px-2 py-1 text-right tabular-nums"
+                        >
+                          {fmt(row[`s${k}`] ?? 0)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
           ) : (
             <section aria-labelledby="results-h" className="space-y-4">
               <h2 id="results-h" className="text-xl font-semibold">
@@ -803,53 +860,14 @@ export function Simulator({ lang }: { lang: Lang }) {
                       </ul>
                     </section>
 
-                    <details className="mt-3 text-sm">
-                      <summary className="flex min-h-11 cursor-pointer items-center text-(--colors-text-link) underline">
-                        {t("tableToggle")}
-                      </summary>
-                      <table className="mt-2 w-full max-w-md border-collapse text-sm">
-                        <caption className="sr-only">{t("tableCaption")}</caption>
-                        <thead>
-                          <tr>
-                            <th
-                              scope="col"
-                              className="border-b border-border px-2 py-1 text-left font-semibold"
-                            >
-                              {t("axisGeneration")}
-                            </th>
-                            {series.map((name) => (
-                              <th
-                                key={name}
-                                scope="col"
-                                className="border-b border-border px-2 py-1 text-right font-semibold"
-                              >
-                                {name}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {sampleRows(chartData, 40).map((row) => (
-                            <tr key={row["g"] ?? 0}>
-                              <th
-                                scope="row"
-                                className="border-b border-border px-2 py-1 text-left font-normal"
-                              >
-                                {row["g"] ?? 0}
-                              </th>
-                              {series.map((name, k) => (
-                                <td
-                                  key={name}
-                                  className="border-b border-border px-2 py-1 text-right tabular-nums"
-                                >
-                                  {fmt(row[`s${k}`] ?? 0)}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </details>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="mt-3"
+                      onClick={() => setPage("table")}
+                    >
+                      {t("tableToggle")}
+                    </Button>
                   </figure>
 
                   <Button type="button" variant="outline" onClick={extend}>

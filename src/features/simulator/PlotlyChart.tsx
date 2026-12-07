@@ -82,6 +82,12 @@ export function PlotlyChart(props: Props) {
           paper_bgcolor: "rgba(0,0,0,0)",
           plot_bgcolor: "rgba(0,0,0,0)",
           font,
+          // Forklaringsboksen ved peking får ugjennomsiktig bakgrunn, så linjene under ikke skjuler teksten.
+          hoverlabel: {
+            bgcolor: tokenColor("--colors-background-default", "#FFFFFF"),
+            bordercolor: tokenColor("--colors-stroke-default", "#71717A"),
+            font,
+          },
           xaxis: {
             title: { text: xTitle, font },
             range: [0, lastGen],

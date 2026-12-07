@@ -19,3 +19,5 @@
 - [x] Samanlikne leserekkefølgje med originalen (johanrei78.github.io/populasjonsgenetikkweb)
 - [x] Fast høyde: drift- og genflytinnstillinger i modale vinduer
 - [x] Marker felt som har feil
+- [x] Tabell med alle tall på egen resultatside
+- [x] Hvit bakgrunn på forklaringen i grafen

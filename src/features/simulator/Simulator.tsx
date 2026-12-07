@@ -441,7 +441,7 @@ export function Simulator({ lang }: { lang: Lang }) {
 
   return (
     <EmptyFieldsContext.Provider value={emptyCtx}>
-      <div className="relative mx-auto max-w-5xl px-4 pb-2 pt-14">
+      <div className="relative pt-12">
         <header className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1 basis-80 space-y-1">
             <h1 className="break-words text-2xl font-bold text-(--colors-text-strong)">
@@ -912,7 +912,7 @@ export function Simulator({ lang }: { lang: Lang }) {
 
                   {/* Parameterane opnast i ei lita luke nede til høgre, som lisensluka oppe. */}
                   <div
-                    className="fixed right-3 bottom-3 z-10 flex flex-col-reverse items-end gap-2"
+                    className="fixed right-0 bottom-0 z-10 flex flex-col-reverse items-end gap-2"
                     onKeyDown={(e) => {
                       if (e.key === "Escape" && paramsOpen) {
                         setParamsOpen(false);
@@ -992,7 +992,7 @@ export function Simulator({ lang }: { lang: Lang }) {
           og lisensluken opnar seg under dei.
         */}
         <aside
-          className="absolute top-3 right-3 z-10 flex flex-col items-end gap-2"
+          className="absolute inset-x-0 top-0 z-10 flex flex-col items-end gap-2"
           aria-label={t("topBarLabel")}
           onKeyDown={(e) => {
             if (e.key === "Escape" && licenseOpen) {
@@ -1001,7 +1001,9 @@ export function Simulator({ lang }: { lang: Lang }) {
             }
           }}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2">
+            {/* Farga strek markerer kvar simuleringa startar i artikkelen. */}
+            <div aria-hidden="true" className="h-1 flex-1 bg-primary" />
             <nav aria-label={t("language")} className="flex gap-2 text-sm">
               <a
                 href="?lang=nb"

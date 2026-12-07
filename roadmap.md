@@ -26,3 +26,4 @@
 - [x] Parametere som liten boks nederst til høyre (som ©-knappen)
 - [x] Resultatsiden omtrent like høy som innstillingene (fast iframe-høyde)
 - [ ] Tilpasse til artikkelbredde ca. 600 px (venter på avklaring)
+- [x] Fjerne ytre marg og legge farget startlinje i toppen

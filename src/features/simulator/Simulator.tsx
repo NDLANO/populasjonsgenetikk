@@ -461,7 +461,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               <h2 id="settings-h" className="sr-only">
                 {t("settingsHeading")}
               </h2>
-              <div className="grid items-start gap-3 sm:grid-cols-2 md:grid-cols-4">
+              <div className="grid grid-cols-2 items-start gap-3 md:grid-cols-4">
                 <NumberField
                   label={t("generations")}
                   value={s.generations}
@@ -487,9 +487,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                     ))}
                   </div>
                 </fieldset>
-                <fieldset className="min-w-0 md:col-span-2">
+                <fieldset className="col-span-2 min-w-0">
                   <legend className="text-sm font-semibold">{t("startFreq")}</legend>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid grid-cols-2 gap-2">
                     {pops.map((i) => (
                       <NumberField
                         key={i}
@@ -509,7 +509,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                 </fieldset>
               </div>
 
-              <div className="grid items-start gap-3 md:grid-cols-2">
+              <div className="grid items-start gap-3 xs:grid-cols-2">
                 <div className={box} role="group" aria-labelledby="selection-h">
                   <div className="flex flex-wrap items-center gap-x-1">
                     <h3 id="selection-h" className="text-base font-semibold text-foreground">
@@ -523,7 +523,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                         {s.numPops === 2 && (
                           <h4 className="font-semibold">{t("population", { n: pop + 1 })}</h4>
                         )}
-                        <div className="grid gap-2 sm:grid-cols-3">
+                        <div className="grid grid-cols-3 gap-2">
                           {([0, 1, 2] as const).map((g) => (
                             <NumberField
                               key={g}
@@ -549,7 +549,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     </h3>
                     <Info summary={t("explain")}>{t("mutationHelp")}</Info>
                   </div>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <NumberField
                       label={t("mu")}
                       value={s.mu}
@@ -571,7 +571,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               </div>
 
               <div className="space-y-3">
-                <div className="grid items-start gap-3 md:grid-cols-2">
+                <div className="grid items-start gap-3 xs:grid-cols-2">
                   <section aria-label={t("drift")}>
                     <div className="flex flex-wrap items-center gap-x-1">
                       <Check
@@ -817,7 +817,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <figcaption className="mb-1 font-semibold">
                       {t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}
                     </figcaption>
-                    <div className={multi ? "grid gap-2 sm:grid-cols-2" : undefined}>
+                    <div className={multi ? "grid grid-cols-2 gap-2" : undefined}>
                       {Array.from({ length: run.settings.numPops }, (_, i) => (
                         <div key={i}>
                           {multi && (

@@ -11,6 +11,11 @@
 @import "./design-system/ndla-designsystem-2be42c/styles.css";
 @source "../src";
 
+/* Eige brytepunkt for smale NDLA-artiklar (ca. 600 px): to kolonnar frå 480 px. */
+@theme {
+  --breakpoint-xs: 30rem;
+}
+
 /*
  * Satoshi er NDLAs font og lastar lokalt, slik at appen ikkje kontaktar
  * eksterne fonttenester. Éi variabel fil dekker alle vektene 300–900, og

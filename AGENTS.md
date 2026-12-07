@@ -356,8 +356,8 @@ Bruk dette formatet: **STOPP: [hva] – [hvorfor] – [mulige alternativer]**
 ```
 Prosjekt:
 Formål (én setning):
-Fag og kompetansemål (LK20):
-Målgruppe:
+Fag og kompetansemål (LK20): Biologi 2 (Vg3, studieforberedende). Kompetansemål: ikke avklart ennå.
+Målgruppe: Elever i Biologi 2 og læreren deres.
 Ansvarlig hos NDLA:
 Produksjons-URL og hosting:
 Tillatte innbyggere (frame-ancestors):

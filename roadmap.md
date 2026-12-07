@@ -17,3 +17,5 @@
 - [x] La drift- og genflyt-avkryssingane bruke heile breidda og flytte køyr/tilbakestill-knappane nedanfor
 - [x] Plassere migrasjonsboksen til høgre for genetisk drift
 - [x] Samanlikne leserekkefølgje med originalen (johanrei78.github.io/populasjonsgenetikkweb)
+- [ ] Fast høyde: drift- og genflytinnstillinger i modale vinduer
+- [x] Marker felt som har feil

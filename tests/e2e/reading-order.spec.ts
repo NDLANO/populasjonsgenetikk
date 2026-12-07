@@ -105,3 +105,16 @@ for (const [lang, t] of langs) {
     });
   });
 }
+
+for (const [lang, t] of langs) {
+  test(`felt med feil blir markert (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await page.getByRole("checkbox", { name: t.useMigration }).click();
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    for (const name of [t.m12, t.m21]) {
+      const field = page.getByRole("spinbutton", { name });
+      await expect(field).toHaveAttribute("aria-invalid", "true");
+      await expect(field).toHaveAccessibleDescription(t.errSeeSummary);
+    }
+  });
+}

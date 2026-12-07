@@ -21,7 +21,14 @@ import {
   Input,
 } from "@/design-system/ndla-designsystem-2be42c";
 import { formatNumber, translator, type Lang, type TextKey } from "@/i18n/i18n";
-import { genotypesFrom, simulate, validate, type SimParams, type SimResult } from "./model";
+import {
+  genotypesFrom,
+  simulate,
+  validate,
+  type SimParams,
+  type SimResult,
+  type ValidationError,
+} from "./model";
 
 type Settings = {
   generations: number;
@@ -99,8 +106,16 @@ const box = "min-w-0 space-y-2 rounded-md border border-border bg-card px-3 pt-1
 const help = "text-sm text-muted-foreground";
 
 // Tomme tallfelt meldes hit, slik at simuleringen ikke kjører med en stille 0 (feil i originalen).
-type EmptyFields = { report: (id: string, label: string, empty: boolean) => void; message: string };
-const EmptyFieldsContext = createContext<EmptyFields>({ report: () => {}, message: "" });
+type EmptyFields = {
+  report: (id: string, label: string, empty: boolean) => void;
+  message: string;
+  ruleMessage: string;
+};
+const EmptyFieldsContext = createContext<EmptyFields>({
+  report: () => {},
+  message: "",
+  ruleMessage: "",
+});
 
 function NumberField(props: {
   label: string;
@@ -110,12 +125,15 @@ function NumberField(props: {
   step: number;
   onChange: (v: number) => void;
   help?: ReactNode;
+  /** Feltet inngår i en feil fra valideringen (for eksempel begge migrasjonsrater 0). */
+  invalid?: boolean;
 }) {
   const id = useId();
   const errId = `${id}-err`;
-  const { report, message } = useContext(EmptyFieldsContext);
+  const { report, message, ruleMessage } = useContext(EmptyFieldsContext);
   const [text, setText] = useState(String(props.value));
   const empty = text.trim() === "" || Number.isNaN(Number(text));
+  const invalid = empty || !!props.invalid;
 
   // Hold teksten i takt med verdien når den endres utenfra (for eksempel Tilbakestill).
   useEffect(() => {
@@ -143,8 +161,8 @@ function NumberField(props: {
         min={props.min}
         max={props.max}
         step={props.step}
-        aria-invalid={empty || undefined}
-        aria-describedby={empty ? errId : undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? errId : undefined}
         onChange={(e) => {
           setText(e.target.value);
           const v = Number(e.target.value);
@@ -153,9 +171,9 @@ function NumberField(props: {
           props.onChange(Math.min(hi, Math.max(props.min, v)));
         }}
       />
-      {empty && (
+      {invalid && (
         <p id={errId} className="mt-1 text-sm font-medium text-(--colors-text-error)">
-          {message}
+          {empty ? message : ruleMessage}
         </p>
       )}
     </div>
@@ -202,12 +220,16 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [run, setRun] = useState<{ settings: Settings; result: SimResult } | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  // Valideringsfeil fra siste forsøk, brukt til å markere feltene de gjelder.
+  const [ruleErrors, setRuleErrors] = useState<ValidationError[]>([]);
+  const bad = (e: ValidationError) => ruleErrors.includes(e);
   // Ny nøkkel ved Tilbakestill, slik at også tomme felt fylles på nytt.
   const [resetCount, setResetCount] = useState(0);
   const [emptyFields, setEmptyFields] = useState<Record<string, string>>({});
   const emptyCtx = useMemo<EmptyFields>(
     () => ({
       message: t("errEmptyField"),
+      ruleMessage: t("errSeeSummary"),
       report: (id, label, isEmpty) =>
         setEmptyFields((prev) => {
           if (isEmpty === id in prev && (!isEmpty || prev[id] === label)) return prev;
@@ -245,10 +267,9 @@ export function Simulator({ lang }: { lang: Lang }) {
 
   function runSimulation() {
     const params = toParams(s);
-    const errs = [
-      ...emptyErrors,
-      ...validate(params, s.numPops === 2 && s.useMigration).map((e) => t(`err_${e}` as TextKey)),
-    ];
+    const rules = validate(params, s.numPops === 2 && s.useMigration);
+    const errs = [...emptyErrors, ...rules.map((e) => t(`err_${e}` as TextKey))];
+    setRuleErrors(rules);
     setErrors(errs);
     if (errs.length > 0) return;
     setRun({ settings: s, result: simulate(params) });
@@ -446,6 +467,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                               key={g}
                               label={t("fitness", { g: GENOTYPES[g] })}
                               value={s.fitness[pop][g]}
+                              invalid={bad(pop === 0 ? "fitnessPop1" : "fitnessPop2")}
                               min={0}
                               max={10}
                               step={0.01}
@@ -499,7 +521,15 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <Info summary={t("explain")}>{t("driftHelp")}</Info>
                     </div>
                     {s.useDrift && (
-                      <details className="ms-3 border-s border-border ps-3">
+                      <details
+                        className="ms-3 border-s border-border ps-3"
+                        open={
+                          bad("bottleneckStart") ||
+                          bad("bottleneckDuration") ||
+                          bad("bottleneckSize") ||
+                          undefined
+                        }
+                      >
                         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-(--colors-text-link) underline">
                           {t("driftSettings")}
                         </summary>
@@ -525,6 +555,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                   <NumberField
                                     label={t("bottleneckStart")}
                                     value={s.bStart}
+                                    invalid={bad("bottleneckStart")}
                                     min={1}
                                     step={1}
                                     onChange={(v) => set("bStart", Math.round(v))}
@@ -532,6 +563,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                   <NumberField
                                     label={t("bottleneckDuration")}
                                     value={s.bDuration}
+                                    invalid={bad("bottleneckDuration")}
                                     min={1}
                                     step={1}
                                     onChange={(v) => set("bDuration", Math.round(v))}
@@ -539,6 +571,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                   <NumberField
                                     label={t("bottleneckSize")}
                                     value={s.bSize}
+                                    invalid={bad("bottleneckSize")}
                                     min={2}
                                     max={10000}
                                     step={1}
@@ -571,7 +604,10 @@ export function Simulator({ lang }: { lang: Lang }) {
                           <Info summary={t("explain")}>{t("migrationHelp")}</Info>
                         </div>
                         {s.useMigration && (
-                          <details className="ms-3 border-s border-border ps-3">
+                          <details
+                            className="ms-3 border-s border-border ps-3"
+                            open={bad("migrationZero") || undefined}
+                          >
                             <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-(--colors-text-link) underline">
                               {t("migrationSettings")}
                             </summary>
@@ -579,6 +615,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                               <NumberField
                                 label={t("m12")}
                                 value={s.m12}
+                                invalid={bad("migrationZero")}
                                 min={0}
                                 max={1}
                                 step={0.01}
@@ -587,6 +624,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                               <NumberField
                                 label={t("m21")}
                                 value={s.m21}
+                                invalid={bad("migrationZero")}
                                 min={0}
                                 max={1}
                                 step={0.01}
@@ -623,6 +661,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     onClick={() => {
                       setS(DEFAULTS);
                       setErrors([]);
+                      setRuleErrors([]);
                       setResetCount((n) => n + 1);
                     }}
                   >

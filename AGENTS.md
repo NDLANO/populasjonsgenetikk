@@ -354,17 +354,17 @@ Bruk dette formatet: **STOPP: [hva] – [hvorfor] – [mulige alternativer]**
 ## 13. Prosjektspesifikt (fylles ut per repo)
 
 ```
-Prosjekt:
-Formål (én setning):
+Prosjekt: Evolusjonssimulator (populasjonsgenetikk)
+Formål (én setning): Elevene utforsker hvordan seleksjon, mutasjon, genetisk drift og genflyt endrer allel- og genotypefrekvenser. Gjenskapt fra github.com/johanrei78/populasjonsgenetikkweb.
 Fag og kompetansemål (LK20): Biologi 2 (Vg3, studieforberedende). Kompetansemål: ikke avklart ennå.
 Målgruppe: Elever i Biologi 2 og læreren deres.
 Ansvarlig hos NDLA:
 Produksjons-URL og hosting:
 Tillatte innbyggere (frame-ancestors):
-Hvordan appen får målform (nb/nn):
-Behandler appen personopplysninger?   Nei / Ja: lenke til DPIA
-Godkjent KI-tjeneste (hvis noen):
-Avvik fra standarden (begrunnelse og hvem som godkjente):
+Hvordan appen får målform (nb/nn): ?lang=nb|nn, bokmål som standard (midlertidig, til avklart med NDLA).
+Behandler appen personopplysninger?   Nei
+Godkjent KI-tjeneste (hvis noen): Ingen. Appen bruker ikke KI.
+Avvik fra standarden (begrunnelse og hvem som godkjente): IKKE GODKJENT ENNÅ. Prototypen i Lovable bruker TanStack Start (SSR), Tailwind/shadcn med NDLA-tokens fra @ndla/preset-panda (kopiert til src/styles/ndla-preset-panda.css), recharts i stedet for Plotly fra CDN, og bun. Fonten Satoshi er ikke lagt inn (lisens uavklart), så reservefonten Helvetica/Arial vises.
 Andre kommandoer:
 ```
 

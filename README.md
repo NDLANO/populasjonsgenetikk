@@ -1,24 +1,30 @@
-# Populasjonsgenetikk
+# Evolusjonssimulator – populasjonsgenetikk (NDLA, Biologi 2)
 
-Vi skal lage en app om populasjonsgenetikk for NDLA. Vi starter med å legge inn agents.md som er harnessen du skal følge.
+Interaktiv simulator der elevene undersøker hvordan naturlig seleksjon, mutasjon, genetisk drift (med flaskehals) og genflyt mellom to populasjoner endrer allel- og genotypefrekvenser over generasjoner. Alt regnes ut i nettleseren. Appen har ingen innlogging, lagrer ingenting og kontakter ingen andre nettsteder.
 
-This project was built with [Lovable](https://lovable.dev).
+Bygger på [populasjonsgenetikkweb](https://github.com/johanrei78/populasjonsgenetikkweb) av johanrei78.
 
-## Build with Lovable
+## Kompetansemål (LK20)
+Biologi 2. TODO: lim inn de konkrete kompetansemålene.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/554c44e3-8363-407b-87d8-d6b3077a260d).
+## Lærerveiledning
+1. La elevene kjøre simuleringen med lik fitness og ingen andre krefter. Frekvensene endrer seg ikke (Hardy–Weinberg-likevekt).
+2. Endre én mekanisme om gangen, for eksempel lavere fitness for A₂A₂. Spør: hvorfor endrer frekvensen seg, og hvor fort?
+3. Slå på genetisk drift og sammenlign N = 20 med N = 1000. Kjør flere ganger: resultatet blir forskjellig hver gang.
+4. Prøv en flaskehals, og to populasjoner med og uten genflyt.
+Bruk «Les av» for å finne tall for en bestemt generasjon (regneferdigheter).
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Modell
+For hver generasjon: seleksjon (p' = (p²·w₁₁ + pq·w₁₂) / w̄) → mutasjon (p(1−μ) + (1−p)ν) → drift (binomisk trekning av 2N alleler) → genflyt. Koden ligger i `src/features/simulator/model.ts`.
 
-## Development
+## Kjøring
+`bun run dev`, `bun run test`, `bun run build`.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Åpne punkter
+- `TODO(nn-språkvask)`: `src/i18n/nn.json` må språkvaskes av et menneske.
+- `TODO(fagsjekk)`: forklaringstekstene må sjekkes av en fagperson.
+- Avvikene fra NDLAs tekniske standard er listet i AGENTS.md, seksjon 13.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Lisenser og kreditering
+- NDLAs designtokens: @ndla/preset-panda, GPL-3.0.
+- Grafer: recharts (MIT).

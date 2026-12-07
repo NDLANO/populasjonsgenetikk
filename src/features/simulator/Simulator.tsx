@@ -10,6 +10,7 @@ import {
 import { PlotlyChart } from "./PlotlyChart";
 import { sampleRows } from "./chart";
 
+import { Button, Checkbox, Input } from "@/design-system/ndla-designsystem-2be42c";
 import { formatNumber, translator, type Lang, type TextKey } from "@/i18n/i18n";
 import { genotypesFrom, simulate, validate, type SimParams, type SimResult } from "./model";
 
@@ -88,12 +89,6 @@ function toParams(s: Settings, generations = s.generations): SimParams {
 const fieldset = "rounded-md border border-border bg-card p-4 space-y-3 min-w-0";
 const legend = "px-1 text-lg font-semibold text-foreground";
 const help = "text-sm text-muted-foreground";
-const input =
-  "mt-1 block w-full max-w-40 rounded-sm border border-input bg-background px-3 py-2 text-base text-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring";
-const btn =
-  "inline-flex min-h-11 items-center justify-center rounded-md px-5 py-2 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring";
-const btnPrimary = `${btn} bg-primary text-primary-foreground hover:bg-(--colors-surface-action-hover)`;
-const btnSecondary = `${btn} border border-primary bg-background text-secondary-foreground hover:bg-secondary`;
 
 // Tomme tallfelt meldes hit, slik at simuleringen ikke kjører med en stille 0 (feil i originalen).
 type EmptyFields = { report: (id: string, label: string, empty: boolean) => void; message: string };
@@ -132,10 +127,10 @@ function NumberField(props: {
         {props.label}
       </label>
       {props.help}
-      <input
+      <Input
         id={id}
         type="number"
-        className={`${input} ${empty ? "border-2 border-(--colors-stroke-error)" : ""}`}
+        className="mt-1 max-w-40"
         value={text}
         min={props.min}
         max={props.max}
@@ -162,12 +157,7 @@ function NumberField(props: {
 function Check(props: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex min-h-11 items-center gap-3 font-medium">
-      <input
-        type="checkbox"
-        className="size-5 accent-(--colors-primary)"
-        checked={props.checked}
-        onChange={(e) => props.onChange(e.target.checked)}
-      />
+      <Checkbox checked={props.checked} onCheckedChange={(v) => props.onChange(v === true)} />
       {props.label}
     </label>
   );
@@ -176,7 +166,9 @@ function Check(props: { label: string; checked: boolean; onChange: (v: boolean) 
 function Info({ summary, children }: { summary: string; children: ReactNode }) {
   return (
     <details className="my-1 text-sm">
-      <summary className="flex min-h-11 cursor-pointer items-center text-(--colors-text-link) underline">{summary}</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center text-(--colors-text-link) underline">
+        {summary}
+      </summary>
       <p className="mt-1 text-muted-foreground">{children}</p>
     </details>
   );
@@ -312,14 +304,14 @@ export function Simulator({ lang }: { lang: Lang }) {
   }
 
   const navBtn = (target: "settings" | "results", label: string) => (
-    <button
+    <Button
       type="button"
+      variant={page === target ? "default" : "secondary"}
       aria-current={page === target ? "page" : undefined}
       onClick={() => setPage(target)}
-      className={`${btn} ${page === target ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent"}`}
     >
       {label}
-    </button>
+    </Button>
   );
 
   return (
@@ -566,12 +558,12 @@ export function Simulator({ lang }: { lang: Lang }) {
               </div>
 
               <div className="flex flex-wrap gap-3">
-                <button type="button" className={btnPrimary} onClick={runSimulation}>
+                <Button type="button" onClick={runSimulation}>
                   {t("run")}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
-                  className={btnSecondary}
+                  variant="outline"
                   onClick={() => {
                     setS(DEFAULTS);
                     setErrors([]);
@@ -579,7 +571,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   }}
                 >
                   {t("reset")}
-                </button>
+                </Button>
               </div>
             </section>
           ) : (
@@ -702,9 +694,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                     </details>
                   </figure>
 
-                  <button type="button" className={btnSecondary} onClick={extend}>
+                  <Button type="button" variant="outline" onClick={extend}>
                     {t("extend")}
-                  </button>
+                  </Button>
 
                   <div className="space-y-2">
                     <h3 className="text-lg font-semibold">{t("readHeading")}</h3>
@@ -717,9 +709,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                         step={1}
                         onChange={(v) => setReadGen(Math.round(v))}
                       />
-                      <button type="button" className={btnPrimary} onClick={readOff}>
+                      <Button type="button" onClick={readOff}>
                         {t("readButton")}
-                      </button>
+                      </Button>
                     </div>
                     <p aria-live="polite">{readout}</p>
                   </div>

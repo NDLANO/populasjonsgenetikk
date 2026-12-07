@@ -32,7 +32,7 @@ describe("graf-grunnlag", () => {
   it("strek-mønster blir berre sett når serien har det", () => {
     const traces = buildTraces(rows, series, fmt);
     expect(traces[0]?.line.dash).toBeUndefined();
-    expect(traces[1]?.line.dash).toEqual([6, 4]);
+    expect(traces[1]?.line.dash).toBe("6px,4px");
   });
 
   it("manglande kolonne blir 0 i staden for hol", () => {

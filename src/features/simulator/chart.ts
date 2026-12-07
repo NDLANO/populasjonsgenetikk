@@ -17,10 +17,15 @@ export type ChartTrace = {
   x: number[];
   y: number[];
   customdata: string[];
-  line: { color: string; width: number; dash?: number[] };
+  line: { color: string; width: number; dash?: string };
   hovertemplate: string;
   showlegend: false;
 };
+
+/** Plotly forstår ikkje tal-lister som strek-mønster, berre tekst som «6px,4px». */
+export function dashString(dash: number[]): string {
+  return dash.map((n) => `${n}px`).join(",");
+}
 
 /** Lagar éin Plotly-linje per serie. Talla i hoverfeltet blir formaterte på målforma. */
 export function buildTraces(
@@ -35,7 +40,7 @@ export function buildTraces(
     x: rows.map((r) => r["g"] ?? 0),
     y: rows.map((r) => r[s.key] ?? 0),
     customdata: rows.map((r) => format(r[s.key] ?? 0)),
-    line: { color: s.color, width: 2.5, ...(s.dash ? { dash: s.dash } : {}) },
+    line: { color: s.color, width: 2.5, ...(s.dash ? { dash: dashString(s.dash) } : {}) },
     hovertemplate: "%{customdata}<extra>%{fullData.name}</extra>",
     showlegend: false,
   }));

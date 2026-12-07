@@ -373,13 +373,16 @@ export function Simulator({ lang }: { lang: Lang }) {
     });
   }, [run, view]);
 
+  const perPop = view === "alleles" ? 1 : GENOTYPES.length;
+  const baseNames: readonly string[] = view === "alleles" ? ["A₁"] : GENOTYPES;
   const plotSeries = useMemo(
     () =>
       series.map((name, k) => {
-        const st = SERIES_STYLE[k % SERIES_STYLE.length] ?? SERIES_STYLE[0]!;
+        // Lik genotype får lik stil i alle populasjonar.
+        const st = SERIES_STYLE[k % perPop] ?? SERIES_STYLE[0]!;
         return { key: `s${k}`, name, token: st.token, fallback: st.fallback, dash: st.dash };
       }),
-    [series],
+    [series, perPop],
   );
 
   // Tekstalternativ til grafen: start, slutt, botn og topp for kvar serie.
@@ -808,19 +811,30 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <figcaption className="mb-1 font-semibold">
                       {t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}
                     </figcaption>
-                    <PlotlyChart
-                      rows={chartData}
-                      series={plotSeries}
-                      xTitle={t("axisGeneration")}
-                      yTitle={t("axisFreq")}
-                      lastGen={lastGen}
-                      format={fmt}
-                      loadingLabel={t("chartLoading")}
-                      failedLabel={t("chartFailed")}
-                    />
+                    <div className={multi ? "grid gap-2 sm:grid-cols-2" : undefined}>
+                      {Array.from({ length: run.settings.numPops }, (_, i) => (
+                        <div key={i}>
+                          {multi && (
+                            <p className="text-center text-sm font-medium">
+                              {t("population", { n: i + 1 })}
+                            </p>
+                          )}
+                          <PlotlyChart
+                            rows={chartData}
+                            series={plotSeries.slice(i * perPop, (i + 1) * perPop)}
+                            xTitle={t("axisGeneration")}
+                            yTitle={t("axisFreq")}
+                            lastGen={lastGen}
+                            format={fmt}
+                            loadingLabel={t("chartLoading")}
+                            failedLabel={t("chartFailed")}
+                          />
+                        </div>
+                      ))}
+                    </div>
                     <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-hidden="true">
-                      {series.map((name, k) => {
-                        const st = SERIES_STYLE[k % SERIES_STYLE.length] ?? SERIES_STYLE[0]!;
+                      {baseNames.map((name, k) => {
+                        const st = SERIES_STYLE[k] ?? SERIES_STYLE[0]!;
                         return (
                           <li key={name} className="flex items-center gap-2">
                             <svg width="28" height="8">

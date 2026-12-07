@@ -27,3 +27,4 @@
 - [x] Resultatsiden omtrent like høy som innstillingene (fast iframe-høyde)
 - [x] Tilpasse til artikkelbredde ca. 600 px
 - [x] Fjerne ytre marg og legge farget startlinje i toppen
+- [x] Tabeller etter Uutilsynets veileder (synlig caption, th med scope)

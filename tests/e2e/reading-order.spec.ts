@@ -136,7 +136,13 @@ for (const [lang, t] of langs) {
     await page.getByRole("button", { name: t.run, exact: true }).click();
     await page.getByRole("button", { name: t.tableToggle }).click();
     await expect(page.getByRole("heading", { name: t.tableCaption })).toBeVisible();
-    await expect(page.getByRole("table")).toBeVisible();
+    // Uutilsynet: synleg caption gir tabellen namn, og th med scope koplar cellene til overskriftene.
+    const table = page.getByRole("table", { name: t.chartAlleles });
+    await expect(table).toBeVisible();
+    await expect(table.locator("caption")).toBeVisible();
+    await expect(table.locator('thead th[scope="col"]').first()).toHaveText(t.axisGeneration);
+    await expect(table.locator('tbody th[scope="row"]').first()).toHaveText("0");
+    expect(await table.locator("th:empty").count()).toBe(0);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(axe.violations).toEqual([]);
     await page.getByRole("button", { name: t.backToResults }).click();

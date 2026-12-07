@@ -739,48 +739,58 @@ export function Simulator({ lang }: { lang: Lang }) {
                   {t("backToResults")}
                 </Button>
               </div>
-              <table className="mt-2 w-full max-w-md border-collapse text-sm">
-                <caption className="sr-only">{t("tableCaption")}</caption>
-                <thead>
-                  <tr>
-                    <th
-                      scope="col"
-                      className="border-b border-border px-2 py-1 text-left font-semibold"
-                    >
-                      {t("axisGeneration")}
-                    </th>
-                    {series.map((name) => (
+              {/* Synleg <caption> koplar tittelen til tabellen (Uutilsynet). Rullefeltet kan nåast med tastatur. */}
+              <div
+                role="region"
+                aria-labelledby="table-caption"
+                tabIndex={0}
+                className="max-w-full overflow-x-auto"
+              >
+                <table className="mt-2 w-full max-w-md border-collapse text-sm">
+                  <caption id="table-caption" className="mb-1 text-left font-semibold">
+                    {t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}
+                  </caption>
+                  <thead>
+                    <tr>
                       <th
-                        key={name}
                         scope="col"
-                        className="border-b border-border px-2 py-1 text-right font-semibold"
+                        className="border-b border-border px-2 py-1 text-left font-semibold"
                       >
-                        {name}
+                        {t("axisGeneration")}
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {sampleRows(chartData, 40).map((row) => (
-                    <tr key={row["g"] ?? 0}>
-                      <th
-                        scope="row"
-                        className="border-b border-border px-2 py-1 text-left font-normal"
-                      >
-                        {row["g"] ?? 0}
-                      </th>
-                      {series.map((name, k) => (
-                        <td
+                      {series.map((name) => (
+                        <th
                           key={name}
-                          className="border-b border-border px-2 py-1 text-right tabular-nums"
+                          scope="col"
+                          className="border-b border-border px-2 py-1 text-right font-semibold"
                         >
-                          {fmt(row[`s${k}`] ?? 0)}
-                        </td>
+                          {name}
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {sampleRows(chartData, 40).map((row) => (
+                      <tr key={row["g"] ?? 0}>
+                        <th
+                          scope="row"
+                          className="border-b border-border px-2 py-1 text-left font-normal"
+                        >
+                          {row["g"] ?? 0}
+                        </th>
+                        {series.map((name, k) => (
+                          <td
+                            key={name}
+                            className="border-b border-border px-2 py-1 text-right tabular-nums"
+                          >
+                            {fmt(row[`s${k}`] ?? 0)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
           ) : (
             <section aria-labelledby="results-h" className="space-y-4 pb-16">

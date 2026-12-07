@@ -143,6 +143,21 @@ for (const [lang, t] of langs) {
     await expect(table.locator('thead th[scope="col"]').first()).toHaveText(t.axisGeneration);
     await expect(table.locator('tbody th[scope="row"]').first()).toHaveText("0");
     expect(await table.locator("th:empty").count()).toBe(0);
+    // Titelen markerer at tabellen først viser eit utdrag, og knappen viser alle tala.
+    await expect(
+      page.getByRole("heading", { name: `${t.tableCaption} (${t.tableExcerpt})` }),
+    ).toBeVisible();
+    const showAll = page.getByRole("button", { name: t.showAllRows });
+    const back = page.getByRole("button", { name: t.backToResults });
+    const showAllBox = await showAll.boundingBox();
+    const backBox = await back.boundingBox();
+    expect(showAllBox && backBox && showAllBox.x < backBox.x).toBe(true);
+    expect(await table.locator("tbody tr").count()).toBe(40);
+    await showAll.click();
+    await expect(table.locator("tbody tr")).toHaveCount(101);
+    await expect(
+      page.getByRole("heading", { name: `${t.tableCaption} (${t.tableAll})` }),
+    ).toBeVisible();
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(axe.violations).toEqual([]);
     await page.getByRole("button", { name: t.backToResults }).click();

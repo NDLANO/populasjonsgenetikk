@@ -302,6 +302,8 @@ export function Simulator({ lang }: { lang: Lang }) {
   const licenseButtonRef = useRef<HTMLButtonElement>(null);
   const licensePanelId = useId();
   const [paramsOpen, setParamsOpen] = useState(false);
+  // Tabellsida viser først eit utdrag; «Vis alle tall» tek med alle generasjonane.
+  const [allRows, setAllRows] = useState(false);
   const paramsButtonRef = useRef<HTMLButtonElement>(null);
   const paramsPanelId = useId();
   const resetDialogRef = useRef<HTMLDialogElement>(null);
@@ -332,6 +334,7 @@ export function Simulator({ lang }: { lang: Lang }) {
     setRun({ settings: s, result: simulate(params) });
     setReadout("");
     setReadGen(0);
+    setAllRows(false);
     setPage("results");
   }
 
@@ -767,11 +770,26 @@ export function Simulator({ lang }: { lang: Lang }) {
             <section aria-labelledby="table-h" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="table-h" className="text-xl font-semibold">
-                  {t("tableCaption")}
+                  {t("tableCaption")}{" "}
+                  <span className="font-normal">({t(allRows ? "tableAll" : "tableExcerpt")})</span>
                 </h2>
-                <Button type="button" variant="outline" onClick={() => setPage("results")}>
-                  {t("backToResults")}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {!allRows && (
+                    <Button type="button" variant="outline" onClick={() => setAllRows(true)}>
+                      {t("showAllRows")}
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setAllRows(false);
+                      setPage("results");
+                    }}
+                  >
+                    {t("backToResults")}
+                  </Button>
+                </div>
               </div>
               {/* Synleg <caption> koplar tittelen til tabellen (Uutilsynet). Rullefeltet kan nåast med tastatur. */}
               <div
@@ -804,7 +822,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {sampleRows(chartData, 40).map((row) => (
+                    {(allRows ? chartData : sampleRows(chartData, 40)).map((row) => (
                       <tr key={row["g"] ?? 0}>
                         <th
                           scope="row"

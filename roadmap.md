@@ -29,3 +29,4 @@
 - [x] Fjerne ytre marg og legge farget startlinje i toppen
 - [x] Tabeller etter Uutilsynets veileder (synlig caption, th med scope)
 - [x] Bekreftelse før Tilbakestill
+- [x] Merke tabelltittelen som utdrag og knapp for å vise alle tall

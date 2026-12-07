@@ -6,10 +6,10 @@
  *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
  */
 @import "tailwindcss" source(none);
-@source "../src";
 @import "./styles/ndla-preset-panda.css";
 /* NDLA Designsystem (attached library) loads last so its tokens win. */
 @import "./design-system/ndla-designsystem-2be42c/styles.css";
+@source "../src";
 
 /*
  * Satoshi er NDLAs font og lastar lokalt, slik at appen ikkje kontaktar

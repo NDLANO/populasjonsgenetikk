@@ -176,7 +176,7 @@ function Check(props: { label: string; checked: boolean; onChange: (v: boolean) 
 function Info({ summary, children }: { summary: string; children: ReactNode }) {
   return (
     <details className="my-1 text-sm">
-      <summary className="cursor-pointer text-(--colors-text-link) underline">{summary}</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center text-(--colors-text-link) underline">{summary}</summary>
       <p className="mt-1 text-muted-foreground">{children}</p>
     </details>
   );
@@ -334,14 +334,14 @@ export function Simulator({ lang }: { lang: Lang }) {
               <a
                 href="?lang=nb"
                 aria-current={lang === "nb" ? "true" : undefined}
-                className="underline aria-[current]:font-bold aria-[current]:no-underline"
+                className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
               >
                 Bokmål
               </a>
               <a
                 href="?lang=nn"
                 aria-current={lang === "nn" ? "true" : undefined}
-                className="underline aria-[current]:font-bold aria-[current]:no-underline"
+                className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
               >
                 Nynorsk
               </a>
@@ -654,7 +654,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     </ul>
 
                     <details className="mt-3 text-sm">
-                      <summary className="cursor-pointer text-(--colors-text-link) underline">
+                      <summary className="flex min-h-11 cursor-pointer items-center text-(--colors-text-link) underline">
                         {t("tableToggle")}
                       </summary>
                       <table className="mt-2 w-full max-w-md border-collapse text-sm">

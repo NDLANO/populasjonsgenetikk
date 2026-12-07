@@ -6,3 +6,5 @@
 - [ ] Kompetansemål i LK20 (venter på brukeren)
 - [ ] Godkjenning av avvik fra teknisk standard (venter på NDLA)
 - [ ] Språkvask av nynorsk og fagsjekk (venter på et menneske)
+- [x] Rydde bort ubrukt kode og pakker
+- [x] Tilgjengelighetsgjennomgang (axe, tastatur, 320 px, klikkflater)

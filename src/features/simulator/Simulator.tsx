@@ -4,13 +4,21 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { PlotlyChart } from "./PlotlyChart";
 import { sampleRows } from "./chart";
 
-import { Button, Checkbox, Input } from "@/design-system/ndla-designsystem-2be42c";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardHeader,
+  Checkbox,
+  Input,
+} from "@/design-system/ndla-designsystem-2be42c";
 import { formatNumber, translator, type Lang, type TextKey } from "@/i18n/i18n";
 import { genotypesFrom, simulate, validate, type SimParams, type SimResult } from "./model";
 
@@ -203,6 +211,9 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [view, setView] = useState<"alleles" | "genotypes">("alleles");
   const [readGen, setReadGen] = useState(0);
   const [readout, setReadout] = useState("");
+  const [licenseOpen, setLicenseOpen] = useState(false);
+  const licenseButtonRef = useRef<HTMLButtonElement>(null);
+  const licensePanelId = useId();
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
     setS((prev) => ({ ...prev, [k]: v }));
   const setP0 = (i: 0 | 1, v: number) =>
@@ -285,6 +296,24 @@ export function Simulator({ lang }: { lang: Lang }) {
     [series],
   );
 
+  // Tekstalternativ til grafen: start, slutt, botn og topp for kvar serie.
+  const seriesText = useMemo(
+    () =>
+      plotSeries.map((s, k) => {
+        const values = chartData.map((row) => row[`s${k}`] ?? 0);
+        const first = values[0] ?? 0;
+        const last = values[values.length - 1] ?? 0;
+        let min = first;
+        let max = first;
+        for (const v of values) {
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+        return { name: s.name, start: first, end: last, min, max };
+      }),
+    [chartData, plotSeries],
+  );
+
   const lastGen = run ? run.result.freqs.length - 1 : 0;
 
   function readOff() {
@@ -316,13 +345,18 @@ export function Simulator({ lang }: { lang: Lang }) {
 
   return (
     <EmptyFieldsContext.Provider value={emptyCtx}>
-      <div className="mx-auto max-w-5xl px-4 py-6">
+      <div className="relative mx-auto max-w-5xl px-4 pb-6 pt-16">
         <header className="mb-6 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="min-w-0 break-words text-2xl font-bold sm:text-3xl text-(--colors-text-strong)">
-              {t("title")}
-            </h1>
-            <nav aria-label={t("language")} className="flex gap-2 text-sm">
+          <h1 className="min-w-0 break-words text-2xl font-bold sm:text-3xl text-(--colors-text-strong)">
+            {t("title")}
+          </h1>
+          <p className="text-muted-foreground">{t("intro")}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <nav aria-label={t("navLabel")} className="flex flex-wrap gap-2">
+              {navBtn("settings", t("navSettings"))}
+              {navBtn("results", t("navResults"))}
+            </nav>
+            <nav aria-label={t("language")} className="ms-auto flex gap-2 text-sm">
               <a
                 href="?lang=nb"
                 aria-current={lang === "nb" ? "true" : undefined}
@@ -339,11 +373,6 @@ export function Simulator({ lang }: { lang: Lang }) {
               </a>
             </nav>
           </div>
-          <p className="text-muted-foreground">{t("intro")}</p>
-          <nav aria-label={t("navLabel")} className="flex flex-wrap gap-2">
-            {navBtn("settings", t("navSettings"))}
-            {navBtn("results", t("navResults"))}
-          </nav>
         </header>
 
         <main>
@@ -606,13 +635,6 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <figcaption className="mb-2 font-semibold">
                       {t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}
                     </figcaption>
-                    <p className="sr-only">
-                      {t("chartSummary", {
-                        start: fmt(chartData[0]?.["s0"] ?? 0),
-                        last: lastGen,
-                        end: fmt(chartData[lastGen]?.["s0"] ?? 0),
-                      })}
-                    </p>
                     <PlotlyChart
                       rows={chartData}
                       series={plotSeries}
@@ -644,6 +666,26 @@ export function Simulator({ lang }: { lang: Lang }) {
                         );
                       })}
                     </ul>
+
+                    <section aria-labelledby="chart-text-h" className="mt-3">
+                      <h3 id="chart-text-h" className="font-semibold">
+                        {t("chartTextHeading")}
+                      </h3>
+                      <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
+                        {seriesText.map((s) => (
+                          <li key={s.name}>
+                            <span className="font-medium">{s.name}</span>
+                            {": "}
+                            {t("chartTextLine", {
+                              start: fmt(s.start),
+                              end: fmt(s.end),
+                              min: fmt(s.min),
+                              max: fmt(s.max),
+                            })}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
 
                     <details className="mt-3 text-sm">
                       <summary className="flex min-h-11 cursor-pointer items-center text-(--colors-text-link) underline">
@@ -765,9 +807,39 @@ export function Simulator({ lang }: { lang: Lang }) {
             </section>
           )}
         </main>
-        <footer className="mt-10 border-t border-border pt-4 text-sm text-muted-foreground">
-          {t("license")}
-        </footer>
+        {/*
+          Lisensmerket står heilt til slutt i DOM, slik at skjermlesarar les
+          innhaldet først. Knappen er berre ein stadfest utvida luke.
+        */}
+        <div
+          className="absolute top-3 right-3 z-10 flex flex-col items-end gap-2"
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && licenseOpen) {
+              setLicenseOpen(false);
+              licenseButtonRef.current?.focus();
+            }
+          }}
+        >
+          <Button
+            ref={licenseButtonRef}
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-expanded={licenseOpen}
+            aria-controls={licensePanelId}
+            onClick={() => setLicenseOpen((open) => !open)}
+          >
+            <span aria-hidden="true">©</span>
+            <span className="sr-only">{t("licenseButton")}</span>
+          </Button>
+          {licenseOpen && (
+            <Card id={licensePanelId} className="max-w-xs">
+              <CardHeader>
+                <CardDescription>{t("license")}</CardDescription>
+              </CardHeader>
+            </Card>
+          )}
+        </div>
       </div>
     </EmptyFieldsContext.Provider>
   );

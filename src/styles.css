@@ -10,3 +10,16 @@
 @import "./styles/ndla-preset-panda.css";
 /* NDLA Designsystem (attached library) loads last so its tokens win. */
 @import "./design-system/ndla-designsystem-2be42c/styles.css";
+
+/*
+ * Satoshi er NDLAs font og lastar lokalt, slik at appen ikkje kontaktar
+ * eksterne fonttenester. Éi variabel fil dekker alle vektene 300–900, og
+ * denne erklæringa står etter designsystemets eigne, slik at ho vinn.
+ */
+@font-face {
+  font-family: "Satoshi";
+  src: url("./assets/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}

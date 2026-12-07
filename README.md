@@ -37,3 +37,6 @@ For hver generasjon: seleksjon (p' = (p²·w₁₁ + pq·w₁₂) / w̄) → mut
 - NDLAs designtokens: @ndla/preset-panda, GPL-3.0.
 - Grafer: Plotly.js (MIT), bunta lokalt som `plotly.js-basic-dist-min` og lasta først når
   resultata blir visde. Ingen grafar blir henta frå internetet.
+- Grafen har òg eit tekstalternativ: «Resultat i tekst» nemner start, slutt, lågaste og
+  høgaste verdi for kvar serie, i tillegg til talltabellen og avlesinga for ei vald generasjon.
+- Fonten Satoshi: sjølvhosta variabel woff2 i `src/assets/fonts/`. Lisensen må stadfestast med NDLA.

@@ -52,7 +52,8 @@
   "chartGenotypes": "Genotypefrekvenser",
   "axisGeneration": "Generasjon",
   "axisFreq": "Frekvens",
-  "chartSummary": "Graf. I generasjon 0 er frekvensen {start}, og i siste generasjon ({last}) er den {end}. Bruk avlesningen under for å se bestemte generasjoner.",
+  "chartTextHeading": "Resultat i tekst",
+  "chartTextLine": "start {start}, slutt {end}, laveste {min} og høyeste {max}.",
   "chartLoading": "Grafen blir tegnet …",
   "chartFailed": "Grafen kunne ikke lastes. Bruk tabellen under for å se tallene.",
   "tableToggle": "Vis alle tallene som tabell",
@@ -68,6 +69,7 @@
   "no": "nei",
   "language": "Målform",
   "license": "Tekst og forklaringer: CC BY-SA 4.0 Johan Vikan. Kildekode: GPL-3.0.",
+  "licenseButton": "Vis lisensopplysninger",
   "errEmptyField": "Feltet er tomt. Skriv inn et tall.",
   "err_empty": "Feltet «{label}» er tomt. Skriv inn et tall.",
   "err_migrationZero": "Genflyt er slått på, men begge migrasjonsratene er 0. Sett minst én rate større enn 0, eller slå av genflyt."

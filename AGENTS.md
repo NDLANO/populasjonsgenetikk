@@ -381,7 +381,7 @@ Tillatte innbyggere (frame-ancestors):
 Hvordan appen får målform (nb/nn): ?lang=nb|nn, bokmål som standard (midlertidig, til avklart med NDLA).
 Behandler appen personopplysninger?   Nei
 Godkjent KI-tjeneste (hvis noen): Ingen. Appen bruker ikke KI.
-Avvik fra standarden (begrunnelse og hvem som godkjente): IKKE GODKJENT ENNÅ. Prototypen i Lovable bruker TanStack Start (SSR), Tailwind med det tilkoblede NDLA Designsystem (src/design-system/, leverandørkode som ikke skal endres lokalt) og NDLA-tokens fra @ndla/preset-panda, Plotly.js sjølvhosta, ikkje CDN, og bun. Fonten Satoshi er ikke lagt inn (lisens uavklart), så reservefonten Helvetica/Arial vises.
+Avvik fra standarden (begrunnelse og hvem som godkjente): IKKE GODKJENT ENNÅ. Prototypen i Lovable bruker TanStack Start (SSR), Tailwind med det tilkoblede NDLA Designsystem (src/design-system/, leverandørkode som ikke skal endres lokalt) og NDLA-tokens fra @ndla/preset-panda, Plotly.js og Satoshi som sjølvhosta filer, og bun.
 Andre kommandoer:
 ```
 

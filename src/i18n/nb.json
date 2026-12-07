@@ -68,6 +68,7 @@
   "yes": "ja",
   "no": "nei",
   "language": "Målform",
+  "topBarLabel": "Språk og lisens",
   "license": "Tekst og forklaringer: CC BY-SA 4.0 Johan Vikan. Kildekode: GPL-3.0.",
   "licenseButton": "Vis lisensopplysninger",
   "errEmptyField": "Feltet er tomt. Skriv inn et tall.",

@@ -353,28 +353,10 @@ export function Simulator({ lang }: { lang: Lang }) {
             </h1>
             <p className="text-sm text-muted-foreground">{t("intro")}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <nav aria-label={t("navLabel")} className="flex flex-wrap gap-2">
-              {navBtn("settings", t("navSettings"))}
-              {navBtn("results", t("navResults"))}
-            </nav>
-            <nav aria-label={t("language")} className="flex gap-2 text-sm">
-              <a
-                href="?lang=nb"
-                aria-current={lang === "nb" ? "true" : undefined}
-                className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
-              >
-                Bokmål
-              </a>
-              <a
-                href="?lang=nn"
-                aria-current={lang === "nn" ? "true" : undefined}
-                className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
-              >
-                Nynorsk
-              </a>
-            </nav>
-          </div>
+          <nav aria-label={t("navLabel")} className="flex flex-wrap gap-2">
+            {navBtn("settings", t("navSettings"))}
+            {navBtn("results", t("navResults"))}
+          </nav>
         </header>
 
         <main>
@@ -822,11 +804,13 @@ export function Simulator({ lang }: { lang: Lang }) {
           )}
         </main>
         {/*
-          Lisensmerket står heilt til slutt i DOM, slik at skjermlesarar les
-          innhaldet først. Knappen er berre ein stadfest utvida luke.
+          Språkvalet og lisensmerket står heilt til slutt i DOM, slik at
+          skjermlesarar les innhaldet først. Dei ligg saman i øvre høgre hjørne,
+          og lisensluken opnar seg under dei.
         */}
-        <div
+        <aside
           className="absolute top-3 right-3 z-10 flex flex-col items-end gap-2"
+          aria-label={t("topBarLabel")}
           onKeyDown={(e) => {
             if (e.key === "Escape" && licenseOpen) {
               setLicenseOpen(false);
@@ -834,18 +818,36 @@ export function Simulator({ lang }: { lang: Lang }) {
             }
           }}
         >
-          <Button
-            ref={licenseButtonRef}
-            type="button"
-            variant="outline"
-            size="icon"
-            aria-expanded={licenseOpen}
-            aria-controls={licensePanelId}
-            onClick={() => setLicenseOpen((open) => !open)}
-          >
-            <span aria-hidden="true">©</span>
-            <span className="sr-only">{t("licenseButton")}</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <nav aria-label={t("language")} className="flex gap-2 text-sm">
+              <a
+                href="?lang=nb"
+                aria-current={lang === "nb" ? "true" : undefined}
+                className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
+              >
+                Bokmål
+              </a>
+              <a
+                href="?lang=nn"
+                aria-current={lang === "nn" ? "true" : undefined}
+                className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
+              >
+                Nynorsk
+              </a>
+            </nav>
+            <Button
+              ref={licenseButtonRef}
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-expanded={licenseOpen}
+              aria-controls={licensePanelId}
+              onClick={() => setLicenseOpen((open) => !open)}
+            >
+              <span aria-hidden="true">©</span>
+              <span className="sr-only">{t("licenseButton")}</span>
+            </Button>
+          </div>
           {licenseOpen && (
             <Card id={licensePanelId} className="max-w-xs">
               <CardHeader>
@@ -853,7 +855,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               </CardHeader>
             </Card>
           )}
-        </div>
+        </aside>
       </div>
     </EmptyFieldsContext.Provider>
   );

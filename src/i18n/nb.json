@@ -76,5 +76,7 @@
   "errEmptyField": "Feltet er tomt. Skriv inn et tall.",
   "err_empty": "Feltet «{label}» er tomt. Skriv inn et tall.",
   "err_migrationZero": "Genflyt er slått på, men begge migrasjonsratene er 0. Sett minst én rate større enn 0, eller slå av genflyt.",
-  "errSeeSummary": "Denne verdien må endres. Se feilmeldingen over knappene."
+  "errSeeSummary": "Denne verdien må endres. Se feilmeldingen i hovedvinduet.",
+  "done": "Ferdig",
+  "errInSettings": "Noen verdier her må endres. Se feilmeldingen over knappene."
 }

@@ -111,10 +111,20 @@ for (const [lang, t] of langs) {
     await twoPops(page, lang, t);
     await page.getByRole("checkbox", { name: t.useMigration }).click();
     await page.getByRole("button", { name: t.run, exact: true }).click();
+    const open = page.getByRole("button", { name: t.migrationSettings });
+    await expect(open).toHaveAccessibleDescription(t.errInSettings);
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: t.migrationSettings });
+    await expect(dialog).toBeVisible();
     for (const name of [t.m12, t.m21]) {
       const field = page.getByRole("spinbutton", { name });
       await expect(field).toHaveAttribute("aria-invalid", "true");
       await expect(field).toHaveAccessibleDescription(t.errSeeSummary);
     }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(axe.violations).toEqual([]);
   });
 }

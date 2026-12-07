@@ -198,6 +198,58 @@ function Check(props: {
 
 // display: contents gjer at knappen og forklaringa blir own-postar i raden rundt,
 // slik at forklaringsteksten ikkje utvidar breidda til knappen og dyttar tittelen ned.
+/**
+ * Innstillinger i et modalt vindu (native <dialog>): fast høyde i iframen, fokusfelle og Escape gratis.
+ * Innholdet blir i DOM-en også når vinduet er lukket, så verdier og tomfelt-sjekk beholdes.
+ */
+function SettingsModal(props: {
+  title: string;
+  closeLabel: string;
+  hasError: boolean;
+  errorText: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const errId = useId();
+  return (
+    <div>
+      <Button
+        type="button"
+        variant="outline"
+        aria-haspopup="dialog"
+        aria-describedby={props.hasError ? errId : undefined}
+        onClick={() => ref.current?.showModal()}
+      >
+        {props.title}
+      </Button>
+      {props.hasError && (
+        <p id={errId} className="mt-1 text-sm font-medium text-(--colors-text-error)">
+          {props.errorText}
+        </p>
+      )}
+      <dialog
+        ref={ref}
+        aria-labelledby={titleId}
+        className="m-auto w-full max-w-md rounded-md border border-border bg-card p-4 text-foreground shadow-hard backdrop:bg-foreground/50"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) ref.current?.close();
+        }}
+      >
+        <h3 id={titleId} className="mb-3 text-lg font-semibold">
+          {props.title}
+        </h3>
+        <div className="space-y-2">{props.children}</div>
+        <div className="mt-4 flex justify-end">
+          <Button type="button" onClick={() => ref.current?.close()}>
+            {props.closeLabel}
+          </Button>
+        </div>
+      </dialog>
+    </div>
+  );
+}
+
 function Info({ summary, children }: { summary: string; children: ReactNode }) {
   return (
     <details className="contents text-sm">
@@ -521,19 +573,17 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <Info summary={t("explain")}>{t("driftHelp")}</Info>
                     </div>
                     {s.useDrift && (
-                      <details
-                        className="ms-3 border-s border-border ps-3"
-                        open={
+                      <SettingsModal
+                        title={t("driftSettings")}
+                        closeLabel={t("done")}
+                        errorText={t("errInSettings")}
+                        hasError={
                           bad("bottleneckStart") ||
                           bad("bottleneckDuration") ||
-                          bad("bottleneckSize") ||
-                          undefined
+                          bad("bottleneckSize")
                         }
                       >
-                        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-(--colors-text-link) underline">
-                          {t("driftSettings")}
-                        </summary>
-                        <div className="space-y-2 pb-2">
+                        <div className="space-y-2">
                           <NumberField
                             label={t("popSize")}
                             value={s.N}
@@ -582,7 +632,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                             </>
                           )}
                         </div>
-                      </details>
+                      </SettingsModal>
                     )}
                   </section>
 
@@ -604,14 +654,13 @@ export function Simulator({ lang }: { lang: Lang }) {
                           <Info summary={t("explain")}>{t("migrationHelp")}</Info>
                         </div>
                         {s.useMigration && (
-                          <details
-                            className="ms-3 border-s border-border ps-3"
-                            open={bad("migrationZero") || undefined}
+                          <SettingsModal
+                            title={t("migrationSettings")}
+                            closeLabel={t("done")}
+                            errorText={t("errInSettings")}
+                            hasError={bad("migrationZero")}
                           >
-                            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-(--colors-text-link) underline">
-                              {t("migrationSettings")}
-                            </summary>
-                            <div className="grid gap-2 pb-2">
+                            <div className="grid gap-2">
                               <NumberField
                                 label={t("m12")}
                                 value={s.m12}
@@ -631,7 +680,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                 onChange={(v) => set("m21", v)}
                               />
                             </div>
-                          </details>
+                          </SettingsModal>
                         )}
                       </>
                     )}

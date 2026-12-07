@@ -487,116 +487,118 @@ export function Simulator({ lang }: { lang: Lang }) {
               </div>
 
               <div className="space-y-3">
-                <section aria-label={t("drift")}>
-                  <div className="flex flex-wrap items-center gap-x-1">
-                    <Check
-                      className="w-0 grow max-w-max"
-                      label={t("useDrift")}
-                      checked={s.useDrift}
-                      onChange={(v) => set("useDrift", v)}
-                    />
-                    <Info summary={t("explain")}>{t("driftHelp")}</Info>
-                  </div>
-                  {s.useDrift && (
-                    <details className="ms-3 border-s border-border ps-3">
-                      <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-(--colors-text-link) underline">
-                        {t("driftSettings")}
-                      </summary>
-                      <div className="space-y-2 pb-2">
-                        <NumberField
-                          label={t("popSize")}
-                          value={s.N}
-                          min={10}
-                          max={10000}
-                          step={1}
-                          onChange={(v) => set("N", Math.round(v))}
-                        />
-                        {s.numPops === 1 && (
-                          <>
-                            <Check
-                              label={t("useBottleneck")}
-                              checked={s.useBottleneck}
-                              onChange={(v) => set("useBottleneck", v)}
-                            />
-                            <p className={help}>{t("bottleneckHelp")}</p>
-                            {s.useBottleneck && (
-                              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                                <NumberField
-                                  label={t("bottleneckStart")}
-                                  value={s.bStart}
-                                  min={1}
-                                  step={1}
-                                  onChange={(v) => set("bStart", Math.round(v))}
-                                />
-                                <NumberField
-                                  label={t("bottleneckDuration")}
-                                  value={s.bDuration}
-                                  min={1}
-                                  step={1}
-                                  onChange={(v) => set("bDuration", Math.round(v))}
-                                />
-                                <NumberField
-                                  label={t("bottleneckSize")}
-                                  value={s.bSize}
-                                  min={2}
-                                  max={10000}
-                                  step={1}
-                                  onChange={(v) => set("bSize", Math.round(v))}
-                                />
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </details>
-                  )}
-                </section>
+                <div className="grid items-start gap-3 md:grid-cols-2">
+                  <section aria-label={t("drift")}>
+                    <div className="flex flex-wrap items-center gap-x-1">
+                      <Check
+                        className="w-0 grow max-w-max"
+                        label={t("useDrift")}
+                        checked={s.useDrift}
+                        onChange={(v) => set("useDrift", v)}
+                      />
+                      <Info summary={t("explain")}>{t("driftHelp")}</Info>
+                    </div>
+                    {s.useDrift && (
+                      <details className="ms-3 border-s border-border ps-3">
+                        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-(--colors-text-link) underline">
+                          {t("driftSettings")}
+                        </summary>
+                        <div className="space-y-2 pb-2">
+                          <NumberField
+                            label={t("popSize")}
+                            value={s.N}
+                            min={10}
+                            max={10000}
+                            step={1}
+                            onChange={(v) => set("N", Math.round(v))}
+                          />
+                          {s.numPops === 1 && (
+                            <>
+                              <Check
+                                label={t("useBottleneck")}
+                                checked={s.useBottleneck}
+                                onChange={(v) => set("useBottleneck", v)}
+                              />
+                              <p className={help}>{t("bottleneckHelp")}</p>
+                              {s.useBottleneck && (
+                                <div className="grid gap-2">
+                                  <NumberField
+                                    label={t("bottleneckStart")}
+                                    value={s.bStart}
+                                    min={1}
+                                    step={1}
+                                    onChange={(v) => set("bStart", Math.round(v))}
+                                  />
+                                  <NumberField
+                                    label={t("bottleneckDuration")}
+                                    value={s.bDuration}
+                                    min={1}
+                                    step={1}
+                                    onChange={(v) => set("bDuration", Math.round(v))}
+                                  />
+                                  <NumberField
+                                    label={t("bottleneckSize")}
+                                    value={s.bSize}
+                                    min={2}
+                                    max={10000}
+                                    step={1}
+                                    onChange={(v) => set("bSize", Math.round(v))}
+                                  />
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </details>
+                    )}
+                  </section>
 
-                <section aria-label={t("geneFlow")}>
-                  {s.numPops === 1 ? (
-                    <p className={help}>
-                      <span className="font-semibold text-foreground">{t("geneFlow")}:</span>{" "}
-                      {t("geneFlowOnlyTwo")}
-                    </p>
-                  ) : (
-                    <>
-                      <div className="flex flex-wrap items-center gap-x-1">
-                        <Check
-                          className="w-0 grow max-w-max"
-                          label={t("useMigration")}
-                          checked={s.useMigration}
-                          onChange={(v) => set("useMigration", v)}
-                        />
-                        <Info summary={t("explain")}>{t("migrationHelp")}</Info>
-                      </div>
-                      {s.useMigration && (
-                        <details className="ms-3 border-s border-border ps-3">
-                          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-(--colors-text-link) underline">
-                            {t("migrationSettings")}
-                          </summary>
-                          <div className="grid gap-2 pb-2 sm:grid-cols-2">
-                            <NumberField
-                              label={t("m12")}
-                              value={s.m12}
-                              min={0}
-                              max={1}
-                              step={0.01}
-                              onChange={(v) => set("m12", v)}
-                            />
-                            <NumberField
-                              label={t("m21")}
-                              value={s.m21}
-                              min={0}
-                              max={1}
-                              step={0.01}
-                              onChange={(v) => set("m21", v)}
-                            />
-                          </div>
-                        </details>
-                      )}
-                    </>
-                  )}
-                </section>
+                  <section aria-label={t("geneFlow")}>
+                    {s.numPops === 1 ? (
+                      <p className={help}>
+                        <span className="font-semibold text-foreground">{t("geneFlow")}:</span>{" "}
+                        {t("geneFlowOnlyTwo")}
+                      </p>
+                    ) : (
+                      <>
+                        <div className="flex flex-wrap items-center gap-x-1">
+                          <Check
+                            className="w-0 grow max-w-max"
+                            label={t("useMigration")}
+                            checked={s.useMigration}
+                            onChange={(v) => set("useMigration", v)}
+                          />
+                          <Info summary={t("explain")}>{t("migrationHelp")}</Info>
+                        </div>
+                        {s.useMigration && (
+                          <details className="ms-3 border-s border-border ps-3">
+                            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-(--colors-text-link) underline">
+                              {t("migrationSettings")}
+                            </summary>
+                            <div className="grid gap-2 pb-2">
+                              <NumberField
+                                label={t("m12")}
+                                value={s.m12}
+                                min={0}
+                                max={1}
+                                step={0.01}
+                                onChange={(v) => set("m12", v)}
+                              />
+                              <NumberField
+                                label={t("m21")}
+                                value={s.m21}
+                                min={0}
+                                max={1}
+                                step={0.01}
+                                onChange={(v) => set("m21", v)}
+                              />
+                            </div>
+                          </details>
+                        )}
+                      </>
+                    )}
+                  </section>
+                </div>
 
                 <div role="alert" className="empty:hidden">
                   {errors.length > 0 && (

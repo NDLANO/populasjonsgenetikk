@@ -15,3 +15,5 @@
 - [x] Flytte forklaringane til eit info-ikon rett etter titlane de høyrer til
 - [x] Gjemme parametrlista og felt som dukkar opp ved drift/genflyt bak sammanslåtte boksar
 - [x] La drift- og genflyt-avkryssingane bruke heile breidda og flytte køyr/tilbakestill-knappane nedanfor
+- [x] Plassere migrasjonsboksen til høgre for genetisk drift
+- [ ] Samanlikne leserekkefølgje med originalen (johanrei78.github.io/populasjonsgenetikkweb)

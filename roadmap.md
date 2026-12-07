@@ -21,3 +21,8 @@
 - [x] Marker felt som har feil
 - [x] Tabell med alle tall på egen resultatside
 - [x] Hvit bakgrunn på forklaringen i grafen
+- [x] Radioknapper til høyre for «Velg visning»
+- [x] «Les av …» på samme linje som feltet
+- [x] Parametere som liten boks nederst til høyre (som ©-knappen)
+- [x] Resultatsiden omtrent like høy som innstillingene (fast iframe-høyde)
+- [ ] Tilpasse til artikkelbredde ca. 600 px (venter på avklaring)

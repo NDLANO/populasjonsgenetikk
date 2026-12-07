@@ -137,7 +137,7 @@ export function PlotlyChart(props: Props) {
 
   return (
     <>
-      <div className="h-80 w-full" aria-hidden="true" ref={ref} />
+      <div className="h-64 w-full" aria-hidden="true" ref={ref} />
       {state === "loading" && <p className="text-sm text-muted-foreground">{props.loadingLabel}</p>}
       {state === "failed" && (
         <p role="alert" className="text-sm font-medium text-(--colors-text-error)">

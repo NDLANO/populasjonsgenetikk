@@ -301,6 +301,9 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [licenseOpen, setLicenseOpen] = useState(false);
   const licenseButtonRef = useRef<HTMLButtonElement>(null);
   const licensePanelId = useId();
+  const [paramsOpen, setParamsOpen] = useState(false);
+  const paramsButtonRef = useRef<HTMLButtonElement>(null);
+  const paramsPanelId = useId();
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
     setS((prev) => ({ ...prev, [k]: v }));
   const setP0 = (i: 0 | 1, v: number) =>
@@ -780,8 +783,8 @@ export function Simulator({ lang }: { lang: Lang }) {
               </table>
             </section>
           ) : (
-            <section aria-labelledby="results-h" className="space-y-4">
-              <h2 id="results-h" className="text-xl font-semibold">
+            <section aria-labelledby="results-h" className="space-y-4 pb-16">
+              <h2 id="results-h" className="sr-only">
                 {t("resultsHeading")}
               </h2>
               {!run ? (
@@ -791,8 +794,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <p aria-live="polite" className="sr-only">
                     {t("simDone", { n: lastGen })}
                   </p>
-                  <fieldset className="flex flex-wrap gap-4">
-                    <legend className="mb-1 font-semibold">{t("viewLegend")}</legend>
+                  <fieldset className="flex flex-wrap items-center gap-x-4">
+                    {/* float gjer at legend står på same linje som radioknappane. */}
+                    <legend className="float-left mr-2 flex min-h-11 items-center font-semibold">
+                      {t("viewLegend")}
+                    </legend>
                     {(["alleles", "genotypes"] as const).map((v) => (
                       <label key={v} className="flex min-h-11 items-center gap-2 font-medium">
                         <input
@@ -832,29 +838,35 @@ export function Simulator({ lang }: { lang: Lang }) {
                         </div>
                       ))}
                     </div>
-                    <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-hidden="true">
-                      {baseNames.map((name, k) => {
-                        const st = SERIES_STYLE[k] ?? SERIES_STYLE[0]!;
-                        return (
-                          <li key={name} className="flex items-center gap-2">
-                            <svg width="28" height="8">
-                              <line
-                                x1="0"
-                                y1="4"
-                                x2="28"
-                                y2="4"
-                                stroke={`var(${st.token})`}
-                                strokeWidth="2.5"
-                                strokeDasharray={st.dash ? st.dash.join(" ") : undefined}
-                              />
-                            </svg>
-                            {name}
-                          </li>
-                        );
-                      })}
-                    </ul>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-5">
+                      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-hidden="true">
+                        {baseNames.map((name, k) => {
+                          const st = SERIES_STYLE[k] ?? SERIES_STYLE[0]!;
+                          return (
+                            <li key={name} className="flex items-center gap-2">
+                              <svg width="28" height="8">
+                                <line
+                                  x1="0"
+                                  y1="4"
+                                  x2="28"
+                                  y2="4"
+                                  stroke={`var(${st.token})`}
+                                  strokeWidth="2.5"
+                                  strokeDasharray={st.dash ? st.dash.join(" ") : undefined}
+                                />
+                              </svg>
+                              {name}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <Button type="button" variant="link" onClick={() => setPage("table")}>
+                        {t("tableToggle")}
+                      </Button>
+                    </div>
 
-                    <section aria-labelledby="chart-text-h" className="mt-2">
+                    {/* Tekstalternativet til grafen er for skjermlesarar, så det tek ikkje plass i den faste ramma. */}
+                    <section aria-labelledby="chart-text-h" className="sr-only">
                       <h3 id="chart-text-h" className="font-semibold">
                         {t("chartTextHeading")}
                       </h3>
@@ -873,24 +885,13 @@ export function Simulator({ lang }: { lang: Lang }) {
                         ))}
                       </ul>
                     </section>
-
-                    <Button
-                      type="button"
-                      variant="link"
-                      className="mt-3"
-                      onClick={() => setPage("table")}
-                    >
-                      {t("tableToggle")}
-                    </Button>
                   </figure>
 
-                  <Button type="button" variant="outline" onClick={extend}>
-                    {t("extend")}
-                  </Button>
-
                   <div className="space-y-2">
-                    <h3 className="text-lg font-semibold">{t("readHeading")}</h3>
                     <div className="flex flex-wrap items-end gap-3">
+                      <h3 className="flex min-h-11 items-center text-lg font-semibold">
+                        {t("readHeading")}
+                      </h3>
                       <NumberField
                         label={t("readGeneration")}
                         value={readGen}
@@ -902,56 +903,84 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <Button type="button" onClick={readOff}>
                         {t("readButton")}
                       </Button>
+                      <Button type="button" variant="outline" className="ml-auto" onClick={extend}>
+                        {t("extend")}
+                      </Button>
                     </div>
                     <p aria-live="polite">{readout}</p>
                   </div>
 
-                  <details>
-                    <summary className="flex min-h-11 cursor-pointer items-center text-(--colors-text-link) underline">
-                      <h3 className="text-lg font-semibold">{t("paramsHeading")}</h3>
-                    </summary>
-                    <ul className="ml-5 list-disc">
-                      <li>
-                        {t("generations")}: {lastGen}
-                      </li>
-                      <li>
-                        {t("numPops")}: {run.settings.numPops}
-                      </li>
-                      {(run.settings.numPops === 1 ? [0] : [0, 1]).map((i) => (
-                        <li key={i}>
-                          {multi ? `${t("population", { n: i + 1 })}: ` : ""}
-                          {t("startFreq")} = {fmt(run.settings.p0[i] ?? 0)};{" "}
-                          {GENOTYPES.map(
-                            (g, k) => `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
-                          ).join(", ")}
-                        </li>
-                      ))}
-                      <li>
-                        {t("mu")} = {run.settings.mu}; {t("nu")} = {run.settings.nu}
-                      </li>
-                      <li>
-                        {t("drift")}:{" "}
-                        {run.settings.useDrift ? `${t("yes")}, N = ${run.settings.N}` : t("no")}
-                      </li>
-                      {run.settings.useDrift &&
-                        run.settings.useBottleneck &&
-                        run.settings.numPops === 1 && (
-                          <li>
-                            {t("useBottleneck")}: {t("bottleneckStart")} {run.settings.bStart},{" "}
-                            {t("bottleneckDuration")} {run.settings.bDuration}, N ={" "}
-                            {run.settings.bSize}
-                          </li>
-                        )}
-                      {multi && (
-                        <li>
-                          {t("geneFlow")}:{" "}
-                          {run.settings.useMigration
-                            ? `${t("m12")} = ${run.settings.m12}; ${t("m21")} = ${run.settings.m21}`
-                            : t("no")}
-                        </li>
-                      )}
-                    </ul>
-                  </details>
+                  {/* Parameterane opnast i ei lita luke nede til høgre, som lisensluka oppe. */}
+                  <div
+                    className="fixed right-3 bottom-3 z-10 flex flex-col-reverse items-end gap-2"
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape" && paramsOpen) {
+                        setParamsOpen(false);
+                        paramsButtonRef.current?.focus();
+                      }
+                    }}
+                  >
+                    <Button
+                      ref={paramsButtonRef}
+                      type="button"
+                      variant="outline"
+                      aria-expanded={paramsOpen}
+                      aria-controls={paramsPanelId}
+                      onClick={() => setParamsOpen((open) => !open)}
+                    >
+                      {t("paramsHeading")}
+                    </Button>
+                    {paramsOpen && (
+                      <Card id={paramsPanelId} className="max-w-sm">
+                        <CardHeader>
+                          <h3 className="font-semibold">{t("paramsHeading")}</h3>
+                          <ul className="ml-5 list-disc text-sm">
+                            <li>
+                              {t("generations")}: {lastGen}
+                            </li>
+                            <li>
+                              {t("numPops")}: {run.settings.numPops}
+                            </li>
+                            {(run.settings.numPops === 1 ? [0] : [0, 1]).map((i) => (
+                              <li key={i}>
+                                {multi ? `${t("population", { n: i + 1 })}: ` : ""}
+                                {t("startFreq")} = {fmt(run.settings.p0[i] ?? 0)};{" "}
+                                {GENOTYPES.map(
+                                  (g, k) => `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
+                                ).join(", ")}
+                              </li>
+                            ))}
+                            <li>
+                              {t("mu")} = {run.settings.mu}; {t("nu")} = {run.settings.nu}
+                            </li>
+                            <li>
+                              {t("drift")}:{" "}
+                              {run.settings.useDrift
+                                ? `${t("yes")}, N = ${run.settings.N}`
+                                : t("no")}
+                            </li>
+                            {run.settings.useDrift &&
+                              run.settings.useBottleneck &&
+                              run.settings.numPops === 1 && (
+                                <li>
+                                  {t("useBottleneck")}: {t("bottleneckStart")} {run.settings.bStart}
+                                  , {t("bottleneckDuration")} {run.settings.bDuration}, N ={" "}
+                                  {run.settings.bSize}
+                                </li>
+                              )}
+                            {multi && (
+                              <li>
+                                {t("geneFlow")}:{" "}
+                                {run.settings.useMigration
+                                  ? `${t("m12")} = ${run.settings.m12}; ${t("m21")} = ${run.settings.m21}`
+                                  : t("no")}
+                              </li>
+                            )}
+                          </ul>
+                        </CardHeader>
+                      </Card>
+                    )}
+                  </div>
                 </>
               )}
             </section>

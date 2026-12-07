@@ -91,8 +91,9 @@ for (const [lang, t] of langs) {
         t.resultsHeading,
         t.viewLegend,
         t.chartTextHeading,
-        t.extend,
+        // Bevisst avvik: «Utvid» står nå på same rad, etter avlesinga, for å spare høgd.
         t.readHeading,
+        t.extend,
         t.paramsHeading,
         t.language,
         t.licenseButton,

@@ -446,7 +446,7 @@ export function Simulator({ lang }: { lang: Lang }) {
 
   return (
     <EmptyFieldsContext.Provider value={emptyCtx}>
-      <div className="relative pt-12">
+      <div className="relative flex min-h-screen flex-col pt-12">
         <header className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1 basis-80 space-y-1">
             <h1 className="break-words text-2xl font-bold text-(--colors-text-strong)">
@@ -460,7 +460,7 @@ export function Simulator({ lang }: { lang: Lang }) {
           </nav>
         </header>
 
-        <main>
+        <main className="flex-1">
           {page === "settings" ? (
             <section key={resetCount} aria-labelledby="settings-h" className="space-y-3">
               <h2 id="settings-h" className="sr-only">
@@ -1048,6 +1048,12 @@ export function Simulator({ lang }: { lang: Lang }) {
             </section>
           )}
         </main>
+        {/* Bunnmarkør for iframe. Tabellradene ruller bak den ugjennomsiktige streken. */}
+        <footer
+          aria-hidden="true"
+          data-testid="iframe-bottom-line"
+          className="sticky bottom-0 z-10 mt-3 h-1 shrink-0 bg-primary"
+        />
         {/*
           Språkvalet og lisensmerket står heilt til slutt i DOM, slik at
           skjermlesarar les innhaldet først. Dei ligg saman i øvre høgre hjørne,

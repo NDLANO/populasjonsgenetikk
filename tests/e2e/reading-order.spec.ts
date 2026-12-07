@@ -155,6 +155,14 @@ for (const [lang, t] of langs) {
     expect(await table.locator("tbody tr").count()).toBe(40);
     await showAll.click();
     await expect(table.locator("tbody tr")).toHaveCount(101);
+    const bottomLine = page.getByTestId("iframe-bottom-line");
+    await expect(bottomLine).toBeVisible();
+    const beforeScroll = await bottomLine.boundingBox();
+    await table.locator("tbody tr").last().scrollIntoViewIfNeeded();
+    await expect(bottomLine).toBeVisible();
+    const afterScroll = await bottomLine.boundingBox();
+    expect(beforeScroll && afterScroll && Math.abs(beforeScroll.y - afterScroll.y) < 1).toBe(true);
+    expect(afterScroll && afterScroll.y + afterScroll.height).toBe(page.viewportSize()?.height);
     await expect(
       page.getByRole("heading", { name: `${t.tableCaption} (${t.tableAll})` }),
     ).toBeVisible();

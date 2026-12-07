@@ -11,3 +11,5 @@
 - [x] Legge til Satoshi-font (same måte som i Betongblanding)
 - [x] Gi skjermlesarar resultatet i tekst som kompenserer for grafen
 - [x] Komprimere layouten for liten 16:9-iframe og fjerne unødvendige grupperingsbokser
+- [x] Fjerne unødvendig luft i toppen av seleksjons- og mutasjonsboksene
+- [x] Flytte forklaringane til eit info-ikon rett etter titlane de høyrer til

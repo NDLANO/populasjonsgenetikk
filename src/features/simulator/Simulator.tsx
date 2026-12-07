@@ -1,3 +1,4 @@
+import { Info as InfoIcon } from "lucide-react";
 import {
   createContext,
   useContext,
@@ -94,8 +95,7 @@ function toParams(s: Settings, generations = s.generations): SimParams {
   };
 }
 
-const fieldset = "min-w-0 space-y-2 rounded-md border border-border bg-card p-3";
-const legend = "px-1 text-base font-semibold text-foreground";
+const box = "min-w-0 space-y-2 rounded-md border border-border bg-card px-3 pt-1 pb-3";
 const help = "text-sm text-muted-foreground";
 
 // Tomme tallfelt meldes hit, slik at simuleringen ikke kjører med en stille 0 (feil i originalen).
@@ -171,13 +171,19 @@ function Check(props: { label: string; checked: boolean; onChange: (v: boolean) 
   );
 }
 
+// display: contents gjer at knappen og forklaringa blir own-postar i raden rundt,
+// slik at forklaringsteksten ikkje utvidar breidda til knappen og dyttar tittelen ned.
 function Info({ summary, children }: { summary: string; children: ReactNode }) {
   return (
-    <details className="my-1 text-sm">
-      <summary className="flex min-h-11 cursor-pointer items-center text-(--colors-text-link) underline">
-        {summary}
+    <details className="contents text-sm">
+      <summary
+        className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-(--colors-text-link) hover:bg-(--colors-surface-action-subtle-hover)"
+        title={summary}
+      >
+        <InfoIcon aria-hidden="true" className="size-4" />
+        <span className="sr-only">{summary}</span>
       </summary>
-      <p className="mt-1 text-muted-foreground">{children}</p>
+      <p className="basis-full text-muted-foreground">{children}</p>
     </details>
   );
 }
@@ -414,14 +420,18 @@ export function Simulator({ lang }: { lang: Lang }) {
               </div>
 
               <div className="grid items-start gap-3 md:grid-cols-2">
-                <fieldset className={fieldset}>
-                  <legend className={legend}>{t("selection")}</legend>
-                  <Info summary={t("explain")}>{t("selectionHelp")}</Info>
+                <div className={box} role="group" aria-labelledby="selection-h">
+                  <div className="flex flex-wrap items-center gap-x-1">
+                    <h3 id="selection-h" className="text-base font-semibold text-foreground">
+                      {t("selection")}
+                    </h3>
+                    <Info summary={t("explain")}>{t("selectionHelp")}</Info>
+                  </div>
                   <div className="space-y-3">
                     {pops.map((pop) => (
                       <div key={pop} className="space-y-1">
                         {s.numPops === 2 && (
-                          <h3 className="font-semibold">{t("population", { n: pop + 1 })}</h3>
+                          <h4 className="font-semibold">{t("population", { n: pop + 1 })}</h4>
                         )}
                         <div className="grid gap-2 sm:grid-cols-3">
                           {([0, 1, 2] as const).map((g) => (
@@ -439,11 +449,15 @@ export function Simulator({ lang }: { lang: Lang }) {
                       </div>
                     ))}
                   </div>
-                </fieldset>
+                </div>
 
-                <fieldset className={fieldset}>
-                  <legend className={legend}>{t("mutation")}</legend>
-                  <Info summary={t("explain")}>{t("mutationHelp")}</Info>
+                <div className={box} role="group" aria-labelledby="mutation-h">
+                  <div className="flex flex-wrap items-center gap-x-1">
+                    <h3 id="mutation-h" className="text-base font-semibold text-foreground">
+                      {t("mutation")}
+                    </h3>
+                    <Info summary={t("explain")}>{t("mutationHelp")}</Info>
+                  </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <NumberField
                       label={t("mu")}
@@ -462,13 +476,13 @@ export function Simulator({ lang }: { lang: Lang }) {
                       onChange={(v) => set("nu", v)}
                     />
                   </div>
-                </fieldset>
+                </div>
               </div>
 
               <div className="grid items-end gap-3 md:grid-cols-2">
                 <div className="grid items-start gap-3 sm:grid-cols-2">
                   <section aria-label={t("drift")}>
-                    <div className="flex flex-wrap items-center gap-x-3">
+                    <div className="flex flex-wrap items-center gap-x-1">
                       <Check
                         label={t("useDrift")}
                         checked={s.useDrift}
@@ -534,7 +548,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                       </p>
                     ) : (
                       <>
-                        <div className="flex flex-wrap items-center gap-x-3">
+                        <div className="flex flex-wrap items-center gap-x-1">
                           <Check
                             label={t("useMigration")}
                             checked={s.useMigration}

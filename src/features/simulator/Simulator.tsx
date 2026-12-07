@@ -304,6 +304,8 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [paramsOpen, setParamsOpen] = useState(false);
   const paramsButtonRef = useRef<HTMLButtonElement>(null);
   const paramsPanelId = useId();
+  const resetDialogRef = useRef<HTMLDialogElement>(null);
+  const resetCancelRef = useRef<HTMLButtonElement>(null);
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
     setS((prev) => ({ ...prev, [k]: v }));
   const setP0 = (i: 0 | 1, v: number) =>
@@ -717,15 +719,47 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <Button
                     type="button"
                     variant="outline"
+                    aria-haspopup="dialog"
                     onClick={() => {
-                      setS(DEFAULTS);
-                      setErrors([]);
-                      setRuleErrors([]);
-                      setResetCount((n) => n + 1);
+                      resetDialogRef.current?.showModal();
+                      resetCancelRef.current?.focus();
                     }}
                   >
                     {t("reset")}
                   </Button>
+                  {/* Angremoglegheit: Avbryt får fokus først, og Escape avbryt òg. */}
+                  <dialog
+                    ref={resetDialogRef}
+                    role="alertdialog"
+                    aria-labelledby="reset-confirm-h"
+                    className="m-auto w-full max-w-sm rounded-md border border-border bg-card p-4 text-foreground shadow-hard backdrop:bg-foreground/50"
+                  >
+                    <h3 id="reset-confirm-h" className="text-lg font-semibold">
+                      {t("resetConfirm")}
+                    </h3>
+                    <div className="mt-4 flex justify-end gap-3">
+                      <Button
+                        type="button"
+                        onClick={() => {
+                          setS(DEFAULTS);
+                          setErrors([]);
+                          setRuleErrors([]);
+                          setResetCount((n) => n + 1);
+                          resetDialogRef.current?.close();
+                        }}
+                      >
+                        {t("resetOk")}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        ref={resetCancelRef}
+                        onClick={() => resetDialogRef.current?.close()}
+                      >
+                        {t("resetCancel")}
+                      </Button>
+                    </div>
+                  </dialog>
                 </div>
               </div>
             </section>

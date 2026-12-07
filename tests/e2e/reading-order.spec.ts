@@ -149,3 +149,31 @@ for (const [lang, t] of langs) {
     await expect(page.getByRole("heading", { name: t.resultsHeading, exact: true })).toBeVisible();
   });
 }
+
+for (const [lang, t] of langs) {
+  test(`tilbakestill spør først (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    const gens = page.getByLabel(t.generations, { exact: true });
+    await gens.fill("50");
+    const reset = page.getByRole("button", { name: t.reset, exact: true });
+    const dialog = page.getByRole("alertdialog", { name: t.resetConfirm });
+
+    // Avbryt (og Escape) lèt alt stå.
+    await reset.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: t.resetCancel })).toBeFocused();
+    await dialog.getByRole("button", { name: t.resetCancel }).click();
+    await expect(dialog).toBeHidden();
+    await expect(gens).toHaveValue("50");
+    await reset.click();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(gens).toHaveValue("50");
+
+    // OK set alt tilbake til standard.
+    await reset.click();
+    await dialog.getByRole("button", { name: t.resetOk }).click();
+    await expect(dialog).toBeHidden();
+    await expect(gens).toHaveValue("100");
+  });
+}

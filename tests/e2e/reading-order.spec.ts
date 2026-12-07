@@ -1,0 +1,107 @@
+/**
+ * Skjermlesertest: leserekkefølgen i tilgjengelighetstreet skal følge originalen
+ * (https://johanrei78.github.io/populasjonsgenetikkweb/), på bokmål og nynorsk.
+ * Medvitne avvik fra originalen: målform og ©-knapp ligger helt sist i DOM.
+ */
+import { expect, test, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import nb from "../../src/i18n/nb.json" with { type: "json" };
+import nn from "../../src/i18n/nn.json" with { type: "json" };
+
+type Dict = typeof nb;
+const langs: Array<[string, Dict]> = [
+  ["nb", nb],
+  ["nn", nn as Dict],
+];
+
+/** Finner hvert navn i rekkefølge i skjermleserens tekst. Feiler med navnet som er ute av rekkefølge. */
+function assertOrder(snapshot: string, names: string[]) {
+  let pos = 0;
+  for (const name of names) {
+    const idx = snapshot.indexOf(name, pos);
+    expect(
+      idx,
+      `«${name}» mangler eller kommer for tidlig i leserekkefølgen`,
+    ).toBeGreaterThanOrEqual(0);
+    pos = idx + name.length;
+  }
+}
+
+/** Velger to populasjoner (gir genflyt) og venter til appen er hydrert. */
+async function twoPops(page: Page, lang: string, t: Dict) {
+  const one = page.getByRole("radio", { name: "1", exact: true });
+  const two = page.getByRole("radio", { name: "2", exact: true });
+  await page.goto(`/?lang=${lang}`);
+  // Klikk før hydrering når ikke React; veksle til appen reagerer.
+  await expect(async () => {
+    await one.click();
+    await two.click();
+    await expect(page.getByRole("checkbox", { name: t.useMigration })).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass();
+}
+
+async function readingTree(page: Page) {
+  return page.locator("body").ariaSnapshot();
+}
+
+for (const [lang, t] of langs) {
+  test.describe(`leserekkefølge (${lang})`, () => {
+    test("innstillinger følger originalen, språk og lisens kommer sist", async ({ page }) => {
+      await twoPops(page, lang, t);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.getByRole("heading", { level: 1, name: t.title })).toBeVisible();
+
+      const tree = await readingTree(page);
+      assertOrder(tree, [
+        t.title,
+        t.generations,
+        t.numPops,
+        t.startFreq,
+        t.selection,
+        t.mutation,
+        t.mu,
+        t.nu,
+        t.useDrift,
+        t.useMigration,
+        t.run,
+        t.reset,
+        t.language,
+        t.licenseButton,
+      ]);
+      // ©-knappen er siste interaktive element, så den ikke forstyrrer skjermleseren.
+      const last = tree
+        .trim()
+        .split("\n")
+        .filter((l) => /- (button|link)/.test(l))
+        .at(-1);
+      expect(last).toContain(t.licenseButton);
+    });
+
+    test("resultater følger originalen", async ({ page }) => {
+      await twoPops(page, lang, t);
+      await page.getByRole("button", { name: t.run, exact: true }).click();
+      await expect(
+        page.getByRole("heading", { name: t.resultsHeading, exact: true }),
+      ).toBeVisible();
+      await expect(page.getByRole("heading", { name: t.chartTextHeading })).toBeVisible();
+
+      assertOrder(await readingTree(page), [
+        t.resultsHeading,
+        t.viewLegend,
+        t.chartTextHeading,
+        t.extend,
+        t.readHeading,
+        t.paramsHeading,
+        t.language,
+        t.licenseButton,
+      ]);
+
+      const axe = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(axe.violations).toEqual([]);
+    });
+  });
+}

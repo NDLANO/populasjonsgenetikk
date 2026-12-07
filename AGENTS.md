@@ -382,7 +382,7 @@ Hvordan appen får målform (nb/nn): ?lang=nb|nn, bokmål som standard (midlerti
 Behandler appen personopplysninger?   Nei
 Godkjent KI-tjeneste (hvis noen): Ingen. Appen bruker ikke KI.
 Avvik fra standarden (begrunnelse og hvem som godkjente): IKKE GODKJENT ENNÅ. Prototypen i Lovable bruker TanStack Start (SSR), Tailwind med det tilkoblede NDLA Designsystem (src/design-system/, leverandørkode som ikke skal endres lokalt) og NDLA-tokens fra @ndla/preset-panda, Plotly.js og Satoshi som sjølvhosta filer, og bun.
-Andre kommandoer:
+Andre kommandoer: bun run test:e2e (Playwright + axe, sjekker leserekkefølge mot originalen på nb og nn).
 ```
 
 ---

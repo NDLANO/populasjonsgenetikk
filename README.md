@@ -26,5 +26,7 @@ For hver generasjon: seleksjon (p' = (p²·w₁₁ + pq·w₁₂) / w̄) → mut
 - Avvikene fra NDLAs tekniske standard er listet i AGENTS.md, seksjon 13.
 
 ## Lisenser og kreditering
+- Tekster og forklaringer i appen: CC BY-SA 4.0 (se LICENSE-CONTENT.md).
+- Kildekode: GPL-3.0 (se LICENSE).
 - NDLAs designtokens: @ndla/preset-panda, GPL-3.0.
 - Grafer: recharts (MIT).

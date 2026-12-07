@@ -507,6 +507,7 @@ export function Simulator({ lang }: { lang: Lang }) {
           </section>
         )}
       </main>
+      <p className="mt-10 border-t border-border pt-4 text-sm text-muted-foreground">{t("license")}</p>
     </div>
   );
 }

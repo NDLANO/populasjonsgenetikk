@@ -10,3 +10,4 @@
 - [x] Tilgjengelighetsgjennomgang (axe, tastatur, 320 px, klikkflater)
 - [x] Legge til Satoshi-font (same måte som i Betongblanding)
 - [x] Gi skjermlesarar resultatet i tekst som kompenserer for grafen
+- [x] Komprimere layouten for liten 16:9-iframe og fjerne unødvendige grupperingsbokser

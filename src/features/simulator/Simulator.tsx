@@ -94,8 +94,8 @@ function toParams(s: Settings, generations = s.generations): SimParams {
   };
 }
 
-const fieldset = "rounded-md border border-border bg-card p-4 space-y-3 min-w-0";
-const legend = "px-1 text-lg font-semibold text-foreground";
+const fieldset = "min-w-0 space-y-2 rounded-md border border-border bg-card p-3";
+const legend = "px-1 text-base font-semibold text-foreground";
 const help = "text-sm text-muted-foreground";
 
 // Tomme tallfelt meldes hit, slik at simuleringen ikke kjører med en stille 0 (feil i originalen).
@@ -130,8 +130,8 @@ function NumberField(props: {
   }, [id, props.label, empty, report]);
 
   return (
-    <div>
-      <label htmlFor={id} className="block font-medium">
+    <div className="min-w-0">
+      <label htmlFor={id} className="block text-sm font-medium">
         {props.label}
       </label>
       {props.help}
@@ -345,18 +345,20 @@ export function Simulator({ lang }: { lang: Lang }) {
 
   return (
     <EmptyFieldsContext.Provider value={emptyCtx}>
-      <div className="relative mx-auto max-w-5xl px-4 pb-6 pt-16">
-        <header className="mb-6 space-y-3">
-          <h1 className="min-w-0 break-words text-2xl font-bold sm:text-3xl text-(--colors-text-strong)">
-            {t("title")}
-          </h1>
-          <p className="text-muted-foreground">{t("intro")}</p>
+      <div className="relative mx-auto max-w-5xl px-4 pb-2 pt-14">
+        <header className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-2">
+          <div className="min-w-0 flex-1 basis-80 space-y-1">
+            <h1 className="break-words text-2xl font-bold text-(--colors-text-strong)">
+              {t("title")}
+            </h1>
+            <p className="text-sm text-muted-foreground">{t("intro")}</p>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <nav aria-label={t("navLabel")} className="flex flex-wrap gap-2">
               {navBtn("settings", t("navSettings"))}
               {navBtn("results", t("navResults"))}
             </nav>
-            <nav aria-label={t("language")} className="ms-auto flex gap-2 text-sm">
+            <nav aria-label={t("language")} className="flex gap-2 text-sm">
               <a
                 href="?lang=nb"
                 aria-current={lang === "nb" ? "true" : undefined}
@@ -377,25 +379,22 @@ export function Simulator({ lang }: { lang: Lang }) {
 
         <main>
           {page === "settings" ? (
-            <section key={resetCount} aria-labelledby="settings-h" className="space-y-4">
-              <h2 id="settings-h" className="text-2xl font-semibold">
+            <section key={resetCount} aria-labelledby="settings-h" className="space-y-3">
+              <h2 id="settings-h" className="sr-only">
                 {t("settingsHeading")}
               </h2>
-              <div className="grid gap-4 md:grid-cols-2">
-                <fieldset className={fieldset}>
-                  <legend className={legend}>{t("time")}</legend>
-                  <NumberField
-                    label={t("generations")}
-                    value={s.generations}
-                    min={10}
-                    max={500}
-                    step={1}
-                    onChange={(v) => set("generations", Math.round(v))}
-                  />
-                </fieldset>
-                <fieldset className={fieldset}>
-                  <legend className={legend}>{t("numPops")}</legend>
-                  <div className="flex gap-6">
+              <div className="grid items-start gap-3 sm:grid-cols-2 md:grid-cols-4">
+                <NumberField
+                  label={t("generations")}
+                  value={s.generations}
+                  min={10}
+                  max={500}
+                  step={1}
+                  onChange={(v) => set("generations", Math.round(v))}
+                />
+                <fieldset className="min-w-0">
+                  <legend className="text-sm font-semibold">{t("numPops")}</legend>
+                  <div className="flex gap-5">
                     {([1, 2] as const).map((n) => (
                       <label key={n} className="flex min-h-11 items-center gap-2 font-medium">
                         <input
@@ -410,10 +409,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                     ))}
                   </div>
                 </fieldset>
-
-                <fieldset className={fieldset}>
-                  <legend className={legend}>{t("startFreq")}</legend>
-                  <div className="grid gap-4 sm:grid-cols-2">
+                <fieldset className="min-w-0 md:col-span-2">
+                  <legend className="text-sm font-semibold">{t("startFreq")}</legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
                     {pops.map((i) => (
                       <NumberField
                         key={i}
@@ -431,27 +429,31 @@ export function Simulator({ lang }: { lang: Lang }) {
                     ))}
                   </div>
                 </fieldset>
+              </div>
 
+              <div className="grid items-start gap-3 md:grid-cols-2">
                 <fieldset className={fieldset}>
                   <legend className={legend}>{t("selection")}</legend>
-                  <p className={help}>{t("selectionHelp")}</p>
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <Info summary={t("explain")}>{t("selectionHelp")}</Info>
+                  <div className="space-y-3">
                     {pops.map((pop) => (
-                      <div key={pop} className="space-y-2">
+                      <div key={pop} className="space-y-1">
                         {s.numPops === 2 && (
                           <h3 className="font-semibold">{t("population", { n: pop + 1 })}</h3>
                         )}
-                        {([0, 1, 2] as const).map((g) => (
-                          <NumberField
-                            key={g}
-                            label={t("fitness", { g: GENOTYPES[g] })}
-                            value={s.fitness[pop][g]}
-                            min={0}
-                            max={10}
-                            step={0.01}
-                            onChange={(v) => setFit(pop, g, v)}
-                          />
-                        ))}
+                        <div className="grid gap-2 sm:grid-cols-3">
+                          {([0, 1, 2] as const).map((g) => (
+                            <NumberField
+                              key={g}
+                              label={t("fitness", { g: GENOTYPES[g] })}
+                              value={s.fitness[pop][g]}
+                              min={0}
+                              max={10}
+                              step={0.01}
+                              onChange={(v) => setFit(pop, g, v)}
+                            />
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -460,152 +462,164 @@ export function Simulator({ lang }: { lang: Lang }) {
                 <fieldset className={fieldset}>
                   <legend className={legend}>{t("mutation")}</legend>
                   <Info summary={t("explain")}>{t("mutationHelp")}</Info>
-                  <NumberField
-                    label={t("mu")}
-                    value={s.mu}
-                    min={0}
-                    max={0.01}
-                    step={0.000001}
-                    onChange={(v) => set("mu", v)}
-                  />
-                  <NumberField
-                    label={t("nu")}
-                    value={s.nu}
-                    min={0}
-                    max={0.01}
-                    step={0.000001}
-                    onChange={(v) => set("nu", v)}
-                  />
-                </fieldset>
-
-                <fieldset className={fieldset}>
-                  <legend className={legend}>{t("drift")}</legend>
-                  <p className={help}>{t("driftHelp")}</p>
-                  <Check
-                    label={t("useDrift")}
-                    checked={s.useDrift}
-                    onChange={(v) => set("useDrift", v)}
-                  />
-                  {s.useDrift && (
-                    <>
-                      <NumberField
-                        label={t("popSize")}
-                        value={s.N}
-                        min={10}
-                        max={10000}
-                        step={1}
-                        onChange={(v) => set("N", Math.round(v))}
-                      />
-                      {s.numPops === 1 && (
-                        <>
-                          <Check
-                            label={t("useBottleneck")}
-                            checked={s.useBottleneck}
-                            onChange={(v) => set("useBottleneck", v)}
-                          />
-                          <p className={help}>{t("bottleneckHelp")}</p>
-                          {s.useBottleneck && (
-                            <>
-                              <NumberField
-                                label={t("bottleneckStart")}
-                                value={s.bStart}
-                                min={1}
-                                step={1}
-                                onChange={(v) => set("bStart", Math.round(v))}
-                              />
-                              <NumberField
-                                label={t("bottleneckDuration")}
-                                value={s.bDuration}
-                                min={1}
-                                step={1}
-                                onChange={(v) => set("bDuration", Math.round(v))}
-                              />
-                              <NumberField
-                                label={t("bottleneckSize")}
-                                value={s.bSize}
-                                min={2}
-                                max={10000}
-                                step={1}
-                                onChange={(v) => set("bSize", Math.round(v))}
-                              />
-                            </>
-                          )}
-                        </>
-                      )}
-                    </>
-                  )}
-                </fieldset>
-
-                <fieldset className={fieldset}>
-                  <legend className={legend}>{t("geneFlow")}</legend>
-                  {s.numPops === 1 ? (
-                    <p className={help}>{t("geneFlowOnlyTwo")}</p>
-                  ) : (
-                    <>
-                      <Check
-                        label={t("useMigration")}
-                        checked={s.useMigration}
-                        onChange={(v) => set("useMigration", v)}
-                      />
-                      {s.useMigration && (
-                        <>
-                          <Info summary={t("explain")}>{t("migrationHelp")}</Info>
-                          <NumberField
-                            label={t("m12")}
-                            value={s.m12}
-                            min={0}
-                            max={1}
-                            step={0.01}
-                            onChange={(v) => set("m12", v)}
-                          />
-                          <NumberField
-                            label={t("m21")}
-                            value={s.m21}
-                            min={0}
-                            max={1}
-                            step={0.01}
-                            onChange={(v) => set("m21", v)}
-                          />
-                        </>
-                      )}
-                    </>
-                  )}
-                </fieldset>
-              </div>
-
-              <div role="alert" className="empty:hidden">
-                {errors.length > 0 && (
-                  <div className="rounded-md border-2 border-(--colors-stroke-error) bg-(--colors-surface-danger-subtle) p-4">
-                    <p className="font-semibold">{t("errorsHeading")}</p>
-                    <ul className="ml-5 list-disc">
-                      {errors.map((e) => (
-                        <li key={e}>{e}</li>
-                      ))}
-                    </ul>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <NumberField
+                      label={t("mu")}
+                      value={s.mu}
+                      min={0}
+                      max={0.01}
+                      step={0.000001}
+                      onChange={(v) => set("mu", v)}
+                    />
+                    <NumberField
+                      label={t("nu")}
+                      value={s.nu}
+                      min={0}
+                      max={0.01}
+                      step={0.000001}
+                      onChange={(v) => set("nu", v)}
+                    />
                   </div>
-                )}
+                </fieldset>
               </div>
 
-              <div className="flex flex-wrap gap-3">
-                <Button type="button" onClick={runSimulation}>
-                  {t("run")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setS(DEFAULTS);
-                    setErrors([]);
-                    setResetCount((n) => n + 1);
-                  }}
-                >
-                  {t("reset")}
-                </Button>
+              <div className="grid items-end gap-3 md:grid-cols-2">
+                <div className="grid items-start gap-3 sm:grid-cols-2">
+                  <section aria-label={t("drift")}>
+                    <div className="flex flex-wrap items-center gap-x-3">
+                      <Check
+                        label={t("useDrift")}
+                        checked={s.useDrift}
+                        onChange={(v) => set("useDrift", v)}
+                      />
+                      <Info summary={t("explain")}>{t("driftHelp")}</Info>
+                    </div>
+                    {s.useDrift && (
+                      <div className="ms-3 space-y-2 border-s border-border ps-3">
+                        <NumberField
+                          label={t("popSize")}
+                          value={s.N}
+                          min={10}
+                          max={10000}
+                          step={1}
+                          onChange={(v) => set("N", Math.round(v))}
+                        />
+                        {s.numPops === 1 && (
+                          <>
+                            <Check
+                              label={t("useBottleneck")}
+                              checked={s.useBottleneck}
+                              onChange={(v) => set("useBottleneck", v)}
+                            />
+                            <p className={help}>{t("bottleneckHelp")}</p>
+                            {s.useBottleneck && (
+                              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                                <NumberField
+                                  label={t("bottleneckStart")}
+                                  value={s.bStart}
+                                  min={1}
+                                  step={1}
+                                  onChange={(v) => set("bStart", Math.round(v))}
+                                />
+                                <NumberField
+                                  label={t("bottleneckDuration")}
+                                  value={s.bDuration}
+                                  min={1}
+                                  step={1}
+                                  onChange={(v) => set("bDuration", Math.round(v))}
+                                />
+                                <NumberField
+                                  label={t("bottleneckSize")}
+                                  value={s.bSize}
+                                  min={2}
+                                  max={10000}
+                                  step={1}
+                                  onChange={(v) => set("bSize", Math.round(v))}
+                                />
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </section>
+
+                  <section aria-label={t("geneFlow")}>
+                    {s.numPops === 1 ? (
+                      <p className={help}>
+                        <span className="font-semibold text-foreground">{t("geneFlow")}:</span>{" "}
+                        {t("geneFlowOnlyTwo")}
+                      </p>
+                    ) : (
+                      <>
+                        <div className="flex flex-wrap items-center gap-x-3">
+                          <Check
+                            label={t("useMigration")}
+                            checked={s.useMigration}
+                            onChange={(v) => set("useMigration", v)}
+                          />
+                          <Info summary={t("explain")}>{t("migrationHelp")}</Info>
+                        </div>
+                        {s.useMigration && (
+                          <div className="ms-3 grid gap-2 border-s border-border ps-3 sm:grid-cols-2">
+                            <NumberField
+                              label={t("m12")}
+                              value={s.m12}
+                              min={0}
+                              max={1}
+                              step={0.01}
+                              onChange={(v) => set("m12", v)}
+                            />
+                            <NumberField
+                              label={t("m21")}
+                              value={s.m21}
+                              min={0}
+                              max={1}
+                              step={0.01}
+                              onChange={(v) => set("m21", v)}
+                            />
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </section>
+                </div>
+                <div className="space-y-3">
+                  <div role="alert" className="empty:hidden">
+                    {errors.length > 0 && (
+                      <div className="rounded-md border-2 border-(--colors-stroke-error) bg-(--colors-surface-danger-subtle) p-4">
+                        <p className="font-semibold">{t("errorsHeading")}</p>
+                        <ul className="ml-5 list-disc">
+                          {errors.map((e) => (
+                            <li key={e}>{e}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-3">
+                    <Button type="button" onClick={runSimulation}>
+                      {t("run")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setS(DEFAULTS);
+                        setErrors([]);
+                        setResetCount((n) => n + 1);
+                      }}
+                    >
+                      {t("reset")}
+                    </Button>
+                  </div>
+                </div>
               </div>
             </section>
           ) : (
-            <section aria-labelledby="results-h" className="space-y-5">
-              <h2 id="results-h" className="text-2xl font-semibold">
+            <section aria-labelledby="results-h" className="space-y-4">
+              <h2 id="results-h" className="text-xl font-semibold">
                 {t("resultsHeading")}
               </h2>
               {!run ? (
@@ -615,7 +629,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <p aria-live="polite" className="sr-only">
                     {t("simDone", { n: lastGen })}
                   </p>
-                  <fieldset className="flex flex-wrap gap-6">
+                  <fieldset className="flex flex-wrap gap-4">
                     <legend className="mb-1 font-semibold">{t("viewLegend")}</legend>
                     {(["alleles", "genotypes"] as const).map((v) => (
                       <label key={v} className="flex min-h-11 items-center gap-2 font-medium">
@@ -631,8 +645,8 @@ export function Simulator({ lang }: { lang: Lang }) {
                     ))}
                   </fieldset>
 
-                  <figure className="rounded-md border border-border bg-card p-3">
-                    <figcaption className="mb-2 font-semibold">
+                  <figure className="rounded-md border border-border bg-card p-2">
+                    <figcaption className="mb-1 font-semibold">
                       {t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}
                     </figcaption>
                     <PlotlyChart
@@ -667,11 +681,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                       })}
                     </ul>
 
-                    <section aria-labelledby="chart-text-h" className="mt-3">
+                    <section aria-labelledby="chart-text-h" className="mt-2">
                       <h3 id="chart-text-h" className="font-semibold">
                         {t("chartTextHeading")}
                       </h3>
-                      <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
+                      <ul className="mt-1 grid list-disc gap-x-4 gap-y-1 pl-5 text-sm sm:grid-cols-2">
                         {seriesText.map((s) => (
                           <li key={s.name}>
                             <span className="font-medium">{s.name}</span>

@@ -1,5 +1,21 @@
-import { useId, useMemo, useState, type ReactNode } from "react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 import { formatNumber, translator, type Lang, type TextKey } from "@/i18n/i18n";
 import { genotypesFrom, simulate, validate, type SimParams, type SimResult } from "./model";
@@ -86,6 +102,10 @@ const btn =
 const btnPrimary = `${btn} bg-primary text-primary-foreground hover:bg-(--colors-surface-action-hover)`;
 const btnSecondary = `${btn} border border-primary bg-background text-secondary-foreground hover:bg-secondary`;
 
+// Tomme tallfelt meldes hit, slik at simuleringen ikke kjører med en stille 0 (feil i originalen).
+type EmptyFields = { report: (id: string, label: string, empty: boolean) => void; message: string };
+const EmptyFieldsContext = createContext<EmptyFields>({ report: () => {}, message: "" });
+
 function NumberField(props: {
   label: string;
   value: number;
@@ -96,6 +116,23 @@ function NumberField(props: {
   help?: ReactNode;
 }) {
   const id = useId();
+  const errId = `${id}-err`;
+  const { report, message } = useContext(EmptyFieldsContext);
+  const [text, setText] = useState(String(props.value));
+  const empty = text.trim() === "" || Number.isNaN(Number(text));
+
+  // Hold teksten i takt med verdien når den endres utenfra (for eksempel Tilbakestill).
+  useEffect(() => {
+    setText((prev) =>
+      prev.trim() !== "" && Number(prev) === props.value ? prev : String(props.value),
+    );
+  }, [props.value]);
+
+  useEffect(() => {
+    report(id, props.label, empty);
+    return () => report(id, props.label, false);
+  }, [id, props.label, empty, report]);
+
   return (
     <div>
       <label htmlFor={id} className="block font-medium">
@@ -105,18 +142,26 @@ function NumberField(props: {
       <input
         id={id}
         type="number"
-        className={input}
-        value={props.value}
+        className={`${input} ${empty ? "border-2 border-(--colors-stroke-error)" : ""}`}
+        value={text}
         min={props.min}
         max={props.max}
         step={props.step}
+        aria-invalid={empty || undefined}
+        aria-describedby={empty ? errId : undefined}
         onChange={(e) => {
+          setText(e.target.value);
           const v = Number(e.target.value);
-          if (e.target.value === "" || Number.isNaN(v)) return;
+          if (e.target.value.trim() === "" || Number.isNaN(v)) return;
           const hi = props.max ?? Number.POSITIVE_INFINITY;
           props.onChange(Math.min(hi, Math.max(props.min, v)));
         }}
       />
+      {empty && (
+        <p id={errId} className="mt-1 text-sm font-medium text-(--colors-text-error)">
+          {message}
+        </p>
+      )}
     </div>
   );
 }
@@ -150,13 +195,36 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [page, setPage] = useState<"settings" | "results">("settings");
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [run, setRun] = useState<{ settings: Settings; result: SimResult } | null>(null);
-  const [errors, setErrors] = useState<TextKey[]>([]);
+  const [errors, setErrors] = useState<string[]>([]);
+  // Ny nøkkel ved Tilbakestill, slik at også tomme felt fylles på nytt.
+  const [resetCount, setResetCount] = useState(0);
+  const [emptyFields, setEmptyFields] = useState<Record<string, string>>({});
+  const emptyCtx = useMemo<EmptyFields>(
+    () => ({
+      message: t("errEmptyField"),
+      report: (id, label, isEmpty) =>
+        setEmptyFields((prev) => {
+          if (isEmpty === id in prev && (!isEmpty || prev[id] === label)) return prev;
+          const next = { ...prev };
+          if (isEmpty) next[id] = label;
+          else delete next[id];
+          return next;
+        }),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang],
+  );
+  const emptyErrors = Object.values(emptyFields).map((label) => t("err_empty", { label }));
   const [view, setView] = useState<"alleles" | "genotypes">("alleles");
   const [readGen, setReadGen] = useState(0);
   const [readout, setReadout] = useState("");
-  const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((prev) => ({ ...prev, [k]: v }));
+  const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
+    setS((prev) => ({ ...prev, [k]: v }));
   const setP0 = (i: 0 | 1, v: number) =>
-    setS((prev) => ({ ...prev, p0: (i === 0 ? [v, prev.p0[1]] : [prev.p0[0], v]) as Settings["p0"] }));
+    setS((prev) => ({
+      ...prev,
+      p0: (i === 0 ? [v, prev.p0[1]] : [prev.p0[0], v]) as Settings["p0"],
+    }));
   const setFit = (pop: 0 | 1, g: 0 | 1 | 2, v: number) =>
     setS((prev) => {
       const f = prev.fitness.map((row) => [...row]) as Settings["fitness"];
@@ -168,7 +236,7 @@ export function Simulator({ lang }: { lang: Lang }) {
 
   function runSimulation() {
     const params = toParams(s);
-    const errs = validate(params).map((e) => `err_${e}` as TextKey);
+    const errs = [...emptyErrors, ...validate(params, s.numPops === 2 && s.useMigration).map((e) => t(`err_${e}` as TextKey))];
     setErrors(errs);
     if (errs.length > 0) return;
     setRun({ settings: s, result: simulate(params) });
@@ -183,7 +251,10 @@ export function Simulator({ lang }: { lang: Lang }) {
     if (!last) return;
     const firstGeneration = run.result.freqs.length;
     const more = simulate(toParams(run.settings, 100), Math.random, last, firstGeneration);
-    setRun({ settings: { ...run.settings, generations: run.settings.generations + 100 }, result: { freqs: [...run.result.freqs, ...more.freqs] } });
+    setRun({
+      settings: { ...run.settings, generations: run.settings.generations + 100 },
+      result: { freqs: [...run.result.freqs, ...more.freqs] },
+    });
   }
 
   const multi = run?.settings.numPops === 2;
@@ -221,6 +292,10 @@ export function Simulator({ lang }: { lang: Lang }) {
 
   function readOff() {
     if (!run) return;
+    if (emptyErrors.length > 0) {
+      setReadout(emptyErrors.join(" "));
+      return;
+    }
     const ps = run.result.freqs[readGen];
     if (!Number.isInteger(readGen) || !ps) {
       setReadout(t("readOutOfRange", { max: lastGen }));
@@ -243,271 +318,453 @@ export function Simulator({ lang }: { lang: Lang }) {
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6">
-      <header className="mb-6 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="min-w-0 break-words text-2xl font-bold sm:text-3xl text-(--colors-text-strong)">{t("title")}</h1>
-          <nav aria-label={t("language")} className="flex gap-2 text-sm">
-            <a href="?lang=nb" aria-current={lang === "nb" ? "true" : undefined} className="underline aria-[current]:font-bold aria-[current]:no-underline">
-              Bokmål
-            </a>
-            <a href="?lang=nn" aria-current={lang === "nn" ? "true" : undefined} className="underline aria-[current]:font-bold aria-[current]:no-underline">
-              Nynorsk
-            </a>
-          </nav>
-        </div>
-        <p className="text-muted-foreground">{t("intro")}</p>
-        <nav aria-label={t("navLabel")} className="flex flex-wrap gap-2">
-          {navBtn("settings", t("navSettings"))}
-          {navBtn("results", t("navResults"))}
-        </nav>
-      </header>
-
-      <main>
-        {page === "settings" ? (
-          <section aria-labelledby="settings-h" className="space-y-4">
-            <h2 id="settings-h" className="text-2xl font-semibold">
-              {t("settingsHeading")}
-            </h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              <fieldset className={fieldset}>
-                <legend className={legend}>{t("time")}</legend>
-                <NumberField label={t("generations")} value={s.generations} min={10} max={500} step={1} onChange={(v) => set("generations", Math.round(v))} />
-              </fieldset>
-              <fieldset className={fieldset}>
-                <legend className={legend}>{t("numPops")}</legend>
-                <div className="flex gap-6">
-                  {([1, 2] as const).map((n) => (
-                    <label key={n} className="flex min-h-11 items-center gap-2 font-medium">
-                      <input type="radio" name="num-pops" className="size-5 accent-(--colors-primary)" checked={s.numPops === n} onChange={() => set("numPops", n)} />
-                      {n}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset className={fieldset}>
-                <legend className={legend}>{t("startFreq")}</legend>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {pops.map((i) => (
-                    <NumberField
-                      key={i}
-                      label={multi || s.numPops === 2 ? `${t("population", { n: i + 1 })}: ${t("alleleFreqA1")}` : t("alleleFreqA1")}
-                      value={s.p0[i]}
-                      min={0}
-                      max={1}
-                      step={0.001}
-                      onChange={(v) => setP0(i, v)}
-                    />
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset className={fieldset}>
-                <legend className={legend}>{t("selection")}</legend>
-                <p className={help}>{t("selectionHelp")}</p>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {pops.map((pop) => (
-                    <div key={pop} className="space-y-2">
-                      {s.numPops === 2 && <h3 className="font-semibold">{t("population", { n: pop + 1 })}</h3>}
-                      {([0, 1, 2] as const).map((g) => (
-                        <NumberField
-                          key={g}
-                          label={t("fitness", { g: GENOTYPES[g] })}
-                          value={s.fitness[pop][g]}
-                          min={0}
-                          max={10}
-                          step={0.01}
-                          onChange={(v) => setFit(pop, g, v)}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset className={fieldset}>
-                <legend className={legend}>{t("mutation")}</legend>
-                <Info summary={t("explain")}>{t("mutationHelp")}</Info>
-                <NumberField label={t("mu")} value={s.mu} min={0} max={0.01} step={0.000001} onChange={(v) => set("mu", v)} />
-                <NumberField label={t("nu")} value={s.nu} min={0} max={0.01} step={0.000001} onChange={(v) => set("nu", v)} />
-              </fieldset>
-
-              <fieldset className={fieldset}>
-                <legend className={legend}>{t("drift")}</legend>
-                <p className={help}>{t("driftHelp")}</p>
-                <Check label={t("useDrift")} checked={s.useDrift} onChange={(v) => set("useDrift", v)} />
-                {s.useDrift && (
-                  <>
-                    <NumberField label={t("popSize")} value={s.N} min={10} max={10000} step={1} onChange={(v) => set("N", Math.round(v))} />
-                    {s.numPops === 1 && (
-                      <>
-                        <Check label={t("useBottleneck")} checked={s.useBottleneck} onChange={(v) => set("useBottleneck", v)} />
-                        <p className={help}>{t("bottleneckHelp")}</p>
-                        {s.useBottleneck && (
-                          <>
-                            <NumberField label={t("bottleneckStart")} value={s.bStart} min={1} step={1} onChange={(v) => set("bStart", Math.round(v))} />
-                            <NumberField label={t("bottleneckDuration")} value={s.bDuration} min={1} step={1} onChange={(v) => set("bDuration", Math.round(v))} />
-                            <NumberField label={t("bottleneckSize")} value={s.bSize} min={2} max={10000} step={1} onChange={(v) => set("bSize", Math.round(v))} />
-                          </>
-                        )}
-                      </>
-                    )}
-                  </>
-                )}
-              </fieldset>
-
-              <fieldset className={fieldset}>
-                <legend className={legend}>{t("geneFlow")}</legend>
-                {s.numPops === 1 ? (
-                  <p className={help}>{t("geneFlowOnlyTwo")}</p>
-                ) : (
-                  <>
-                    <Check label={t("useMigration")} checked={s.useMigration} onChange={(v) => set("useMigration", v)} />
-                    {s.useMigration && (
-                      <>
-                        <Info summary={t("explain")}>{t("migrationHelp")}</Info>
-                        <NumberField label={t("m12")} value={s.m12} min={0} max={1} step={0.01} onChange={(v) => set("m12", v)} />
-                        <NumberField label={t("m21")} value={s.m21} min={0} max={1} step={0.01} onChange={(v) => set("m21", v)} />
-                      </>
-                    )}
-                  </>
-                )}
-              </fieldset>
-            </div>
-
-            <div role="alert" className="empty:hidden">
-              {errors.length > 0 && (
-                <div className="rounded-md border-2 border-(--colors-stroke-error) bg-(--colors-surface-danger-subtle) p-4">
-                  <p className="font-semibold">{t("errorsHeading")}</p>
-                  <ul className="ml-5 list-disc">
-                    {errors.map((e) => (
-                      <li key={e}>{t(e)}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <button type="button" className={btnPrimary} onClick={runSimulation}>
-                {t("run")}
-              </button>
-              <button
-                type="button"
-                className={btnSecondary}
-                onClick={() => {
-                  setS(DEFAULTS);
-                  setErrors([]);
-                }}
+    <EmptyFieldsContext.Provider value={emptyCtx}>
+      <div className="mx-auto max-w-5xl px-4 py-6">
+        <header className="mb-6 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="min-w-0 break-words text-2xl font-bold sm:text-3xl text-(--colors-text-strong)">
+              {t("title")}
+            </h1>
+            <nav aria-label={t("language")} className="flex gap-2 text-sm">
+              <a
+                href="?lang=nb"
+                aria-current={lang === "nb" ? "true" : undefined}
+                className="underline aria-[current]:font-bold aria-[current]:no-underline"
               >
-                {t("reset")}
-              </button>
-            </div>
-          </section>
-        ) : (
-          <section aria-labelledby="results-h" className="space-y-5">
-            <h2 id="results-h" className="text-2xl font-semibold">
-              {t("resultsHeading")}
-            </h2>
-            {!run ? (
-              <p>{t("noResults")}</p>
-            ) : (
-              <>
-                <p aria-live="polite" className="sr-only">
-                  {t("simDone", { n: lastGen })}
-                </p>
-                <fieldset className="flex flex-wrap gap-6">
-                  <legend className="mb-1 font-semibold">{t("viewLegend")}</legend>
-                  {(["alleles", "genotypes"] as const).map((v) => (
-                    <label key={v} className="flex min-h-11 items-center gap-2 font-medium">
-                      <input type="radio" name="view" className="size-5 accent-(--colors-primary)" checked={view === v} onChange={() => setView(v)} />
-                      {t(v === "alleles" ? "viewAlleles" : "viewGenotypes")}
-                    </label>
-                  ))}
+                Bokmål
+              </a>
+              <a
+                href="?lang=nn"
+                aria-current={lang === "nn" ? "true" : undefined}
+                className="underline aria-[current]:font-bold aria-[current]:no-underline"
+              >
+                Nynorsk
+              </a>
+            </nav>
+          </div>
+          <p className="text-muted-foreground">{t("intro")}</p>
+          <nav aria-label={t("navLabel")} className="flex flex-wrap gap-2">
+            {navBtn("settings", t("navSettings"))}
+            {navBtn("results", t("navResults"))}
+          </nav>
+        </header>
+
+        <main>
+          {page === "settings" ? (
+            <section key={resetCount} aria-labelledby="settings-h" className="space-y-4">
+              <h2 id="settings-h" className="text-2xl font-semibold">
+                {t("settingsHeading")}
+              </h2>
+              <div className="grid gap-4 md:grid-cols-2">
+                <fieldset className={fieldset}>
+                  <legend className={legend}>{t("time")}</legend>
+                  <NumberField
+                    label={t("generations")}
+                    value={s.generations}
+                    min={10}
+                    max={500}
+                    step={1}
+                    onChange={(v) => set("generations", Math.round(v))}
+                  />
+                </fieldset>
+                <fieldset className={fieldset}>
+                  <legend className={legend}>{t("numPops")}</legend>
+                  <div className="flex gap-6">
+                    {([1, 2] as const).map((n) => (
+                      <label key={n} className="flex min-h-11 items-center gap-2 font-medium">
+                        <input
+                          type="radio"
+                          name="num-pops"
+                          className="size-5 accent-(--colors-primary)"
+                          checked={s.numPops === n}
+                          onChange={() => set("numPops", n)}
+                        />
+                        {n}
+                      </label>
+                    ))}
+                  </div>
                 </fieldset>
 
-                <figure className="rounded-md border border-border bg-card p-3">
-                  <figcaption className="mb-2 font-semibold">{t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}</figcaption>
-                  <p className="sr-only">
-                    {t("chartSummary", {
-                      start: fmt(chartData[0]?.["s0"] ?? 0),
-                      last: lastGen,
-                      end: fmt(chartData[lastGen]?.["s0"] ?? 0),
-                    })}
-                  </p>
-                  <div className="h-80 w-full" aria-hidden="true">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={chartData} margin={{ top: 8, right: 16, bottom: 24, left: 8 }}>
-                        <CartesianGrid stroke="var(--colors-stroke-discrete)" />
-                        <XAxis dataKey="g" type="number" domain={[0, lastGen]} tick={{ fill: "var(--colors-text-default)" }} label={{ value: t("axisGeneration"), position: "insideBottom", offset: -12, fill: "var(--colors-text-default)" }} />
-                        <YAxis domain={[0, 1]} tick={{ fill: "var(--colors-text-default)" }} label={{ value: t("axisFreq"), angle: -90, position: "insideLeft", fill: "var(--colors-text-default)" }} />
-                        <Tooltip formatter={(v: number) => fmt(v)} labelFormatter={(g) => `${t("axisGeneration")} ${g}`} />
-                        {series.map((name, k) => {
-                          const st = SERIES_STYLE[k % SERIES_STYLE.length] ?? SERIES_STYLE[0]!;
-                          return <Line key={name} dataKey={`s${k}`} name={name} stroke={st.color} strokeDasharray={st.dash} strokeWidth={2.5} dot={false} isAnimationActive={false} />;
-                        })}
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-hidden="true">
-                    {series.map((name, k) => {
-                      const st = SERIES_STYLE[k % SERIES_STYLE.length] ?? SERIES_STYLE[0]!;
-                      return (
-                        <li key={name} className="flex items-center gap-2">
-                          <svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke={st.color} strokeWidth="2.5" strokeDasharray={st.dash} /></svg>
-                          {name}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </figure>
-
-                <button type="button" className={btnSecondary} onClick={extend}>
-                  {t("extend")}
-                </button>
-
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold">{t("readHeading")}</h3>
-                  <div className="flex flex-wrap items-end gap-3">
-                    <NumberField label={t("readGeneration")} value={readGen} min={0} max={lastGen} step={1} onChange={(v) => setReadGen(Math.round(v))} />
-                    <button type="button" className={btnPrimary} onClick={readOff}>
-                      {t("readButton")}
-                    </button>
-                  </div>
-                  <p aria-live="polite">{readout}</p>
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-semibold">{t("paramsHeading")}</h3>
-                  <ul className="ml-5 list-disc">
-                    <li>{t("generations")}: {lastGen}</li>
-                    <li>{t("numPops")}: {run.settings.numPops}</li>
-                    {(run.settings.numPops === 1 ? [0] : [0, 1]).map((i) => (
-                      <li key={i}>
-                        {multi ? `${t("population", { n: i + 1 })}: ` : ""}
-                        {t("startFreq")} = {fmt(run.settings.p0[i] ?? 0)};{" "}
-                        {GENOTYPES.map((g, k) => `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`).join(", ")}
-                      </li>
+                <fieldset className={fieldset}>
+                  <legend className={legend}>{t("startFreq")}</legend>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {pops.map((i) => (
+                      <NumberField
+                        key={i}
+                        label={
+                          multi || s.numPops === 2
+                            ? `${t("population", { n: i + 1 })}: ${t("alleleFreqA1")}`
+                            : t("alleleFreqA1")
+                        }
+                        value={s.p0[i]}
+                        min={0}
+                        max={1}
+                        step={0.001}
+                        onChange={(v) => setP0(i, v)}
+                      />
                     ))}
-                    <li>{t("mu")} = {run.settings.mu}; {t("nu")} = {run.settings.nu}</li>
-                    <li>{t("drift")}: {run.settings.useDrift ? `${t("yes")}, N = ${run.settings.N}` : t("no")}</li>
-                    {run.settings.useDrift && run.settings.useBottleneck && run.settings.numPops === 1 && (
+                  </div>
+                </fieldset>
+
+                <fieldset className={fieldset}>
+                  <legend className={legend}>{t("selection")}</legend>
+                  <p className={help}>{t("selectionHelp")}</p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {pops.map((pop) => (
+                      <div key={pop} className="space-y-2">
+                        {s.numPops === 2 && (
+                          <h3 className="font-semibold">{t("population", { n: pop + 1 })}</h3>
+                        )}
+                        {([0, 1, 2] as const).map((g) => (
+                          <NumberField
+                            key={g}
+                            label={t("fitness", { g: GENOTYPES[g] })}
+                            value={s.fitness[pop][g]}
+                            min={0}
+                            max={10}
+                            step={0.01}
+                            onChange={(v) => setFit(pop, g, v)}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset className={fieldset}>
+                  <legend className={legend}>{t("mutation")}</legend>
+                  <Info summary={t("explain")}>{t("mutationHelp")}</Info>
+                  <NumberField
+                    label={t("mu")}
+                    value={s.mu}
+                    min={0}
+                    max={0.01}
+                    step={0.000001}
+                    onChange={(v) => set("mu", v)}
+                  />
+                  <NumberField
+                    label={t("nu")}
+                    value={s.nu}
+                    min={0}
+                    max={0.01}
+                    step={0.000001}
+                    onChange={(v) => set("nu", v)}
+                  />
+                </fieldset>
+
+                <fieldset className={fieldset}>
+                  <legend className={legend}>{t("drift")}</legend>
+                  <p className={help}>{t("driftHelp")}</p>
+                  <Check
+                    label={t("useDrift")}
+                    checked={s.useDrift}
+                    onChange={(v) => set("useDrift", v)}
+                  />
+                  {s.useDrift && (
+                    <>
+                      <NumberField
+                        label={t("popSize")}
+                        value={s.N}
+                        min={10}
+                        max={10000}
+                        step={1}
+                        onChange={(v) => set("N", Math.round(v))}
+                      />
+                      {s.numPops === 1 && (
+                        <>
+                          <Check
+                            label={t("useBottleneck")}
+                            checked={s.useBottleneck}
+                            onChange={(v) => set("useBottleneck", v)}
+                          />
+                          <p className={help}>{t("bottleneckHelp")}</p>
+                          {s.useBottleneck && (
+                            <>
+                              <NumberField
+                                label={t("bottleneckStart")}
+                                value={s.bStart}
+                                min={1}
+                                step={1}
+                                onChange={(v) => set("bStart", Math.round(v))}
+                              />
+                              <NumberField
+                                label={t("bottleneckDuration")}
+                                value={s.bDuration}
+                                min={1}
+                                step={1}
+                                onChange={(v) => set("bDuration", Math.round(v))}
+                              />
+                              <NumberField
+                                label={t("bottleneckSize")}
+                                value={s.bSize}
+                                min={2}
+                                max={10000}
+                                step={1}
+                                onChange={(v) => set("bSize", Math.round(v))}
+                              />
+                            </>
+                          )}
+                        </>
+                      )}
+                    </>
+                  )}
+                </fieldset>
+
+                <fieldset className={fieldset}>
+                  <legend className={legend}>{t("geneFlow")}</legend>
+                  {s.numPops === 1 ? (
+                    <p className={help}>{t("geneFlowOnlyTwo")}</p>
+                  ) : (
+                    <>
+                      <Check
+                        label={t("useMigration")}
+                        checked={s.useMigration}
+                        onChange={(v) => set("useMigration", v)}
+                      />
+                      {s.useMigration && (
+                        <>
+                          <Info summary={t("explain")}>{t("migrationHelp")}</Info>
+                          <NumberField
+                            label={t("m12")}
+                            value={s.m12}
+                            min={0}
+                            max={1}
+                            step={0.01}
+                            onChange={(v) => set("m12", v)}
+                          />
+                          <NumberField
+                            label={t("m21")}
+                            value={s.m21}
+                            min={0}
+                            max={1}
+                            step={0.01}
+                            onChange={(v) => set("m21", v)}
+                          />
+                        </>
+                      )}
+                    </>
+                  )}
+                </fieldset>
+              </div>
+
+              <div role="alert" className="empty:hidden">
+                {errors.length > 0 && (
+                  <div className="rounded-md border-2 border-(--colors-stroke-error) bg-(--colors-surface-danger-subtle) p-4">
+                    <p className="font-semibold">{t("errorsHeading")}</p>
+                    <ul className="ml-5 list-disc">
+                      {errors.map((e) => (
+                        <li key={e}>{e}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <button type="button" className={btnPrimary} onClick={runSimulation}>
+                  {t("run")}
+                </button>
+                <button
+                  type="button"
+                  className={btnSecondary}
+                  onClick={() => {
+                    setS(DEFAULTS);
+                    setErrors([]);
+                  setResetCount((n) => n + 1);
+                  }}
+                >
+                  {t("reset")}
+                </button>
+              </div>
+            </section>
+          ) : (
+            <section aria-labelledby="results-h" className="space-y-5">
+              <h2 id="results-h" className="text-2xl font-semibold">
+                {t("resultsHeading")}
+              </h2>
+              {!run ? (
+                <p>{t("noResults")}</p>
+              ) : (
+                <>
+                  <p aria-live="polite" className="sr-only">
+                    {t("simDone", { n: lastGen })}
+                  </p>
+                  <fieldset className="flex flex-wrap gap-6">
+                    <legend className="mb-1 font-semibold">{t("viewLegend")}</legend>
+                    {(["alleles", "genotypes"] as const).map((v) => (
+                      <label key={v} className="flex min-h-11 items-center gap-2 font-medium">
+                        <input
+                          type="radio"
+                          name="view"
+                          className="size-5 accent-(--colors-primary)"
+                          checked={view === v}
+                          onChange={() => setView(v)}
+                        />
+                        {t(v === "alleles" ? "viewAlleles" : "viewGenotypes")}
+                      </label>
+                    ))}
+                  </fieldset>
+
+                  <figure className="rounded-md border border-border bg-card p-3">
+                    <figcaption className="mb-2 font-semibold">
+                      {t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}
+                    </figcaption>
+                    <p className="sr-only">
+                      {t("chartSummary", {
+                        start: fmt(chartData[0]?.["s0"] ?? 0),
+                        last: lastGen,
+                        end: fmt(chartData[lastGen]?.["s0"] ?? 0),
+                      })}
+                    </p>
+                    <div className="h-80 w-full" aria-hidden="true">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart
+                          data={chartData}
+                          margin={{ top: 8, right: 16, bottom: 24, left: 8 }}
+                        >
+                          <CartesianGrid stroke="var(--colors-stroke-discrete)" />
+                          <XAxis
+                            dataKey="g"
+                            type="number"
+                            domain={[0, lastGen]}
+                            tick={{ fill: "var(--colors-text-default)" }}
+                            label={{
+                              value: t("axisGeneration"),
+                              position: "insideBottom",
+                              offset: -12,
+                              fill: "var(--colors-text-default)",
+                            }}
+                          />
+                          <YAxis
+                            domain={[0, 1]}
+                            tick={{ fill: "var(--colors-text-default)" }}
+                            label={{
+                              value: t("axisFreq"),
+                              angle: -90,
+                              position: "insideLeft",
+                              fill: "var(--colors-text-default)",
+                            }}
+                          />
+                          <Tooltip
+                            formatter={(v: number) => fmt(v)}
+                            labelFormatter={(g) => `${t("axisGeneration")} ${g}`}
+                          />
+                          {series.map((name, k) => {
+                            const st = SERIES_STYLE[k % SERIES_STYLE.length] ?? SERIES_STYLE[0]!;
+                            return (
+                              <Line
+                                key={name}
+                                dataKey={`s${k}`}
+                                name={name}
+                                stroke={st.color}
+                                strokeDasharray={st.dash}
+                                strokeWidth={2.5}
+                                dot={false}
+                                isAnimationActive={false}
+                              />
+                            );
+                          })}
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-hidden="true">
+                      {series.map((name, k) => {
+                        const st = SERIES_STYLE[k % SERIES_STYLE.length] ?? SERIES_STYLE[0]!;
+                        return (
+                          <li key={name} className="flex items-center gap-2">
+                            <svg width="28" height="8">
+                              <line
+                                x1="0"
+                                y1="4"
+                                x2="28"
+                                y2="4"
+                                stroke={st.color}
+                                strokeWidth="2.5"
+                                strokeDasharray={st.dash}
+                              />
+                            </svg>
+                            {name}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </figure>
+
+                  <button type="button" className={btnSecondary} onClick={extend}>
+                    {t("extend")}
+                  </button>
+
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-semibold">{t("readHeading")}</h3>
+                    <div className="flex flex-wrap items-end gap-3">
+                      <NumberField
+                        label={t("readGeneration")}
+                        value={readGen}
+                        min={0}
+                        max={lastGen}
+                        step={1}
+                        onChange={(v) => setReadGen(Math.round(v))}
+                      />
+                      <button type="button" className={btnPrimary} onClick={readOff}>
+                        {t("readButton")}
+                      </button>
+                    </div>
+                    <p aria-live="polite">{readout}</p>
+                  </div>
+
+                  <div>
+                    <h3 className="text-lg font-semibold">{t("paramsHeading")}</h3>
+                    <ul className="ml-5 list-disc">
                       <li>
-                        {t("useBottleneck")}: {t("bottleneckStart")} {run.settings.bStart}, {t("bottleneckDuration")} {run.settings.bDuration}, N = {run.settings.bSize}
+                        {t("generations")}: {lastGen}
                       </li>
-                    )}
-                    {multi && (
-                      <li>{t("geneFlow")}: {run.settings.useMigration ? `${t("m12")} = ${run.settings.m12}; ${t("m21")} = ${run.settings.m21}` : t("no")}</li>
-                    )}
-                  </ul>
-                </div>
-              </>
-            )}
-          </section>
-        )}
-      </main>
-      <p className="mt-10 border-t border-border pt-4 text-sm text-muted-foreground">{t("license")}</p>
-    </div>
+                      <li>
+                        {t("numPops")}: {run.settings.numPops}
+                      </li>
+                      {(run.settings.numPops === 1 ? [0] : [0, 1]).map((i) => (
+                        <li key={i}>
+                          {multi ? `${t("population", { n: i + 1 })}: ` : ""}
+                          {t("startFreq")} = {fmt(run.settings.p0[i] ?? 0)};{" "}
+                          {GENOTYPES.map(
+                            (g, k) => `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
+                          ).join(", ")}
+                        </li>
+                      ))}
+                      <li>
+                        {t("mu")} = {run.settings.mu}; {t("nu")} = {run.settings.nu}
+                      </li>
+                      <li>
+                        {t("drift")}:{" "}
+                        {run.settings.useDrift ? `${t("yes")}, N = ${run.settings.N}` : t("no")}
+                      </li>
+                      {run.settings.useDrift &&
+                        run.settings.useBottleneck &&
+                        run.settings.numPops === 1 && (
+                          <li>
+                            {t("useBottleneck")}: {t("bottleneckStart")} {run.settings.bStart},{" "}
+                            {t("bottleneckDuration")} {run.settings.bDuration}, N ={" "}
+                            {run.settings.bSize}
+                          </li>
+                        )}
+                      {multi && (
+                        <li>
+                          {t("geneFlow")}:{" "}
+                          {run.settings.useMigration
+                            ? `${t("m12")} = ${run.settings.m12}; ${t("m21")} = ${run.settings.m21}`
+                            : t("no")}
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+        </main>
+        <p className="mt-10 border-t border-border pt-4 text-sm text-muted-foreground">
+          {t("license")}
+        </p>
+      </div>
+    </EmptyFieldsContext.Provider>
   );
 }

@@ -85,10 +85,13 @@ export type ValidationError =
   | "bottleneckDuration"
   | "bottleneckSize"
   | "fitnessPop1"
-  | "fitnessPop2";
+  | "fitnessPop2"
+  | "migrationZero";
 
-export function validate(params: SimParams): ValidationError[] {
+export function validate(params: SimParams, useMigration = false): ValidationError[] {
   const errors: ValidationError[] = [];
+  // Avkrysset genflyt med begge rater 0 ville ikke gjort noe (feil i originalen).
+  if (useMigration && params.p0.length === 2 && params.m12 === 0 && params.m21 === 0) errors.push("migrationZero");
   const zero = (f: Fitness) => f.wAA === 0 && f.wAa === 0 && f.waa === 0;
   const [f1, f2] = params.fitness;
   if (f1 && zero(f1)) errors.push("fitnessPop1");

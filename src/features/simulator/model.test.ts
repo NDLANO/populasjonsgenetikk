@@ -55,4 +55,11 @@ describe("populasjonsgenetikk-modell", () => {
     expect(validate({ ...base, N: 50, bottleneck: { start: 2, duration: 3, size: 60 } })).toContain("bottleneckSize");
     expect(validate({ ...base, fitness: [{ wAA: 0, wAa: 0, waa: 0 }] })).toContain("fitnessPop1");
   });
+
+  it("avviser avkrysset genflyt når begge migrasjonsratene er 0", () => {
+    const two = { ...base, p0: [0.5, 0.5], fitness: [neutral, neutral] };
+    expect(validate(two, true)).toContain("migrationZero");
+    expect(validate({ ...two, m12: 0.05 }, true)).not.toContain("migrationZero");
+    expect(validate(two, false)).not.toContain("migrationZero");
+  });
 });

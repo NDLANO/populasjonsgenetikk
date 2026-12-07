@@ -63,5 +63,8 @@
   "yes": "ja",
   "no": "nei",
   "language": "Målform",
-  "license": "Tekst og forklaringar: CC BY-SA 4.0. Kjeldekode: GPL-3.0."
+  "license": "Tekst og forklaringar: CC BY-SA 4.0. Kjeldekode: GPL-3.0.",
+  "errEmptyField": "Feltet er tomt. Skriv inn eit tal.",
+  "err_empty": "Feltet «{label}» er tomt. Skriv inn eit tal.",
+  "err_migrationZero": "Genflyt er slått på, men begge migrasjonsratane er 0. Set minst éin rate større enn 0, eller slå av genflyt."
 }

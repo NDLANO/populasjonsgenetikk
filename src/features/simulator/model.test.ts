@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { afterMutation, afterSelection, genotypesFrom, populationSizeAt, simulate, validate, type SimParams } from "./model";
+import {
+  afterMutation,
+  afterSelection,
+  genotypesFrom,
+  populationSizeAt,
+  simulate,
+  validate,
+  type SimParams,
+} from "./model";
 
 const neutral = { wAA: 1, wAa: 1, waa: 1 };
 const base: SimParams = {
@@ -42,7 +50,14 @@ describe("populasjonsgenetikk-modell", () => {
   });
 
   it("full migrasjon begge veier bytter frekvensene mellom populasjonene", () => {
-    const r = simulate({ ...base, p0: [1, 0], fitness: [neutral, neutral], generations: 1, m12: 1, m21: 1 });
+    const r = simulate({
+      ...base,
+      p0: [1, 0],
+      fitness: [neutral, neutral],
+      generations: 1,
+      m12: 1,
+      m21: 1,
+    });
     expect(r.freqs[1]).toEqual([0, 1]);
   });
 
@@ -52,7 +67,9 @@ describe("populasjonsgenetikk-modell", () => {
   });
 
   it("avviser flaskehals som er større enn populasjonen, og fitness 0 for alle genotyper", () => {
-    expect(validate({ ...base, N: 50, bottleneck: { start: 2, duration: 3, size: 60 } })).toContain("bottleneckSize");
+    expect(validate({ ...base, N: 50, bottleneck: { start: 2, duration: 3, size: 60 } })).toContain(
+      "bottleneckSize",
+    );
     expect(validate({ ...base, fitness: [{ wAA: 0, wAa: 0, waa: 0 }] })).toContain("fitnessPop1");
   });
 

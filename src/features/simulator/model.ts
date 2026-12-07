@@ -72,7 +72,10 @@ export function simulate(
     if (next.length === 2) {
       const a = next[0] ?? 0;
       const b = next[1] ?? 0;
-      next = [clamp01((1 - params.m21) * a + params.m21 * b), clamp01((1 - params.m12) * b + params.m12 * a)];
+      next = [
+        clamp01((1 - params.m21) * a + params.m21 * b),
+        clamp01((1 - params.m12) * b + params.m12 * a),
+      ];
     }
     ps = next;
     freqs.push([...ps]);
@@ -91,7 +94,8 @@ export type ValidationError =
 export function validate(params: SimParams, useMigration = false): ValidationError[] {
   const errors: ValidationError[] = [];
   // Avkrysset genflyt med begge rater 0 ville ikke gjort noe (feil i originalen).
-  if (useMigration && params.p0.length === 2 && params.m12 === 0 && params.m21 === 0) errors.push("migrationZero");
+  if (useMigration && params.p0.length === 2 && params.m12 === 0 && params.m21 === 0)
+    errors.push("migrationZero");
   const zero = (f: Fitness) => f.wAA === 0 && f.wAa === 0 && f.waa === 0;
   const [f1, f2] = params.fitness;
   if (f1 && zero(f1)) errors.push("fitnessPop1");

@@ -5,28 +5,35 @@ Interaktiv simulator der elevene undersøker hvordan naturlig seleksjon, mutasjo
 Bygger på [populasjonsgenetikkweb](https://github.com/johanrei78/populasjonsgenetikkweb) av johanrei78.
 
 ## Kompetansemål (LK20)
+
 Biologi 2. TODO: lim inn de konkrete kompetansemålene.
 
 ## Lærerveiledning
+
 1. La elevene kjøre simuleringen med lik fitness og ingen andre krefter. Frekvensene endrer seg ikke (Hardy–Weinberg-likevekt).
 2. Endre én mekanisme om gangen, for eksempel lavere fitness for A₂A₂. Spør: hvorfor endrer frekvensen seg, og hvor fort?
 3. Slå på genetisk drift og sammenlign N = 20 med N = 1000. Kjør flere ganger: resultatet blir forskjellig hver gang.
 4. Prøv en flaskehals, og to populasjoner med og uten genflyt.
-Bruk «Les av» for å finne tall for en bestemt generasjon (regneferdigheter).
+   Bruk «Les av» for å finne tall for en bestemt generasjon (regneferdigheter).
 
 ## Modell
+
 For hver generasjon: seleksjon (p' = (p²·w₁₁ + pq·w₁₂) / w̄) → mutasjon (p(1−μ) + (1−p)ν) → drift (binomisk trekning av 2N alleler) → genflyt. Koden ligger i `src/features/simulator/model.ts`.
 
 ## Kjøring
+
 `bun run dev`, `bun run test`, `bun run build`.
 
 ## Åpne punkter
+
 - `TODO(nn-språkvask)`: `src/i18n/nn.json` må språkvaskes av et menneske.
 - `TODO(fagsjekk)`: forklaringstekstene må sjekkes av en fagperson.
 - Avvikene fra NDLAs tekniske standard er listet i AGENTS.md, seksjon 13.
 
 ## Lisenser og kreditering
+
 - Tekster og forklaringer i appen: CC BY-SA 4.0 (se LICENSE-CONTENT.md).
 - Kildekode: GPL-3.0 (se LICENSE).
 - NDLAs designtokens: @ndla/preset-panda, GPL-3.0.
-- Grafer: recharts (MIT).
+- Grafer: Plotly.js (MIT), bunta lokalt som `plotly.js-basic-dist-min` og lasta først når
+  resultata blir visde. Ingen grafar blir henta frå internetet.

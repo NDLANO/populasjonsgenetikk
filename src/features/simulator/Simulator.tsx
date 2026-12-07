@@ -7,15 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { PlotlyChart } from "./PlotlyChart";
+import { sampleRows } from "./chart";
 
 import { formatNumber, translator, type Lang, type TextKey } from "@/i18n/i18n";
 import { genotypesFrom, simulate, validate, type SimParams, type SimResult } from "./model";
@@ -63,12 +56,12 @@ const GENOTYPES = ["A₁A₁", "A₁A₂", "A₂A₂"] as const;
 
 // Linjene skilles også med strek-mønster, ikke bare farge (WCAG 1.4.1).
 const SERIES_STYLE = [
-  { color: "var(--colors-primary)", dash: undefined },
-  { color: "var(--colors-red-600)", dash: "6 4" },
-  { color: "var(--colors-blue-800)", dash: "2 3" },
-  { color: "var(--colors-grey-700)", dash: "10 3 2 3" },
-  { color: "var(--colors-purple-400)", dash: "1 5" },
-  { color: "var(--colors-red-900)", dash: "12 4" },
+  { token: "--colors-primary", fallback: "#2D1B62", dash: undefined },
+  { token: "--colors-red-600", fallback: "#AD0000", dash: [6, 4] },
+  { token: "--colors-blue-800", fallback: "#155784", dash: [2, 3] },
+  { token: "--colors-grey-700", fallback: "#61616B", dash: [10, 3, 2, 3] },
+  { token: "--colors-purple-400", fallback: "#D2B4F8", dash: [1, 5] },
+  { token: "--colors-red-900", fallback: "#260000", dash: [12, 4] },
 ];
 
 function toParams(s: Settings, generations = s.generations): SimParams {
@@ -236,7 +229,10 @@ export function Simulator({ lang }: { lang: Lang }) {
 
   function runSimulation() {
     const params = toParams(s);
-    const errs = [...emptyErrors, ...validate(params, s.numPops === 2 && s.useMigration).map((e) => t(`err_${e}` as TextKey))];
+    const errs = [
+      ...emptyErrors,
+      ...validate(params, s.numPops === 2 && s.useMigration).map((e) => t(`err_${e}` as TextKey)),
+    ];
     setErrors(errs);
     if (errs.length > 0) return;
     setRun({ settings: s, result: simulate(params) });
@@ -287,6 +283,15 @@ export function Simulator({ lang }: { lang: Lang }) {
       return row;
     });
   }, [run, view]);
+
+  const plotSeries = useMemo(
+    () =>
+      series.map((name, k) => {
+        const st = SERIES_STYLE[k % SERIES_STYLE.length] ?? SERIES_STYLE[0]!;
+        return { key: `s${k}`, name, token: st.token, fallback: st.fallback, dash: st.dash };
+      }),
+    [series],
+  );
 
   const lastGen = run ? run.result.freqs.length - 1 : 0;
 
@@ -570,7 +575,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   onClick={() => {
                     setS(DEFAULTS);
                     setErrors([]);
-                  setResetCount((n) => n + 1);
+                    setResetCount((n) => n + 1);
                   }}
                 >
                   {t("reset")}
@@ -616,57 +621,16 @@ export function Simulator({ lang }: { lang: Lang }) {
                         end: fmt(chartData[lastGen]?.["s0"] ?? 0),
                       })}
                     </p>
-                    <div className="h-80 w-full" aria-hidden="true">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <LineChart
-                          data={chartData}
-                          margin={{ top: 8, right: 16, bottom: 24, left: 8 }}
-                        >
-                          <CartesianGrid stroke="var(--colors-stroke-discrete)" />
-                          <XAxis
-                            dataKey="g"
-                            type="number"
-                            domain={[0, lastGen]}
-                            tick={{ fill: "var(--colors-text-default)" }}
-                            label={{
-                              value: t("axisGeneration"),
-                              position: "insideBottom",
-                              offset: -12,
-                              fill: "var(--colors-text-default)",
-                            }}
-                          />
-                          <YAxis
-                            domain={[0, 1]}
-                            tick={{ fill: "var(--colors-text-default)" }}
-                            label={{
-                              value: t("axisFreq"),
-                              angle: -90,
-                              position: "insideLeft",
-                              fill: "var(--colors-text-default)",
-                            }}
-                          />
-                          <Tooltip
-                            formatter={(v: number) => fmt(v)}
-                            labelFormatter={(g) => `${t("axisGeneration")} ${g}`}
-                          />
-                          {series.map((name, k) => {
-                            const st = SERIES_STYLE[k % SERIES_STYLE.length] ?? SERIES_STYLE[0]!;
-                            return (
-                              <Line
-                                key={name}
-                                dataKey={`s${k}`}
-                                name={name}
-                                stroke={st.color}
-                                strokeDasharray={st.dash}
-                                strokeWidth={2.5}
-                                dot={false}
-                                isAnimationActive={false}
-                              />
-                            );
-                          })}
-                        </LineChart>
-                      </ResponsiveContainer>
-                    </div>
+                    <PlotlyChart
+                      rows={chartData}
+                      series={plotSeries}
+                      xTitle={t("axisGeneration")}
+                      yTitle={t("axisFreq")}
+                      lastGen={lastGen}
+                      format={fmt}
+                      loadingLabel={t("chartLoading")}
+                      failedLabel={t("chartFailed")}
+                    />
                     <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-hidden="true">
                       {series.map((name, k) => {
                         const st = SERIES_STYLE[k % SERIES_STYLE.length] ?? SERIES_STYLE[0]!;
@@ -678,9 +642,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                                 y1="4"
                                 x2="28"
                                 y2="4"
-                                stroke={st.color}
+                                stroke={`var(${st.token})`}
                                 strokeWidth="2.5"
-                                strokeDasharray={st.dash}
+                                strokeDasharray={st.dash ? st.dash.join(" ") : undefined}
                               />
                             </svg>
                             {name}
@@ -688,6 +652,54 @@ export function Simulator({ lang }: { lang: Lang }) {
                         );
                       })}
                     </ul>
+
+                    <details className="mt-3 text-sm">
+                      <summary className="cursor-pointer text-(--colors-text-link) underline">
+                        {t("tableToggle")}
+                      </summary>
+                      <table className="mt-2 w-full max-w-md border-collapse text-sm">
+                        <caption className="sr-only">{t("tableCaption")}</caption>
+                        <thead>
+                          <tr>
+                            <th
+                              scope="col"
+                              className="border-b border-border px-2 py-1 text-left font-semibold"
+                            >
+                              {t("axisGeneration")}
+                            </th>
+                            {series.map((name) => (
+                              <th
+                                key={name}
+                                scope="col"
+                                className="border-b border-border px-2 py-1 text-right font-semibold"
+                              >
+                                {name}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sampleRows(chartData, 40).map((row) => (
+                            <tr key={row["g"] ?? 0}>
+                              <th
+                                scope="row"
+                                className="border-b border-border px-2 py-1 text-left font-normal"
+                              >
+                                {row["g"] ?? 0}
+                              </th>
+                              {series.map((name, k) => (
+                                <td
+                                  key={name}
+                                  className="border-b border-border px-2 py-1 text-right tabular-nums"
+                                >
+                                  {fmt(row[`s${k}`] ?? 0)}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </details>
                   </figure>
 
                   <button type="button" className={btnSecondary} onClick={extend}>
@@ -761,9 +773,9 @@ export function Simulator({ lang }: { lang: Lang }) {
             </section>
           )}
         </main>
-        <p className="mt-10 border-t border-border pt-4 text-sm text-muted-foreground">
+        <footer className="mt-10 border-t border-border pt-4 text-sm text-muted-foreground">
           {t("license")}
-        </p>
+        </footer>
       </div>
     </EmptyFieldsContext.Provider>
   );

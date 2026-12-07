@@ -8,7 +8,10 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Evolusjonssimulator – populasjonsgenetikk" },
-      { name: "description", content: "Utforsk seleksjon, mutasjon, genetisk drift og genflyt i Biologi 2." },
+      {
+        name: "description",
+        content: "Utforsk seleksjon, mutasjon, genetisk drift og genflyt i Biologi 2.",
+      },
     ],
   }),
   component: Index,

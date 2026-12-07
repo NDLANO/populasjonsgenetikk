@@ -82,9 +82,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Evolusjonssimulator" },
-      { name: "description", content: "Evolusjonssimulator for populasjonsgenetikk i Biologi 2 (NDLA)" },
+      {
+        name: "description",
+        content: "Evolusjonssimulator for populasjonsgenetikk i Biologi 2 (NDLA)",
+      },
       { property: "og:title", content: "Evolusjonssimulator" },
-      { property: "og:description", content: "Evolusjonssimulator for populasjonsgenetikk i Biologi 2 (NDLA)" },
+      {
+        property: "og:description",
+        content: "Evolusjonssimulator for populasjonsgenetikk i Biologi 2 (NDLA)",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

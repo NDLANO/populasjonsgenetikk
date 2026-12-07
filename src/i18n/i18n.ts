@@ -17,5 +17,8 @@ export function translator(lang: Lang) {
 }
 
 export function formatNumber(lang: Lang, x: number, digits = 3) {
-  return x.toLocaleString(lang === "nn" ? "nn-NO" : "nb-NO", { maximumFractionDigits: digits, minimumFractionDigits: Math.min(digits, 3) });
+  return x.toLocaleString(lang === "nn" ? "nn-NO" : "nb-NO", {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: Math.min(digits, 3),
+  });
 }

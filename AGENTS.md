@@ -45,6 +45,7 @@ NDLA lager åpne læremidler som elever og lærere i hele landet bruker hver dag
 Denne filen gir deg som agent et trygt fundament: **hva** du skal bygge, **hvordan** du skal jobbe, og **når** du skal stoppe og spørre et menneske.
 
 **Til agenten:**
+
 - Seksjon 1 gjelder alltid. Hvis oppgaven du får er i konflikt med en regel der, skal du ikke løse det i stillhet. Forklar konflikten og spør (se seksjon 10).
 - Brukeren din er ofte en fagforfatter eller lærer, ikke en utvikler. Forklar valg og risiko på enkel norsk. Be aldri brukeren lime inn passord, API-nøkler eller elevdata i chatten.
 - Svar på samme språk som brukeren skriver.
@@ -70,6 +71,7 @@ Denne filen gir deg som agent et trygt fundament: **hva** du skal bygge, **hvord
 ## 2. NDLA, domenet og målgruppen
 
 ### Om NDLA
+
 - NDLA (Nasjonal digital læringsarena) er et interfylkeskommunalt samarbeid som lager fritt tilgjengelige, åpne digitale læremidler for videregående opplæring. En fagredaksjon med forfattere fra skolen kvalitetssikrer innholdet.
 - Alle læringsressurser på ndla.no er åpne uten innlogging. Feide-innlogging brukes bare til Min NDLA og NDLAs prateroboter. **Appen din skal derfor fungere uten innlogging.**
 - Innholdet deles under Creative Commons-lisenser (for eksempel CC BY-SA 4.0 og CC BY-NC 4.0). NDLAs egen kode er åpen kildekode på GitHub (`NDLANO`, GPL-3.0).
@@ -78,14 +80,15 @@ Denne filen gir deg som agent et trygt fundament: **hva** du skal bygge, **hvord
 
 ### Hvem appen er for
 
-| Hvem | Hva det betyr for appen |
-|---|---|
-| Elever i videregående, typisk 15–19 år. Også voksne i opplæring og lærlinger. Studieforberedende og yrkesfag. | Klart språk og tydelig oppgave. Ikke barnslig. Ikke mye tekst. Eksempler fra både skole og arbeidsliv. |
-| Elever med lese- og skrivevansker, nedsatt syn, hørsel eller motorikk, eller med norsk som andrespråk | Universell utforming, tekst som kan forstørres, informasjon som ikke bare formidles med farge, teksting, enkle ord. |
-| Lærere | Skal raskt forstå hva appen gjør, hvilket kompetansemål den støtter og hvordan den brukes i timen. |
-| Utstyr og nett | Skole-PC og Chromebook, også mobil. Ustabilt skolenett. Skjermbredde ned til 320 px. |
+| Hvem                                                                                                          | Hva det betyr for appen                                                                                             |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Elever i videregående, typisk 15–19 år. Også voksne i opplæring og lærlinger. Studieforberedende og yrkesfag. | Klart språk og tydelig oppgave. Ikke barnslig. Ikke mye tekst. Eksempler fra både skole og arbeidsliv.              |
+| Elever med lese- og skrivevansker, nedsatt syn, hørsel eller motorikk, eller med norsk som andrespråk         | Universell utforming, tekst som kan forstørres, informasjon som ikke bare formidles med farge, teksting, enkle ord. |
+| Lærere                                                                                                        | Skal raskt forstå hva appen gjør, hvilket kompetansemål den støtter og hvordan den brukes i timen.                  |
+| Utstyr og nett                                                                                                | Skole-PC og Chromebook, også mobil. Ustabilt skolenett. Skjermbredde ned til 320 px.                                |
 
 ### Pedagogiske designregler
+
 - Knytt hver app til ett eller flere **kompetansemål i læreplanverket (LK20)**. Skriv dem i README.
 - Appen skal få eleven til å tenke, ikke gjøre jobben for eleven. Gi tilbakemelding som forklarer **hvorfor** noe er riktig eller galt, ikke bare «riktig/feil».
 - Ta med grunnleggende ferdigheter (lese, skrive, regne, muntlige og digitale ferdigheter) og tverrfaglige tema når det er naturlig, ikke som pynt.
@@ -119,8 +122,8 @@ Hver kodelinje må sikres, gjøres universelt utformet, oversettes til nynorsk o
 
 Eksempel, en quiz:
 
-| ❌ Lag for lag | ✅ Vertikale skiver |
-|---|---|
+| ❌ Lag for lag                                                               | ✅ Vertikale skiver                                                                                                                                                                     |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Alle komponenter · 2. All tilstand · 3. Alt innhold · 4. Tester til slutt | 1. Ett spørsmål med svar og tilbakemelding, på bokmål og nynorsk, med tastatur og test · 2. Flere spørsmål og navigasjon · 3. Forklaring per svaralternativ · 4. Oppsummering til slutt |
 
 ### 3.3 Fire konsepter for koding med KI
@@ -139,18 +142,19 @@ Eksempel, en quiz:
 
 Dette er standardvalgene. Avvik må godkjennes og begrunnes i seksjon 13.
 
-| Område | Standard | Merknad |
-|---|---|---|
-| Språk | TypeScript med `strict` | Ingen `any` uten kommentar om hvorfor |
-| Bygg | Vite med statisk resultat (`dist/`) | Ingen server med mindre det er godkjent |
-| Grensesnitt | Ren TypeScript for svært små apper. React når appen har flere interaktive komponenter (samme som ndla-frontend). | Ikke begge deler |
-| Stil | NDLAs designtokens fra `@ndla/preset-panda` (via Panda CSS eller som rene CSS-variabler), eventuelt `@ndla/primitives` | Ikke innfør Tailwind, shadcn eller andre UI-bibliotek uten godkjenning. Det gir et annet uttrykk enn resten av NDLA. |
-| Tekst | `src/i18n/nb.json` og `src/i18n/nn.json` med like nøkler | Sett `lang` riktig på dokumentet |
-| Testing | Vitest + Testing Library. Playwright + axe-core for ende-til-ende og universell utforming. | |
-| Kodekvalitet | ESLint (NDLAs oppsett hvis tilgjengelig), Prettier, `tsc --noEmit` | |
-| Pakker | npm med `package-lock.json`. `npm ci` i CI. | Faste versjoner |
+| Område       | Standard                                                                                                               | Merknad                                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Språk        | TypeScript med `strict`                                                                                                | Ingen `any` uten kommentar om hvorfor                                                                                |
+| Bygg         | Vite med statisk resultat (`dist/`)                                                                                    | Ingen server med mindre det er godkjent                                                                              |
+| Grensesnitt  | Ren TypeScript for svært små apper. React når appen har flere interaktive komponenter (samme som ndla-frontend).       | Ikke begge deler                                                                                                     |
+| Stil         | NDLAs designtokens fra `@ndla/preset-panda` (via Panda CSS eller som rene CSS-variabler), eventuelt `@ndla/primitives` | Ikke innfør Tailwind, shadcn eller andre UI-bibliotek uten godkjenning. Det gir et annet uttrykk enn resten av NDLA. |
+| Tekst        | `src/i18n/nb.json` og `src/i18n/nn.json` med like nøkler                                                               | Sett `lang` riktig på dokumentet                                                                                     |
+| Testing      | Vitest + Testing Library. Playwright + axe-core for ende-til-ende og universell utforming.                             |                                                                                                                      |
+| Kodekvalitet | ESLint (NDLAs oppsett hvis tilgjengelig), Prettier, `tsc --noEmit`                                                     |                                                                                                                      |
+| Pakker       | npm med `package-lock.json`. `npm ci` i CI.                                                                            | Faste versjoner                                                                                                      |
 
 **Mappestruktur**
+
 ```
 /
 ├─ AGENTS.md             denne filen
@@ -165,6 +169,7 @@ Dette er standardvalgene. Avvik må godkjennes og begrunnes i seksjon 13.
 ```
 
 **Kommandoer** (bruk disse navnene i `package.json`)
+
 ```
 npm run dev         lokal utvikling
 npm test            enhetstester
@@ -183,15 +188,18 @@ Typiske risikoer for små apper som bygges inn i artikler: XSS (skadelig skript 
 **Statisk først.** Uten backend finnes det ingen database som kan lekke. Eksempel fra virkeligheten: sårbarheten CVE-2025-48757 skyldtes mangelfulle Row Level Security-regler i apper laget med Lovable. Angripere uten innlogging kunne lese og skrive i vilkårlige databasetabeller.
 
 **Hvis backend er godkjent**
+
 - Tilgangskontroll på serveren for hver forespørsel. Alt er stengt til det er eksplisitt åpnet.
 - Bruker dere Supabase eller Postgres: eksplisitte RLS-regler per tabell og handling. Aldri `USING (true)`. Ha tester som viser at forespørsler uten innlogging blir avvist.
 - Apper prototypet i Lovable o.l. skal eksporteres til et NDLA-repo. Backend som fulgte med generatoren, skal fjernes eller godkjennes særskilt.
 
 **XSS og kodeinjeksjon**
+
 - Aldri `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function` eller `document.write` med data som ikke er statisk og kontrollert av oss. Trengs HTML fra innhold: rens med DOMPurify.
 - Valider all input (URL-parametre, `postMessage`, skjemafelt) mot forventet form og lengde.
 
 **Content Security Policy og innbygging**
+
 - Lever en streng CSP. Minimum: `default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors <tillatte domener>`. Ingen inline-skript.
 - `frame-ancestors` bestemmer hvem som får bygge inn appen. Merk: regelen sjekker **hele kjeden** av sider rundt appen. Vises NDLA-artikler inne i en læringsplattform, er plattformen også en del av kjeden. Listen avtales med NDLA (seksjon 13).
 - Host appene på et eget opphav (origin), atskilt fra NDLA-tjenester med innlogging. Da gir en feil i én app ikke tilgang til NDLA-sesjoner.
@@ -199,15 +207,18 @@ Typiske risikoer for små apper som bygges inn i artikler: XSS (skadelig skript 
 - `postMessage`: sjekk alltid `event.origin` mot en fast liste, og valider meldingens innhold. Send bare det som trengs (for eksempel høyden på appen) og bare til kjent opphav.
 
 **Lagring i nettleseren**
+
 - `localStorage` og `sessionStorage` bare for tilstand som ikke er personlig, for eksempel hvor langt eleven har kommet i oppgaven. Pakk inn i `try/catch`, fordi lagring ofte er blokkert i iframes.
 - Ingen sporings-ID-er eller informasjonskapsler som ikke er strengt nødvendige (se ekomloven i seksjon 6).
 
 **Avhengigheter og forsyningskjede**
+
 - Få avhengigheter. `npm ci` med lockfil. `npm audit --audit-level=high` skal være uten funn.
 - Sjekk at en pakke faktisk finnes, er mye brukt og har riktig navn før du installerer den. KI-agenter kan finne opp pakkenavn som angripere så registrerer.
 - Vær skeptisk til pakker med `postinstall`-skript.
 
 **Hemmeligheter, feil og logging**
+
 - `.env` står i `.gitignore`. Miljøvariabler med `VITE_`-prefiks bygges inn i klientkoden og er offentlige. Legg aldri hemmeligheter der.
 - Vis aldri stack traces eller interne detaljer til brukeren. Logg aldri personopplysninger.
 - HTTPS overalt.
@@ -225,6 +236,7 @@ Personvernforordningen gjelder som norsk lov gjennom personopplysningsloven. Det
 **Hva er en personopplysning?** Alt som direkte eller indirekte kan knyttes til en person. Det gjelder også IP-adresse, enhets-ID, Feide-ID og fritekst. Elever skriver ofte om seg selv og andre i fritekstfelt.
 
 **Før personopplysninger kan behandles** (eies av NDLA og personvernombudet):
+
 - vurdering av personvernkonsekvenser, DPIA (art. 35)
 - databehandleravtale med leverandører (art. 28)
 - oppdatert personvernerklæring og protokoll
@@ -245,6 +257,7 @@ Agenten skriver et kort **personvernnotat** i PR-en når en endring berører dat
 **Lovkrav:** likestillings- og diskrimineringsloven § 18 og forskrift om universell utforming av IKT-løsninger. Offentlig sektor skal oppfylle WCAG 2.1 nivå A og AA (48 suksesskriterier), ha tilgjengelighetserklæring på uustatus.no og ha en tilbakemeldingsfunksjon. Uutilsynet fører tilsyn. **Mål: WCAG 2.2 AA der det er mulig.**
 
 **Sjekkliste**
+
 - Semantisk HTML først: `button`, `label`, `fieldset`/`legend`, overskrifter i riktig rekkefølge og landemerker. ARIA bare når HTML ikke er nok.
 - Alt kan brukes med tastatur. Synlig fokus, logisk rekkefølge og ingen fokusfeller.
 - Dra-og-slipp har et alternativ uten dra (WCAG 2.2, 2.5.7). Klikkflater er minst 24 × 24 px, helst 44 × 44 px.
@@ -262,6 +275,7 @@ Agenten skriver et kort **personvernnotat** i PR-en når en endring berører dat
 ## 8. Språk, innhold og opphavsrett
 
 **Bokmål og nynorsk**
+
 - Opplæringslova § 15-3: skolen skal bruke læremidler som finnes på bokmål og nynorsk til samme tid og samme pris. Unntak gjelder blant annet læremidler i faget norsk, fag med 300 eller færre elever per årskull, og læremidler der norsk tekst er en liten del. Appen er en del av læremiddelet.
 - Språklova: offentlige organ skal skrive klart og korrekt språk tilpasset målgruppen (§ 9) og følge offisiell rettskriving (§ 10).
 - All tekst ligger i `nb.json` og `nn.json` med like nøkler. En test skal feile hvis en nøkkel mangler i en av filene.
@@ -270,10 +284,12 @@ Agenten skriver et kort **personvernnotat** i PR-en når en endring berører dat
 - Klart språk: korte setninger, aktive verb, forklar fagord og snakk til eleven med «du».
 
 **Faglig kvalitet**
+
 - Fagstoff skrevet av KI skal kvalitetssikres av en fagperson før publisering. Merk med `TODO(fagsjekk)`.
 - Sensitive tema (for eksempel psykisk helse, seksualitet og rus) er en del av læreplanen, men krever faglig vurdering. Stopp og spør.
 
 **Opphavsrett og lisenser**
+
 - Åndsverkloven gjelder. Bruk bare innhold med kjent og forenlig lisens. Vis kreditering i appen: opphav, lisens og kilde.
 - NDLAs innhold har Creative Commons-lisenser. Følg vilkårene ved gjenbruk: navngivelse, del på samme vilkår, ikke-kommersiell bruk.
 - Merk bilder laget med KI som KI-genererte, for eksempel «KI-illustrasjon» i alt-teksten.
@@ -300,6 +316,7 @@ Gjelder bare når NDLA har godkjent en KI-tjeneste for prosjektet (seksjon 13). 
 ## 10. Stopp og spør
 
 Stopp og spør et menneske når
+
 - oppgaven krever personopplysninger, innlogging, backend, database eller lagring på server
 - appen skal kalle en KI-tjeneste eller et annet eksternt API
 - du vil legge til en stor avhengighet, eller en med nettverkstilgang eller uklar lisens
@@ -332,22 +349,22 @@ Bruk dette formatet: **STOPP: [hva] – [hvorfor] – [mulige alternativer]**
 
 ## 12. Regelverk og føringer
 
-| Regel | Hva den sier | Hva den betyr for koden |
-|---|---|---|
-| Personvernforordningen (GDPR) og personopplysningsloven | Art. 5 prinsipper, art. 25 innebygd personvern, art. 28 databehandler, art. 35 DPIA, art. 44 flg. overføring ut av EØS | Ingen personopplysninger som standard. DPIA før behandling. EØS som standard. |
-| Ekomloven § 3-15 | Samtykke for informasjonskapsler og lagring på enheten, unntatt det strengt nødvendige | Bare nødvendig lagring. Ingen sporing. |
-| Opplæringslova § 10-1 | Det beste for eleven skal være et grunnleggende hensyn | Ingen manipulerende design. Læring først. |
-| Grunnloven § 104 og barnekonvensjonen art. 3 | Barnets beste | Som over |
-| Opplæringslova § 15-3 | Læremidler på bokmål og nynorsk til samme tid og samme pris | Begge målformer i første versjon |
-| Språklova §§ 9–10 | Klart språk og offisiell rettskriving | Språkvask og klart språk |
-| Likestillings- og diskrimineringsloven § 18 og forskrift om universell utforming av IKT-løsninger | WCAG 2.1 AA, tilgjengelighetserklæring, tilbakemeldingsfunksjon | Testing av universell utforming i hver skive |
-| Åndsverkloven og Creative Commons | Opphavsrett og lisensvilkår | Kreditering og lisenssjekk |
-| KI-forordningen (ikke innført i Norge ennå) | Utdanning er høyrisikoområde. Følelsesgjenkjenning i utdanning er forbudt. | Ingen vurderende KI uten godkjenning |
-| Udirs råd om KI og personvern | Ikke samtykke. Ikke modeller som trener på elevdata. | Godkjent KI-tjeneste, ingen kobling til person |
-| Nasjonal anbefaling om KI i skolen (juni 2026) | Elever i videregående bør lære å bruke KI hensiktsmessig | KI som støtter resonnering |
-| Læreplanverket LK20 | Kompetansemål, grunnleggende ferdigheter, tverrfaglige tema | Knytt appen til kompetansemål |
-| NSMs grunnprinsipper for IKT-sikkerhet v2.1 | Rammeverk for sikring | Sikkerhetskravene i seksjon 5 |
-| Digdirs overordnede arkitekturprinsipper | Obligatorisk for staten, anbefalt for kommunesektoren | Gjenbruk, sikkerhet og personvern fra start |
+| Regel                                                                                             | Hva den sier                                                                                                           | Hva den betyr for koden                                                       |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Personvernforordningen (GDPR) og personopplysningsloven                                           | Art. 5 prinsipper, art. 25 innebygd personvern, art. 28 databehandler, art. 35 DPIA, art. 44 flg. overføring ut av EØS | Ingen personopplysninger som standard. DPIA før behandling. EØS som standard. |
+| Ekomloven § 3-15                                                                                  | Samtykke for informasjonskapsler og lagring på enheten, unntatt det strengt nødvendige                                 | Bare nødvendig lagring. Ingen sporing.                                        |
+| Opplæringslova § 10-1                                                                             | Det beste for eleven skal være et grunnleggende hensyn                                                                 | Ingen manipulerende design. Læring først.                                     |
+| Grunnloven § 104 og barnekonvensjonen art. 3                                                      | Barnets beste                                                                                                          | Som over                                                                      |
+| Opplæringslova § 15-3                                                                             | Læremidler på bokmål og nynorsk til samme tid og samme pris                                                            | Begge målformer i første versjon                                              |
+| Språklova §§ 9–10                                                                                 | Klart språk og offisiell rettskriving                                                                                  | Språkvask og klart språk                                                      |
+| Likestillings- og diskrimineringsloven § 18 og forskrift om universell utforming av IKT-løsninger | WCAG 2.1 AA, tilgjengelighetserklæring, tilbakemeldingsfunksjon                                                        | Testing av universell utforming i hver skive                                  |
+| Åndsverkloven og Creative Commons                                                                 | Opphavsrett og lisensvilkår                                                                                            | Kreditering og lisenssjekk                                                    |
+| KI-forordningen (ikke innført i Norge ennå)                                                       | Utdanning er høyrisikoområde. Følelsesgjenkjenning i utdanning er forbudt.                                             | Ingen vurderende KI uten godkjenning                                          |
+| Udirs råd om KI og personvern                                                                     | Ikke samtykke. Ikke modeller som trener på elevdata.                                                                   | Godkjent KI-tjeneste, ingen kobling til person                                |
+| Nasjonal anbefaling om KI i skolen (juni 2026)                                                    | Elever i videregående bør lære å bruke KI hensiktsmessig                                                               | KI som støtter resonnering                                                    |
+| Læreplanverket LK20                                                                               | Kompetansemål, grunnleggende ferdigheter, tverrfaglige tema                                                            | Knytt appen til kompetansemål                                                 |
+| NSMs grunnprinsipper for IKT-sikkerhet v2.1                                                       | Rammeverk for sikring                                                                                                  | Sikkerhetskravene i seksjon 5                                                 |
+| Digdirs overordnede arkitekturprinsipper                                                          | Obligatorisk for staten, anbefalt for kommunesektoren                                                                  | Gjenbruk, sikkerhet og personvern fra start                                   |
 
 ---
 
@@ -364,7 +381,7 @@ Tillatte innbyggere (frame-ancestors):
 Hvordan appen får målform (nb/nn): ?lang=nb|nn, bokmål som standard (midlertidig, til avklart med NDLA).
 Behandler appen personopplysninger?   Nei
 Godkjent KI-tjeneste (hvis noen): Ingen. Appen bruker ikke KI.
-Avvik fra standarden (begrunnelse og hvem som godkjente): IKKE GODKJENT ENNÅ. Prototypen i Lovable bruker TanStack Start (SSR), Tailwind/shadcn med NDLA-tokens fra @ndla/preset-panda (kopiert til src/styles/ndla-preset-panda.css), recharts i stedet for Plotly fra CDN, og bun. Fonten Satoshi er ikke lagt inn (lisens uavklart), så reservefonten Helvetica/Arial vises.
+Avvik fra standarden (begrunnelse og hvem som godkjente): IKKE GODKJENT ENNÅ. Prototypen i Lovable bruker TanStack Start (SSR), Tailwind/shadcn med NDLA-tokens fra @ndla/preset-panda (kopiert til src/styles/ndla-preset-panda.css), Plotly.js sjølvhosta, ikkje CDN, og bun. Fonten Satoshi er ikke lagt inn (lisens uavklart), så reservefonten Helvetica/Arial vises.
 Andre kommandoer:
 ```
 

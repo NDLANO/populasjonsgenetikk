@@ -491,52 +491,57 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <Info summary={t("explain")}>{t("driftHelp")}</Info>
                     </div>
                     {s.useDrift && (
-                      <div className="ms-3 space-y-2 border-s border-border ps-3">
-                        <NumberField
-                          label={t("popSize")}
-                          value={s.N}
-                          min={10}
-                          max={10000}
-                          step={1}
-                          onChange={(v) => set("N", Math.round(v))}
-                        />
-                        {s.numPops === 1 && (
-                          <>
-                            <Check
-                              label={t("useBottleneck")}
-                              checked={s.useBottleneck}
-                              onChange={(v) => set("useBottleneck", v)}
-                            />
-                            <p className={help}>{t("bottleneckHelp")}</p>
-                            {s.useBottleneck && (
-                              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                                <NumberField
-                                  label={t("bottleneckStart")}
-                                  value={s.bStart}
-                                  min={1}
-                                  step={1}
-                                  onChange={(v) => set("bStart", Math.round(v))}
-                                />
-                                <NumberField
-                                  label={t("bottleneckDuration")}
-                                  value={s.bDuration}
-                                  min={1}
-                                  step={1}
-                                  onChange={(v) => set("bDuration", Math.round(v))}
-                                />
-                                <NumberField
-                                  label={t("bottleneckSize")}
-                                  value={s.bSize}
-                                  min={2}
-                                  max={10000}
-                                  step={1}
-                                  onChange={(v) => set("bSize", Math.round(v))}
-                                />
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </div>
+                      <details className="ms-3 border-s border-border ps-3">
+                        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-(--colors-text-link) underline">
+                          {t("driftSettings")}
+                        </summary>
+                        <div className="space-y-2 pb-2">
+                          <NumberField
+                            label={t("popSize")}
+                            value={s.N}
+                            min={10}
+                            max={10000}
+                            step={1}
+                            onChange={(v) => set("N", Math.round(v))}
+                          />
+                          {s.numPops === 1 && (
+                            <>
+                              <Check
+                                label={t("useBottleneck")}
+                                checked={s.useBottleneck}
+                                onChange={(v) => set("useBottleneck", v)}
+                              />
+                              <p className={help}>{t("bottleneckHelp")}</p>
+                              {s.useBottleneck && (
+                                <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                                  <NumberField
+                                    label={t("bottleneckStart")}
+                                    value={s.bStart}
+                                    min={1}
+                                    step={1}
+                                    onChange={(v) => set("bStart", Math.round(v))}
+                                  />
+                                  <NumberField
+                                    label={t("bottleneckDuration")}
+                                    value={s.bDuration}
+                                    min={1}
+                                    step={1}
+                                    onChange={(v) => set("bDuration", Math.round(v))}
+                                  />
+                                  <NumberField
+                                    label={t("bottleneckSize")}
+                                    value={s.bSize}
+                                    min={2}
+                                    max={10000}
+                                    step={1}
+                                    onChange={(v) => set("bSize", Math.round(v))}
+                                  />
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </details>
                     )}
                   </section>
 
@@ -557,24 +562,29 @@ export function Simulator({ lang }: { lang: Lang }) {
                           <Info summary={t("explain")}>{t("migrationHelp")}</Info>
                         </div>
                         {s.useMigration && (
-                          <div className="ms-3 grid gap-2 border-s border-border ps-3 sm:grid-cols-2">
-                            <NumberField
-                              label={t("m12")}
-                              value={s.m12}
-                              min={0}
-                              max={1}
-                              step={0.01}
-                              onChange={(v) => set("m12", v)}
-                            />
-                            <NumberField
-                              label={t("m21")}
-                              value={s.m21}
-                              min={0}
-                              max={1}
-                              step={0.01}
-                              onChange={(v) => set("m21", v)}
-                            />
-                          </div>
+                          <details className="ms-3 border-s border-border ps-3">
+                            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-(--colors-text-link) underline">
+                              {t("migrationSettings")}
+                            </summary>
+                            <div className="grid gap-2 pb-2 sm:grid-cols-2">
+                              <NumberField
+                                label={t("m12")}
+                                value={s.m12}
+                                min={0}
+                                max={1}
+                                step={0.01}
+                                onChange={(v) => set("m12", v)}
+                              />
+                              <NumberField
+                                label={t("m21")}
+                                value={s.m21}
+                                min={0}
+                                max={1}
+                                step={0.01}
+                                onChange={(v) => set("m21", v)}
+                              />
+                            </div>
+                          </details>
                         )}
                       </>
                     )}
@@ -768,8 +778,10 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <p aria-live="polite">{readout}</p>
                   </div>
 
-                  <div>
-                    <h3 className="text-lg font-semibold">{t("paramsHeading")}</h3>
+                  <details>
+                    <summary className="flex min-h-11 cursor-pointer items-center text-(--colors-text-link) underline">
+                      <h3 className="text-lg font-semibold">{t("paramsHeading")}</h3>
+                    </summary>
                     <ul className="ml-5 list-disc">
                       <li>
                         {t("generations")}: {lastGen}
@@ -811,7 +823,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                         </li>
                       )}
                     </ul>
-                  </div>
+                  </details>
                 </>
               )}
             </section>

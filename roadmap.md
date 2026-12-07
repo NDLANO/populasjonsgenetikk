@@ -13,3 +13,4 @@
 - [x] Komprimere layouten for liten 16:9-iframe og fjerne unødvendige grupperingsbokser
 - [x] Fjerne unødvendig luft i toppen av seleksjons- og mutasjonsboksene
 - [x] Flytte forklaringane til eit info-ikon rett etter titlane de høyrer til
+- [x] Gjemme parametrlista og felt som dukkar opp ved drift/genflyt bak sammanslåtte boksar

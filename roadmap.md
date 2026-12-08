@@ -35,3 +35,6 @@
 - [x] Kutta duplikatteksten «Allelfrekvens A₁» i startfrekvensfeltet
 - [x] Kortare feilmelding og raud ramme rundt innstillingsknappen
 - [x] Feilmelding i genflytmodalen: «En av verdiene må være større enn 0»
+- [x] Flaskehalsfelta i driftmodalen gjentek feilmeldingane frå hovudvinduet
+- [x] Tydeleg fokusmarkering på knappen med raud kant, slik at han kan opnast med tastatur
+- [x] Fjern flaskehalsfeil ved 2 populasjonar og genflytfeil ved 1 populasjon

@@ -152,6 +152,14 @@ for (const [lang, t] of langs) {
     // toHaveCSS ventar til fargeovergangen er ferdig.
     await expect(open).toHaveCSS("border-top-color", errorColor);
     expect(plainBorder).not.toBe(errorColor);
+    // Tastatur: fokusringen på same knapp skal ha feilfargen.
+    await page.getByRole("checkbox", { name: t.useMigration }).focus();
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Tab");
+      if (await open.evaluate((el) => el === document.activeElement)) break;
+    }
+    const shadow = await open.evaluate((el) => getComputedStyle(el).boxShadow);
+    expect(shadow).toContain(errorColor);
     await open.click();
     const dialog = page.getByRole("dialog", { name: t.migrationSettings });
     await expect(dialog).toBeVisible();
@@ -163,6 +171,81 @@ for (const [lang, t] of langs) {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(open).toBeFocused();
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(axe.violations).toEqual([]);
+  });
+}
+
+for (const [lang, t] of langs) {
+  test(`flaskehalsfeltene viser feilmeldinga si (${lang})`, async ({ page }) => {
+    await page.goto(`/?lang=${lang}`);
+    // Klikk før hydrering når ikke React; veksle til appen reagerer.
+    const drift = page.getByRole("checkbox", { name: t.useDrift });
+    const open = page.getByRole("button", { name: t.driftSettings });
+    await expect(async () => {
+      await drift.click();
+      await expect(open).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    // Flaskehalsfeltene ligg i modalen: slå dei på og set feil verdiar der.
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: t.driftSettings });
+    await expect(dialog).toBeVisible();
+    await page.getByRole("checkbox", { name: t.useBottleneck }).click();
+    // Startgenerasjon 100 av 100 gir feil på start, varighet og storleik.
+    await page.getByRole("spinbutton", { name: t.bottleneckStart }).fill("100");
+    await page.getByRole("spinbutton", { name: t.bottleneckSize }).fill("200");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    await open.click();
+    await expect(dialog).toBeVisible();
+    for (const [name, msg] of [
+      [t.bottleneckStart, t.err_bottleneckStart],
+      [t.bottleneckDuration, t.err_bottleneckDuration],
+      [t.bottleneckSize, t.err_bottleneckSize],
+    ]) {
+      const field = page.getByRole("spinbutton", { name });
+      await expect(field).toHaveAttribute("aria-invalid", "true");
+      await expect(field).toHaveAccessibleDescription(msg);
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(axe.violations).toEqual([]);
+  });
+}
+
+for (const [lang, t] of langs) {
+  test(`feil som ikkje lenger høyrer til skjemaet, forsvinn (${lang})`, async ({ page }) => {
+    await page.goto(`/?lang=${lang}`);
+    const drift = page.getByRole("checkbox", { name: t.useDrift });
+    const open = page.getByRole("button", { name: t.driftSettings });
+    await expect(async () => {
+      await drift.click();
+      await expect(open).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    // Flaskehalsfeil ved éin populasjon.
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: t.driftSettings });
+    await expect(dialog).toBeVisible();
+    await page.getByRole("checkbox", { name: t.useBottleneck }).click();
+    await page.getByRole("spinbutton", { name: t.bottleneckStart }).fill("100");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    // Attributtsjekkar finn også den skjulte boksar (getByRole filtreter vekk usynlege).
+    const alert = page.locator('[role="alert"]');
+    await expect(alert).toContainText(t.err_bottleneckStart);
+    // To populasjonar: flaskehals er ikkje lenger ein del av skjemaet.
+    await page.getByRole("radio", { name: "2", exact: true }).click();
+    await expect(alert).not.toContainText(t.err_bottleneckStart);
+    await expect(open).not.toHaveAccessibleDescription(t.errInSettings);
+    // Genflytfeil ved to populasjonar, og bort att ved éin.
+    await page.getByRole("checkbox", { name: t.useMigration }).click();
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    await expect(alert).toContainText(t.err_migrationZero);
+    await page.getByRole("radio", { name: "1", exact: true }).click();
+    await expect(alert).not.toContainText(t.err_migrationZero);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(axe.violations).toEqual([]);
   });

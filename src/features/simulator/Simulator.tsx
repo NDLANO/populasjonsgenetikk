@@ -69,6 +69,17 @@ const DEFAULTS: Settings = {
   m21: 0,
 };
 
+/**
+ * Ein valideringsfeil høyrer berre til skjemaet når innstillingane han gjeld, er i bruk.
+ * Flaskehals finst ikkje ved to populasjonar, og genflyt ikkje ved éin.
+ */
+function ruleApplies(code: ValidationError, s: Settings): boolean {
+  if (code === "migrationZero") return s.numPops === 2 && s.useMigration;
+  if (code === "fitnessPop2") return s.numPops === 2;
+  if (code.startsWith("bottleneck")) return s.numPops === 1 && s.useDrift && s.useBottleneck;
+  return true;
+}
+
 const GENOTYPES = ["A₁A₁", "A₁A₂", "A₂A₂"] as const;
 
 // Linjene skilles også med strek-mønster, ikke bare farge (WCAG 1.4.1).
@@ -221,8 +232,12 @@ function SettingsModal(props: {
         variant="outline"
         aria-haspopup="dialog"
         aria-describedby={props.hasError ? errId : undefined}
-        /* Raud ramme rundt knappen viser at noko i boksen må endrast. */
-        className={props.hasError ? "border-(--colors-stroke-error)" : undefined}
+        /* Raud ramme og raud fokusring viser at noko i boksen må endrast. */
+        className={
+          props.hasError
+            ? "border-(--colors-stroke-error) [--ring:var(--colors-stroke-error)]"
+            : undefined
+        }
         onClick={() => ref.current?.showModal()}
       >
         {props.title}
@@ -275,10 +290,8 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [page, setPage] = useState<"settings" | "results" | "table">("settings");
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [run, setRun] = useState<{ settings: Settings; result: SimResult } | null>(null);
-  const [errors, setErrors] = useState<string[]>([]);
   // Valideringsfeil fra siste forsøk, brukt til å markere feltene de gjelder.
   const [ruleErrors, setRuleErrors] = useState<ValidationError[]>([]);
-  const bad = (e: ValidationError) => ruleErrors.includes(e);
   // Ny nøkkel ved Tilbakestill, slik at også tomme felt fylles på nytt.
   const [resetCount, setResetCount] = useState(0);
   const [emptyFields, setEmptyFields] = useState<Record<string, string>>({});
@@ -299,6 +312,10 @@ export function Simulator({ lang }: { lang: Lang }) {
     [lang],
   );
   const emptyErrors = Object.values(emptyFields).map((label) => t("err_empty", { label }));
+  // Feil som ikkje lenger høyrer til skjemaet, skal verken markere felt eller visast.
+  const visibleRuleErrors = ruleErrors.filter((e) => ruleApplies(e, s));
+  const bad = (e: ValidationError) => visibleRuleErrors.includes(e);
+  const shownErrors = [...emptyErrors, ...visibleRuleErrors.map((e) => t(`err_${e}` as TextKey))];
   const [view, setView] = useState<"alleles" | "genotypes">("alleles");
   const [readGen, setReadGen] = useState(0);
   const [readout, setReadout] = useState("");
@@ -331,10 +348,8 @@ export function Simulator({ lang }: { lang: Lang }) {
   function runSimulation() {
     const params = toParams(s);
     const rules = validate(params, s.numPops === 2 && s.useMigration);
-    const errs = [...emptyErrors, ...rules.map((e) => t(`err_${e}` as TextKey))];
     setRuleErrors(rules);
-    setErrors(errs);
-    if (errs.length > 0) return;
+    if (emptyErrors.length > 0 || rules.length > 0) return;
     setRun({ settings: s, result: simulate(params) });
     setReadout("");
     setReadGen(0);
@@ -639,6 +654,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                     label={t("bottleneckStart")}
                                     value={s.bStart}
                                     invalid={bad("bottleneckStart")}
+                                    invalidMessage={t("err_bottleneckStart")}
                                     min={1}
                                     step={1}
                                     onChange={(v) => set("bStart", Math.round(v))}
@@ -647,6 +663,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                     label={t("bottleneckDuration")}
                                     value={s.bDuration}
                                     invalid={bad("bottleneckDuration")}
+                                    invalidMessage={t("err_bottleneckDuration")}
                                     min={1}
                                     step={1}
                                     onChange={(v) => set("bDuration", Math.round(v))}
@@ -655,6 +672,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                     label={t("bottleneckSize")}
                                     value={s.bSize}
                                     invalid={bad("bottleneckSize")}
+                                    invalidMessage={t("err_bottleneckSize")}
                                     min={2}
                                     max={10000}
                                     step={1}
@@ -723,11 +741,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                 </div>
 
                 <div role="alert" className="empty:hidden">
-                  {errors.length > 0 && (
+                  {shownErrors.length > 0 && (
                     <div className="rounded-md border-2 border-(--colors-stroke-error) bg-(--colors-surface-danger-subtle) p-4">
                       <p className="font-semibold">{t("errorsHeading")}</p>
                       <ul className="ml-5 list-disc">
-                        {errors.map((e) => (
+                        {shownErrors.map((e) => (
                           <li key={e}>{e}</li>
                         ))}
                       </ul>
@@ -766,7 +784,6 @@ export function Simulator({ lang }: { lang: Lang }) {
                         onClick={() => {
                           setS(DEFAULTS);
                           setView("alleles");
-                          setErrors([]);
                           setRuleErrors([]);
                           setResetCount((n) => n + 1);
                           resetDialogRef.current?.close();

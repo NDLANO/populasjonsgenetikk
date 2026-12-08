@@ -9,7 +9,6 @@
   "generations": "Antall generasjoner",
   "numPops": "Antall populasjoner",
   "startFreq": "Startfrekvens A₁",
-  "alleleFreqA1": "Allelfrekvens A₁",
   "population": "Populasjon {n}",
   "selection": "Naturlig seleksjon",
   "selectionHelp": "Fitness beskriver hvor stort bidrag en genotype gir til neste generasjon sammenlignet med de andre genotypene.",

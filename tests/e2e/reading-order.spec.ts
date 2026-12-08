@@ -161,6 +161,25 @@ for (const [lang, t] of langs) {
 }
 
 for (const [lang, t] of langs) {
+  test(`startfrekvensfeltet har ikkje duplikattekst (${lang})`, async ({ page }) => {
+    const settings = page.locator('section[aria-labelledby="settings-h"]');
+    await page.goto(`/?lang=${lang}`);
+    // Én populasjon: feltet får overskrifta som ledetekst, og den dupliserte teksten burt.
+    await expect(settings.getByLabel(t.startFreq, { exact: true })).toBeVisible();
+    await expect(settings.getByText("Allelfrekvens A₁")).toHaveCount(0);
+
+    // To populasjonar: overskrifta står att, og kvart felt heiter sin populasjon.
+    await twoPops(page, lang, t);
+    for (const n of ["1", "2"]) {
+      await expect(
+        settings.getByRole("spinbutton", { name: t.population.replace("{n}", n) }),
+      ).toBeVisible();
+    }
+    await expect(settings.getByText("Allelfrekvens A₁")).toHaveCount(0);
+  });
+}
+
+for (const [lang, t] of langs) {
   test(`tabellen har egen side (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("button", { name: t.run, exact: true }).click();

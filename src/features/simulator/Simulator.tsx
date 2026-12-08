@@ -496,26 +496,36 @@ export function Simulator({ lang }: { lang: Lang }) {
                     ))}
                   </div>
                 </fieldset>
-                <fieldset className="col-span-2 min-w-0">
-                  <legend className="text-sm font-semibold">{t("startFreq")}</legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {pops.map((i) => (
-                      <NumberField
-                        key={i}
-                        label={
-                          multi || s.numPops === 2
-                            ? `${t("population", { n: i + 1 })}: ${t("alleleFreqA1")}`
-                            : t("alleleFreqA1")
-                        }
-                        value={s.p0[i]}
-                        min={0}
-                        max={1}
-                        step={0.001}
-                        onChange={(v) => setP0(i, v)}
-                      />
-                    ))}
+                {s.numPops === 1 ? (
+                  /* Én populasjon: feltet får overskrifta som ledetekst, så teksten står bare én gang. */
+                  <div className="col-span-2 min-w-0">
+                    <NumberField
+                      label={t("startFreq")}
+                      value={s.p0[0]}
+                      min={0}
+                      max={1}
+                      step={0.001}
+                      onChange={(v) => setP0(0, v)}
+                    />
                   </div>
-                </fieldset>
+                ) : (
+                  <fieldset className="col-span-2 min-w-0">
+                    <legend className="text-sm font-semibold">{t("startFreq")}</legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {pops.map((i) => (
+                        <NumberField
+                          key={i}
+                          label={t("population", { n: i + 1 })}
+                          value={s.p0[i]}
+                          min={0}
+                          max={1}
+                          step={0.001}
+                          onChange={(v) => setP0(i, v)}
+                        />
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
               </div>
 
               <div className="grid items-start gap-3 xs:grid-cols-2">

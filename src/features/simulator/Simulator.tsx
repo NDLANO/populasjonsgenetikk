@@ -917,7 +917,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <figcaption className="mb-1 font-semibold">
                       {t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}
                     </figcaption>
-                    <div className={multi ? "grid gap-2 xs:grid-cols-2" : undefined}>
+                    <div className={multi ? "grid gap-2 header:grid-cols-2" : undefined}>
                       {Array.from({ length: run.settings.numPops }, (_, i) => (
                         <div key={i}>
                           {multi && (

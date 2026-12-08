@@ -340,3 +340,35 @@ for (const [lang, t] of langs) {
     await expect(gens).toHaveValue("100");
   });
 }
+
+for (const [lang, t] of langs) {
+  test(`grafane stable når knappane ligg under tittelen (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    await page.getByRole("button", { name: t.navResults, exact: true }).click();
+    const graphs = page.locator("div.h-64.w-full");
+    await expect(graphs).toHaveCount(2);
+    const nav = page.locator("header nav");
+    const title = page.locator("header > div").first();
+
+    // Smal bredd: knappane ligg under tittelen, og då skal grafane også liggje under kvarandre.
+    await page.setViewportSize({ width: 560, height: 700 });
+    await expect(nav).toBeVisible();
+    const navBox = await nav.boundingBox();
+    const titleBox = await title.boundingBox();
+    expect(navBox!.y).toBeGreaterThan(titleBox!.y + titleBox!.height - 2);
+    let g1 = await graphs.nth(0).boundingBox();
+    let g2 = await graphs.nth(1).boundingBox();
+    expect(g2!.y).toBeGreaterThan(g1!.y + g1!.height - 2);
+
+    // Breiare bredd: knappane står ved sida av tittelen, og grafane ved sida av kvarandre.
+    await page.setViewportSize({ width: 640, height: 700 });
+    await expect(nav).toBeVisible();
+    const wideNav = await nav.boundingBox();
+    const wideTitle = await title.boundingBox();
+    expect(wideNav!.y).toBeLessThan(wideTitle!.y + wideTitle!.height);
+    g1 = await graphs.nth(0).boundingBox();
+    g2 = await graphs.nth(1).boundingBox();
+    expect(g2!.x).toBeGreaterThan(g1!.x + g1!.width - 2);
+  });
+}

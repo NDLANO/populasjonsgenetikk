@@ -4,6 +4,7 @@
   "navLabel": "Hovednavigasjon",
   "navSettings": "Innstillingar",
   "navResults": "Resultat",
+  "resultsDisabledHint": "Kør simuleringa først, så kan du sjå resultata.",
   "settingsHeading": "Oppsett og evolusjonsmekanismar",
   "time": "Tid",
   "generations": "Talet på generasjonar",

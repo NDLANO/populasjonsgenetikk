@@ -314,6 +314,25 @@ for (const [lang, t] of langs) {
 }
 
 for (const [lang, t] of langs) {
+  test(`resultatknappen er inaktiv før simulering (${lang})`, async ({ page }) => {
+    await page.goto(`/?lang=${lang}`);
+    const results = page.getByRole("button", { name: t.navResults, exact: true });
+    await expect(results).toBeVisible();
+    await expect(results).toBeDisabled();
+    await expect(results).toHaveAccessibleDescription(t.resultsDisabledHint);
+    // Klikk før hydrering når ikke React; veksle til simuleringa faktisk går.
+    const run = page.getByRole("button", { name: t.run, exact: true });
+    await expect(async () => {
+      await run.click();
+      await expect(results).toBeEnabled({ timeout: 1000 });
+    }).toPass();
+    await expect(results).not.toHaveAccessibleDescription(t.resultsDisabledHint);
+    await results.click();
+    await expect(page.getByRole("heading", { name: t.resultsHeading, exact: true })).toBeVisible();
+  });
+}
+
+for (const [lang, t] of langs) {
   test(`tilbakestill spør først (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     const gens = page.getByLabel(t.generations, { exact: true });

@@ -323,6 +323,8 @@ export function Simulator({ lang }: { lang: Lang }) {
   const licenseButtonRef = useRef<HTMLButtonElement>(null);
   const licensePanelId = useId();
   const [paramsOpen, setParamsOpen] = useState(false);
+  // Forklaring på kvifor resultatknappen er inactive før simuleringa er køyrd.
+  const resultsHintId = useId();
   // Tabellsida viser først eit utdrag; «Vis alle tall» tek med alle generasjonane.
   const [allRows, setAllRows] = useState(false);
   const paramsButtonRef = useRef<HTMLButtonElement>(null);
@@ -448,24 +450,30 @@ export function Simulator({ lang }: { lang: Lang }) {
     setReadout(t("readValue", { g: readGen, values }));
   }
 
-  const navBtn = (target: "settings" | "results", label: string) => (
-    <Button
-      type="button"
-      variant={
-        page === target || (page === "table" && target === "results") ? "default" : "secondary"
-      }
-      aria-current={
-        page === target || (page === "table" && target === "results") ? "page" : undefined
-      }
-      onClick={() => {
-        // Som i originalen: ei ny visingsrunde startar med allelfrekvensar.
-        if (target === "settings") setView("alleles");
-        setPage(target);
-      }}
-    >
-      {label}
-    </Button>
-  );
+  const navBtn = (target: "settings" | "results", label: string) => {
+    // Resultatknappen er inaktiv til simuleringa er køyrd, og seier kvifor.
+    const blocked = target === "results" && !run;
+    return (
+      <Button
+        type="button"
+        disabled={blocked}
+        aria-describedby={blocked ? resultsHintId : undefined}
+        variant={
+          page === target || (page === "table" && target === "results") ? "default" : "secondary"
+        }
+        aria-current={
+          page === target || (page === "table" && target === "results") ? "page" : undefined
+        }
+        onClick={() => {
+          // Som i originalen: ei ny visingsrunde startar med allelfrekvensar.
+          if (target === "settings") setView("alleles");
+          setPage(target);
+        }}
+      >
+        {label}
+      </Button>
+    );
+  };
 
   return (
     <EmptyFieldsContext.Provider value={emptyCtx}>
@@ -480,6 +488,9 @@ export function Simulator({ lang }: { lang: Lang }) {
           <nav aria-label={t("navLabel")} className="flex flex-wrap gap-2">
             {navBtn("settings", t("navSettings"))}
             {navBtn("results", t("navResults"))}
+            <span id={resultsHintId} className="sr-only">
+              {t("resultsDisabledHint")}
+            </span>
           </nav>
         </header>
 

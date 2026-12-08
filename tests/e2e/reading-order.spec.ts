@@ -158,7 +158,7 @@ for (const [lang, t] of langs) {
     for (const name of [t.m12, t.m21]) {
       const field = page.getByRole("spinbutton", { name });
       await expect(field).toHaveAttribute("aria-invalid", "true");
-      await expect(field).toHaveAccessibleDescription(t.errSeeSummary);
+      await expect(field).toHaveAccessibleDescription(t.errOneValueAboveZero);
     }
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();

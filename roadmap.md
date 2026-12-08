@@ -34,3 +34,4 @@
 - [x] Nullstille resultatvisning, runde aksemerkingar og stable grafar på smal skjerm
 - [x] Kutta duplikatteksten «Allelfrekvens A₁» i startfrekvensfeltet
 - [x] Kortare feilmelding og raud ramme rundt innstillingsknappen
+- [x] Feilmelding i genflytmodalen: «En av verdiene må være større enn 0»

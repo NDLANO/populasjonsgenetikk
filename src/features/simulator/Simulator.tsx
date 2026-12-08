@@ -127,6 +127,8 @@ function NumberField(props: {
   help?: ReactNode;
   /** Feltet inngår i en feil fra valideringen (for eksempel begge migrasjonsrater 0). */
   invalid?: boolean;
+  /** Melding om regelen feltet bryter, i stedet for den generelle. */
+  invalidMessage?: string;
 }) {
   const id = useId();
   const errId = `${id}-err`;
@@ -173,7 +175,7 @@ function NumberField(props: {
       />
       {invalid && (
         <p id={errId} className="mt-1 text-sm font-medium text-(--colors-text-error)">
-          {empty ? message : ruleMessage}
+          {empty ? message : (props.invalidMessage ?? ruleMessage)}
         </p>
       )}
     </div>
@@ -696,6 +698,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                 label={t("m12")}
                                 value={s.m12}
                                 invalid={bad("migrationZero")}
+                                invalidMessage={t("errOneValueAboveZero")}
                                 min={0}
                                 max={1}
                                 step={0.01}
@@ -705,6 +708,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                 label={t("m21")}
                                 value={s.m21}
                                 invalid={bad("migrationZero")}
+                                invalidMessage={t("errOneValueAboveZero")}
                                 min={0}
                                 max={1}
                                 step={0.01}

@@ -83,6 +83,6 @@
   "err_migrationZero": "Genflyt er slått på, men begge migrasjonsratene er 0. Sett minst én rate større enn 0, eller slå av genflyt.",
   "errSeeSummary": "Denne verdien må endres. Se feilmeldingen i hovedvinduet.",
   "done": "Ferdig",
-  "errInSettings": "Noen verdier her må endres. Se feilmeldingen over knappene.",
+  "errInSettings": "Noen verdier her må endres.",
   "backToResults": "Tilbake til resultater"
 }

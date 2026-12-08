@@ -219,6 +219,8 @@ function SettingsModal(props: {
         variant="outline"
         aria-haspopup="dialog"
         aria-describedby={props.hasError ? errId : undefined}
+        /* Raud ramme rundt knappen viser at noko i boksen må endrast. */
+        className={props.hasError ? "border-(--colors-stroke-error)" : undefined}
         onClick={() => ref.current?.showModal()}
       >
         {props.title}

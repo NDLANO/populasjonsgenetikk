@@ -33,3 +33,4 @@
 - [x] Bunnstrek i sticky footer, med tabellen rullende bak
 - [x] Nullstille resultatvisning, runde aksemerkingar og stable grafar på smal skjerm
 - [x] Kutta duplikatteksten «Allelfrekvens A₁» i startfrekvensfeltet
+- [x] Kortare feilmelding og raud ramme rundt innstillingsknappen

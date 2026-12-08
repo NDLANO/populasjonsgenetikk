@@ -141,9 +141,17 @@ for (const [lang, t] of langs) {
   test(`felt med feil blir markert (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("checkbox", { name: t.useMigration }).click();
-    await page.getByRole("button", { name: t.run, exact: true }).click();
     const open = page.getByRole("button", { name: t.migrationSettings });
+    const plainBorder = await open.evaluate((el) => getComputedStyle(el).borderTopColor);
+    await page.getByRole("button", { name: t.run, exact: true }).click();
     await expect(open).toHaveAccessibleDescription(t.errInSettings);
+    // Raud ramme rundt knappen markerer feilen. Teksten står att, så fargen er ikkje åleine (WCAG 1.4.1).
+    const errorColor = await page
+      .getByText(t.errInSettings, { exact: true })
+      .evaluate((el) => getComputedStyle(el).color);
+    // toHaveCSS ventar til fargeovergangen er ferdig.
+    await expect(open).toHaveCSS("border-top-color", errorColor);
+    expect(plainBorder).not.toBe(errorColor);
     await open.click();
     const dialog = page.getByRole("dialog", { name: t.migrationSettings });
     await expect(dialog).toBeVisible();

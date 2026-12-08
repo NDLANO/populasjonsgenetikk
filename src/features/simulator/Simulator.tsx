@@ -438,7 +438,11 @@ export function Simulator({ lang }: { lang: Lang }) {
       aria-current={
         page === target || (page === "table" && target === "results") ? "page" : undefined
       }
-      onClick={() => setPage(target)}
+      onClick={() => {
+        // Som i originalen: ei ny visingsrunde startar med allelfrekvensar.
+        if (target === "settings") setView("alleles");
+        setPage(target);
+      }}
     >
       {label}
     </Button>
@@ -745,6 +749,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                         type="button"
                         onClick={() => {
                           setS(DEFAULTS);
+                          setView("alleles");
                           setErrors([]);
                           setRuleErrors([]);
                           setResetCount((n) => n + 1);
@@ -879,7 +884,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <figcaption className="mb-1 font-semibold">
                       {t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}
                     </figcaption>
-                    <div className={multi ? "grid grid-cols-2 gap-2" : undefined}>
+                    <div className={multi ? "grid gap-2 xs:grid-cols-2" : undefined}>
                       {Array.from({ length: run.settings.numPops }, (_, i) => (
                         <div key={i}>
                           {multi && (

@@ -31,3 +31,4 @@
 - [x] Bekreftelse før Tilbakestill
 - [x] Merke tabelltittelen som utdrag og knapp for å vise alle tall
 - [x] Bunnstrek i sticky footer, med tabellen rullende bak
+- [x] Nullstille resultatvisning, runde aksemerkingar og stable grafar på smal skjerm

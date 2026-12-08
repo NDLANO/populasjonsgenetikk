@@ -57,9 +57,11 @@ describe("graf-grunnlag", () => {
     expect(sampleRows(rows, 11)).toBe(rows);
   });
 
-  it("talstigen blir tettare med fleire generasjonar", () => {
+  it("talstigen bruker runde steg med fleire generasjonar", () => {
     expect(tickStep(10)).toBe(1);
-    expect(tickStep(100)).toBe(13);
-    expect(tickStep(200)).toBe(25);
+    expect(tickStep(100)).toBe(10);
+    expect(tickStep(200)).toBe(20);
+    expect(tickStep(500)).toBe(50);
+    expect(tickStep(1000)).toBe(100);
   });
 });

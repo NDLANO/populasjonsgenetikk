@@ -108,6 +108,36 @@ for (const [lang, t] of langs) {
 }
 
 for (const [lang, t] of langs) {
+  test(`resultatvisning nullstilles og grafene er responsive (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    await page.getByRole("radio", { name: t.viewGenotypes, exact: true }).check();
+    await page.getByRole("button", { name: t.navSettings, exact: true }).click();
+    await page.getByRole("button", { name: t.navResults, exact: true }).click();
+    await expect(page.getByRole("radio", { name: t.viewAlleles, exact: true })).toBeChecked();
+
+    // 100 generasjoner gir merking 0, 10, 20 … 100, ikke 0, 13, 26 …
+    await expect(page.locator(".xtick text").first()).toBeVisible();
+    const ticks = await page.locator(".xtick text").allTextContents();
+    expect(ticks).toEqual(expect.arrayContaining(["0", "10", "20", "100"]));
+    expect(ticks).not.toContain("13");
+
+    const pop1 = page.getByText(t.population.replace("{n}", "1"), { exact: true });
+    const pop2 = page.getByText(t.population.replace("{n}", "2"), { exact: true });
+    const wide1 = await pop1.boundingBox();
+    const wide2 = await pop2.boundingBox();
+    expect(wide1 && wide2 && Math.abs(wide1.y - wide2.y) < 2).toBe(true);
+
+    await page.setViewportSize({ width: 400, height: 900 });
+    await expect(async () => {
+      const narrow1 = await pop1.boundingBox();
+      const narrow2 = await pop2.boundingBox();
+      expect(narrow1 && narrow2 && narrow2.y > narrow1.y + narrow1.height).toBe(true);
+    }).toPass();
+  });
+}
+
+for (const [lang, t] of langs) {
   test(`felt med feil blir markert (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("checkbox", { name: t.useMigration }).click();

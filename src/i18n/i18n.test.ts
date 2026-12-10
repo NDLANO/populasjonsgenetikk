@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import nb from "./nb.json";
 import nn from "./nn.json";
-import { langFromSearch, translator } from "./i18n";
+import { hasExplicitLang, langFromSearch, translator } from "./i18n";
 
 describe("bokmål og nynorsk", () => {
   it("har nøyaktig de samme nøklene", () => {
@@ -14,6 +14,13 @@ describe("bokmål og nynorsk", () => {
     expect(langFromSearch("?lang=nn")).toBe("nn");
     expect(langFromSearch("?lang=xx")).toBe("nb");
     expect(langFromSearch("")).toBe("nb");
+  });
+  it("skjuler språkvalget bare ved en gyldig lang-parameter", () => {
+    expect(hasExplicitLang("?lang=nb")).toBe(true);
+    expect(hasExplicitLang("?lang=nn")).toBe(true);
+    expect(hasExplicitLang("?lang=xx")).toBe(false);
+    expect(hasExplicitLang("?lang=")).toBe(false);
+    expect(hasExplicitLang("")).toBe(false);
   });
   it("setter inn verdier i teksten", () => {
     expect(translator("nb")("population", { n: 2 })).toBe("Populasjon 2");

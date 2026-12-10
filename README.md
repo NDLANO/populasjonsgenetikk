@@ -16,6 +16,8 @@ Biologi 2. TODO: lim inn de konkrete kompetansemålene.
 4. Prøv en flaskehals, og to populasjoner med og uten genflyt.
    Bruk «Les av» for å finne tall for en bestemt generasjon (regneferdigheter).
 
+Etter «Kjør simulering» åpnes resultatene automatisk. Bruk «Tilbake til innstillinger» øverst for å endre oppsettet og kjøre på nytt. Språklenkene vises bare når URL-en ikke har en gyldig `?lang=nb` eller `?lang=nn`.
+
 ## Modell
 
 For hver generasjon: seleksjon (p' = (p²·w₁₁ + pq·w₁₂) / w̄) → mutasjon (p(1−μ) + (1−p)ν) → drift (binomisk trekning av 2N alleler) → genflyt. Koden ligger i `src/features/simulator/model.ts`.

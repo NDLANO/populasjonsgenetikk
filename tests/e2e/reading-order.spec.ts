@@ -67,7 +67,6 @@ for (const [lang, t] of langs) {
         t.useMigration,
         t.run,
         t.reset,
-        t.language,
         t.licenseButton,
       ]);
       // ©-knappen er siste interaktive element, så den ikke forstyrrer skjermleseren.
@@ -95,7 +94,6 @@ for (const [lang, t] of langs) {
         t.readHeading,
         t.extend,
         t.paramsHeading,
-        t.language,
         t.licenseButton,
       ]);
 
@@ -112,8 +110,8 @@ for (const [lang, t] of langs) {
     await twoPops(page, lang, t);
     await page.getByRole("button", { name: t.run, exact: true }).click();
     await page.getByRole("radio", { name: t.viewGenotypes, exact: true }).check();
-    await page.getByRole("button", { name: t.navSettings, exact: true }).click();
-    await page.getByRole("button", { name: t.navResults, exact: true }).click();
+    await page.getByRole("button", { name: t.backToSettings, exact: true }).click();
+    await page.getByRole("button", { name: t.run, exact: true }).click();
     await expect(page.getByRole("radio", { name: t.viewAlleles, exact: true })).toBeChecked();
 
     // 100 generasjoner gir merking 0, 10, 20 … 100, ikke 0, 13, 26 …
@@ -314,21 +312,40 @@ for (const [lang, t] of langs) {
 }
 
 for (const [lang, t] of langs) {
-  test(`resultatknappen er inaktiv før simulering (${lang})`, async ({ page }) => {
-    await page.goto(`/?lang=${lang}`);
-    const results = page.getByRole("button", { name: t.navResults, exact: true });
-    await expect(results).toBeVisible();
-    await expect(results).toBeDisabled();
-    await expect(results).toHaveAccessibleDescription(t.resultsDisabledHint);
-    // Klikk før hydrering når ikke React; veksle til simuleringa faktisk går.
-    const run = page.getByRole("button", { name: t.run, exact: true });
-    await expect(async () => {
-      await run.click();
-      await expect(results).toBeEnabled({ timeout: 1000 });
-    }).toPass();
-    await expect(results).not.toHaveAccessibleDescription(t.resultsDisabledHint);
-    await results.click();
+  test(`navigasjon følger simuleringen (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    const header = page.locator("header");
+    const back = header.getByRole("button", { name: t.backToSettings, exact: true });
+    await expect(header.getByRole("button")).toHaveCount(0);
+    await page.getByLabel(t.generations, { exact: true }).fill("50");
+    await page.getByRole("button", { name: t.run, exact: true }).click();
     await expect(page.getByRole("heading", { name: t.resultsHeading, exact: true })).toBeVisible();
+    await expect(back).toBeEnabled();
+    await expect(header.getByRole("button")).toHaveCount(1);
+    await back.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByLabel(t.generations, { exact: true })).toHaveValue("50");
+    await expect(header.getByRole("button")).toHaveCount(0);
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    await page.getByRole("button", { name: t.tableToggle, exact: true }).click();
+    await expect(back).toBeVisible();
+    await back.click();
+    await expect(page.getByLabel(t.generations, { exact: true })).toHaveValue("50");
+  });
+
+  test(`språklenker skjules ved eksplisitt målform (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await expect(page.getByRole("navigation", { name: t.language, exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: t.licenseButton, exact: true })).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByRole("navigation", { name: nb.language, exact: true })).toBeVisible();
+    await page
+      .getByRole("link", { name: lang === "nn" ? "Nynorsk" : "Bokmål", exact: true })
+      .click();
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page.getByRole("navigation", { name: t.language, exact: true })).toHaveCount(0);
+    await page.goto("/?lang=ukjent");
+    await expect(page.getByRole("navigation", { name: nb.language, exact: true })).toBeVisible();
   });
 }
 
@@ -361,31 +378,20 @@ for (const [lang, t] of langs) {
 }
 
 for (const [lang, t] of langs) {
-  test(`grafane stable når knappane ligg under tittelen (${lang})`, async ({ page }) => {
+  test(`grafane stable på smal skjerm (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("button", { name: t.run, exact: true }).click();
-    await page.getByRole("button", { name: t.navResults, exact: true }).click();
     const graphs = page.locator("div.h-64.w-full");
     await expect(graphs).toHaveCount(2);
-    const nav = page.locator("header nav");
-    const title = page.locator("header > div").first();
 
-    // Smal bredd: knappane ligg under tittelen, og då skal grafane også liggje under kvarandre.
+    // Bevar grafane sitt knekkpunkt sjølv om navigasjonsknappane er fjerna.
     await page.setViewportSize({ width: 560, height: 700 });
-    await expect(nav).toBeVisible();
-    const navBox = await nav.boundingBox();
-    const titleBox = await title.boundingBox();
-    expect(navBox!.y).toBeGreaterThan(titleBox!.y + titleBox!.height - 2);
     let g1 = await graphs.nth(0).boundingBox();
     let g2 = await graphs.nth(1).boundingBox();
     expect(g2!.y).toBeGreaterThan(g1!.y + g1!.height - 2);
 
-    // Breiare bredd: knappane står ved sida av tittelen, og grafane ved sida av kvarandre.
+    // Breiare bredd: grafane står ved sida av kvarandre.
     await page.setViewportSize({ width: 640, height: 700 });
-    await expect(nav).toBeVisible();
-    const wideNav = await nav.boundingBox();
-    const wideTitle = await title.boundingBox();
-    expect(wideNav!.y).toBeLessThan(wideTitle!.y + wideTitle!.height);
     g1 = await graphs.nth(0).boundingBox();
     g2 = await graphs.nth(1).boundingBox();
     expect(g2!.x).toBeGreaterThan(g1!.x + g1!.width - 2);

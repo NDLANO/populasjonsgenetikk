@@ -11,6 +11,12 @@ export function langFromSearch(search: string): Lang {
   return new URLSearchParams(search).get("lang") === "nn" ? "nn" : "nb";
 }
 
+/** Berre ein eksplisitt, gyldig målform skjuler språklenkene. */
+export function hasExplicitLang(search: string): boolean {
+  const lang = new URLSearchParams(search).get("lang");
+  return lang === "nb" || lang === "nn";
+}
+
 export function translator(lang: Lang) {
   return (key: TextKey, vars: Record<string, string | number> = {}) =>
     texts[lang][key].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? `{${k}}`));

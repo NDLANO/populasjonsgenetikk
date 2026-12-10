@@ -20,7 +20,7 @@ import {
   Checkbox,
   Input,
 } from "@/design-system/ndla-designsystem-2be42c";
-import { formatNumber, translator, type Lang, type TextKey } from "@/i18n/i18n";
+import { formatNumber, hasExplicitLang, translator, type Lang, type TextKey } from "@/i18n/i18n";
 import {
   genotypesFrom,
   simulate,
@@ -323,8 +323,11 @@ export function Simulator({ lang }: { lang: Lang }) {
   const licenseButtonRef = useRef<HTMLButtonElement>(null);
   const licensePanelId = useId();
   const [paramsOpen, setParamsOpen] = useState(false);
-  // Forklaring på kvifor resultatknappen er inactive før simuleringa er køyrd.
-  const resultsHintId = useId();
+  // Skjul språkvalet til URL-en er lesen, så det ikkje blinkar fram i innbygginga.
+  const [showLanguageLinks, setShowLanguageLinks] = useState(false);
+  useEffect(() => {
+    setShowLanguageLinks(!hasExplicitLang(window.location.search));
+  }, []);
   // Tabellsida viser først eit utdrag; «Vis alle tall» tek med alle generasjonane.
   const [allRows, setAllRows] = useState(false);
   const paramsButtonRef = useRef<HTMLButtonElement>(null);
@@ -450,31 +453,6 @@ export function Simulator({ lang }: { lang: Lang }) {
     setReadout(t("readValue", { g: readGen, values }));
   }
 
-  const navBtn = (target: "settings" | "results", label: string) => {
-    // Resultatknappen er inaktiv til simuleringa er køyrd, og seier kvifor.
-    const blocked = target === "results" && !run;
-    return (
-      <Button
-        type="button"
-        disabled={blocked}
-        aria-describedby={blocked ? resultsHintId : undefined}
-        variant={
-          page === target || (page === "table" && target === "results") ? "default" : "secondary"
-        }
-        aria-current={
-          page === target || (page === "table" && target === "results") ? "page" : undefined
-        }
-        onClick={() => {
-          // Som i originalen: ei ny visingsrunde startar med allelfrekvensar.
-          if (target === "settings") setView("alleles");
-          setPage(target);
-        }}
-      >
-        {label}
-      </Button>
-    );
-  };
-
   return (
     <EmptyFieldsContext.Provider value={emptyCtx}>
       <div className="relative flex min-h-screen flex-col pt-12">
@@ -485,13 +463,20 @@ export function Simulator({ lang }: { lang: Lang }) {
             </h1>
             <p className="text-sm text-muted-foreground">{t("intro")}</p>
           </div>
-          <nav aria-label={t("navLabel")} className="flex flex-wrap gap-2">
-            {navBtn("settings", t("navSettings"))}
-            {navBtn("results", t("navResults"))}
-            <span id={resultsHintId} className="sr-only">
-              {t("resultsDisabledHint")}
-            </span>
-          </nav>
+          {page !== "settings" && (
+            <nav aria-label={t("navLabel")}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setView("alleles");
+                  setPage("settings");
+                }}
+              >
+                {t("backToSettings")}
+              </Button>
+            </nav>
+          )}
         </header>
 
         <main className="flex-1">
@@ -1121,22 +1106,24 @@ export function Simulator({ lang }: { lang: Lang }) {
           <div className="flex w-full items-center gap-2">
             {/* Farga strek markerer kvar simuleringa startar i artikkelen. */}
             <div aria-hidden="true" className="h-1 flex-1 bg-primary" />
-            <nav aria-label={t("language")} className="flex gap-2 text-sm">
-              <a
-                href="?lang=nb"
-                aria-current={lang === "nb" ? "true" : undefined}
-                className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
-              >
-                Bokmål
-              </a>
-              <a
-                href="?lang=nn"
-                aria-current={lang === "nn" ? "true" : undefined}
-                className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
-              >
-                Nynorsk
-              </a>
-            </nav>
+            {showLanguageLinks && (
+              <nav aria-label={t("language")} className="flex gap-2 text-sm">
+                <a
+                  href="?lang=nb"
+                  aria-current={lang === "nb" ? "true" : undefined}
+                  className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
+                >
+                  Bokmål
+                </a>
+                <a
+                  href="?lang=nn"
+                  aria-current={lang === "nn" ? "true" : undefined}
+                  className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
+                >
+                  Nynorsk
+                </a>
+              </nav>
+            )}
             <Button
               ref={licenseButtonRef}
               type="button"

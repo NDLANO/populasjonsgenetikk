@@ -38,3 +38,6 @@
 - [x] Flaskehalsfelta i driftmodalen gjentek feilmeldingane frå hovudvinduet
 - [x] Tydeleg fokusmarkering på knappen med raud kant, slik at han kan opnast med tastatur
 - [x] Fjern flaskehalsfeil ved 2 populasjonar og genflytfeil ved 1 populasjon
+
+- [x] Erstatte navigasjonsknappene med «Tilbake til innstillinger» etter simulering
+- [x] Skjule språklenkene ved ?lang=nb eller ?lang=nn

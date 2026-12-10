@@ -46,3 +46,4 @@
 - [x] Skjule språklenkene ved ?lang=nb eller ?lang=nn
 
 - [x] Lage og plassere en diskret KI-illustrasjon i det hvite området under knappene på startsiden
+- [x] Flytte copyright-knappen ned til høyre for den blå bunnstreken

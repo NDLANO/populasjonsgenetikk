@@ -459,7 +459,9 @@ export function Simulator({ lang }: { lang: Lang }) {
 
   return (
     <EmptyFieldsContext.Provider value={emptyCtx}>
-      <div className="relative flex min-h-screen flex-col pt-12">
+      <div
+        className={`relative flex min-h-screen flex-col ${showLanguageLinks ? "pt-12" : "pt-4"}`}
+      >
         <header className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1 basis-80 space-y-1">
             <h1 className="break-words text-2xl font-bold text-(--colors-text-strong)">
@@ -1010,9 +1012,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <p aria-live="polite">{readout}</p>
                   </div>
 
-                  {/* Parameterane opnast i ei lita luke nede til høgre, som lisensluka oppe. */}
+                  {/* Parameterane opnast i ei lita luke nede til høgre, rett over bunnlinja. */}
                   <div
-                    className="fixed right-0 bottom-0 z-10 flex flex-col-reverse items-end gap-2"
+                    className="fixed right-0 bottom-12 z-10 flex flex-col-reverse items-end gap-2"
                     onKeyDown={(e) => {
                       if (e.key === "Escape" && paramsOpen) {
                         setParamsOpen(false);
@@ -1105,20 +1107,40 @@ export function Simulator({ lang }: { lang: Lang }) {
             </div>
           )}
         </main>
-        {/* Bunnmarkør for iframe. Tabellradene ruller bak den ugjennomsiktige streken. */}
-        <footer
-          aria-hidden="true"
-          data-testid="iframe-bottom-line"
-          className="sticky bottom-0 z-10 mt-3 h-1 shrink-0 bg-primary"
-        />
         {/*
-          Språkvalet og lisensmerket står heilt til slutt i DOM, slik at
-          skjermlesarar les innhaldet først. Dei ligg saman i øvre høgre hjørne,
-          og lisensluken opnar seg under dei.
+          Topplinja og språkvalet står etter hovudinnhaldet i DOM, slik at
+          skjermlesarar les innhaldet først.
         */}
-        <aside
-          className="absolute inset-x-0 top-0 z-10 flex flex-col items-end gap-2"
-          aria-label={t("topBarLabel")}
+        <div className="absolute inset-x-0 top-0 z-10 flex w-full items-center gap-2">
+          {/* Farga strek markerer kvar simuleringa startar i artikkelen. */}
+          <div aria-hidden="true" className="h-1 flex-1 bg-primary" />
+          {showLanguageLinks && (
+            <nav aria-label={t("language")} className="flex gap-2 text-sm">
+              <a
+                href="?lang=nb"
+                aria-current={lang === "nb" ? "true" : undefined}
+                className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
+              >
+                Bokmål
+              </a>
+              <a
+                href="?lang=nn"
+                aria-current={lang === "nn" ? "true" : undefined}
+                className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
+              >
+                Nynorsk
+              </a>
+            </nav>
+          )}
+        </div>
+        {/*
+          Bunnmarkør for iframe med lisensknappen nede til høgre.
+          Står heilt til slutt i DOM slik at skjermlesarar les innhaldet først,
+          og tabellradene ruller bak den ugjennomsiktige bunnlinja.
+        */}
+        <footer
+          data-testid="iframe-bottom-line"
+          className="sticky bottom-0 z-10 mt-3 shrink-0 bg-background"
           onKeyDown={(e) => {
             if (e.key === "Escape" && licenseOpen) {
               setLicenseOpen(false);
@@ -1126,27 +1148,8 @@ export function Simulator({ lang }: { lang: Lang }) {
             }
           }}
         >
-          <div className="flex w-full items-center gap-2">
-            {/* Farga strek markerer kvar simuleringa startar i artikkelen. */}
+          <div className="relative flex w-full items-center gap-2">
             <div aria-hidden="true" className="h-1 flex-1 bg-primary" />
-            {showLanguageLinks && (
-              <nav aria-label={t("language")} className="flex gap-2 text-sm">
-                <a
-                  href="?lang=nb"
-                  aria-current={lang === "nb" ? "true" : undefined}
-                  className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
-                >
-                  Bokmål
-                </a>
-                <a
-                  href="?lang=nn"
-                  aria-current={lang === "nn" ? "true" : undefined}
-                  className="inline-flex min-h-11 items-center px-1 underline aria-[current]:font-bold aria-[current]:no-underline"
-                >
-                  Nynorsk
-                </a>
-              </nav>
-            )}
             <Button
               ref={licenseButtonRef}
               type="button"
@@ -1159,16 +1162,16 @@ export function Simulator({ lang }: { lang: Lang }) {
               <span aria-hidden="true">©</span>
               <span className="sr-only">{t("licenseButton")}</span>
             </Button>
+            {licenseOpen && (
+              <Card id={licensePanelId} className="absolute right-0 bottom-full mb-2 max-w-xs">
+                <CardHeader>
+                  <CardDescription>{t("license")}</CardDescription>
+                  <CardDescription>{t("illustrationCredit")}</CardDescription>
+                </CardHeader>
+              </Card>
+            )}
           </div>
-          {licenseOpen && (
-            <Card id={licensePanelId} className="max-w-xs">
-              <CardHeader>
-                <CardDescription>{t("license")}</CardDescription>
-                <CardDescription>{t("illustrationCredit")}</CardDescription>
-              </CardHeader>
-            </Card>
-          )}
-        </aside>
+        </footer>
       </div>
     </EmptyFieldsContext.Provider>
   );

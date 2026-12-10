@@ -94,6 +94,14 @@ for (const [lang, t] of langs) {
         .filter((l) => /- (button|link)/.test(l))
         .at(-1);
       expect(last).toContain(t.licenseButton);
+      // ©-knappen ligger nede til høyre i bunnlinja, på linje med den blå streken.
+      const footerBox = await page.getByTestId("iframe-bottom-line").boundingBox();
+      const licenseBox = await page.getByRole("button", { name: t.licenseButton }).boundingBox();
+      expect(footerBox && licenseBox).toBeTruthy();
+      expect(Math.abs(licenseBox!.y - footerBox!.y)).toBeLessThan(2);
+      expect(
+        Math.abs(licenseBox!.x + licenseBox!.width - (footerBox!.x + footerBox!.width)),
+      ).toBeLessThan(2);
     });
 
     test("resultater følger originalen", async ({ page }) => {
@@ -119,6 +127,11 @@ for (const [lang, t] of langs) {
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
       expect(axe.violations).toEqual([]);
+      // Parameterknappen nede til høgre skal ikkje overlappe ©-knappen.
+      const paramsBox = await page.getByRole("button", { name: t.paramsHeading }).boundingBox();
+      const licenseBox = await page.getByRole("button", { name: t.licenseButton }).boundingBox();
+      expect(paramsBox && licenseBox).toBeTruthy();
+      expect(paramsBox!.y + paramsBox!.height).toBeLessThanOrEqual(licenseBox!.y);
     });
   });
 }

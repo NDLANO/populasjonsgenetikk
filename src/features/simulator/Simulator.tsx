@@ -2,6 +2,7 @@ import evolutionIllustration from "@/assets/evolution-mechanisms.webp.asset.json
 import { Info as InfoIcon } from "lucide-react";
 import {
   createContext,
+  Fragment,
   useContext,
   useEffect,
   useId,
@@ -182,7 +183,9 @@ function NumberField(props: {
           const v = Number(e.target.value);
           if (e.target.value.trim() === "" || Number.isNaN(v)) return;
           const hi = props.max ?? Number.POSITIVE_INFINITY;
-          props.onChange(Math.min(hi, Math.max(props.min, v)));
+          const bounded = Math.min(hi, Math.max(props.min, v));
+          if (bounded !== v) setText(String(bounded));
+          props.onChange(bounded);
         }}
       />
       {invalid && (
@@ -1039,13 +1042,19 @@ export function Simulator({ lang }: { lang: Lang }) {
                               {t("numPops")}: {run.settings.numPops}
                             </li>
                             {(run.settings.numPops === 1 ? [0] : [0, 1]).map((i) => (
-                              <li key={i}>
-                                {multi ? `${t("population", { n: i + 1 })}: ` : ""}
-                                {t("startFreq")} = {fmt(run.settings.p0[i] ?? 0)};{" "}
-                                {GENOTYPES.map(
-                                  (g, k) => `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
-                                ).join(", ")}
-                              </li>
+                              <Fragment key={i}>
+                                <li>
+                                  {multi ? `${t("population", { n: i + 1 })}: ` : ""}
+                                  {t("startFreq")} = {fmt(run.settings.p0[i] ?? 0)}
+                                </li>
+                                <li>
+                                  {multi ? `${t("population", { n: i + 1 })}: ` : ""}
+                                  {t("fitnessHeading")}:{" "}
+                                  {GENOTYPES.map(
+                                    (g, k) => `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
+                                  ).join(", ")}
+                                </li>
+                              </Fragment>
                             ))}
                             <li>
                               {t("mu")} = {run.settings.mu}; {t("nu")} = {run.settings.nu}

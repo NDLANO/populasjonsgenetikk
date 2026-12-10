@@ -12,6 +12,7 @@
   "selection": "Naturlig seleksjon",
   "selectionHelp": "Fitness beskriver hvor stort bidrag en genotype gir til neste generasjon sammenlignet med de andre genotypene.",
   "fitness": "Fitness {g}",
+  "fitnessHeading": "Fitness",
   "mutation": "Mutasjon",
   "mu": "Mutasjonsrate A₁ → A₂",
   "nu": "Mutasjonsrate A₂ → A₁",

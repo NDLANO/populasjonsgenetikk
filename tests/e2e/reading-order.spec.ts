@@ -47,6 +47,24 @@ async function readingTree(page: Page) {
 }
 
 for (const [lang, t] of langs) {
+  test(`startfrekvens holder grensene ved gjentatt inntasting (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await page.getByRole("radio", { name: "1", exact: true }).check();
+    const frequency = page.getByLabel(t.startFreq, { exact: true });
+    for (const value of ["2", "2", "2"]) {
+      await frequency.fill(value);
+      await expect(frequency).toHaveValue("1");
+    }
+    for (const value of ["-1", "-1"]) {
+      await frequency.fill(value);
+      await expect(frequency).toHaveValue("0");
+    }
+    await frequency.fill("0.25");
+    await expect(frequency).toHaveValue("0.25");
+    await frequency.fill("");
+    await expect(frequency).toHaveAttribute("aria-invalid", "true");
+  });
+
   test.describe(`leserekkefølge (${lang})`, () => {
     test("innstillinger følger originalen, språk og lisens kommer sist", async ({ page }) => {
       await twoPops(page, lang, t);

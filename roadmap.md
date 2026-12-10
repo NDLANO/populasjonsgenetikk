@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Skille fitness ut i eget kulepunkt i parameteroppsummeringen
+- [x] Undersøke og rette gjentatt inntasting utenfor tallfeltenes grenser
+
 - [x] Koble til NDLAs designsystem (@ndla/preset-panda)
 - [x] Gjenskap appen fra github.com/johanrei78/populasjonsgenetikkweb
 - [x] Integrere Plotly.js (selvhostet minste bundle, dynamisk lasting, tilgjengelig tabell)

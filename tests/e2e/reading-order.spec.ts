@@ -96,7 +96,9 @@ for (const [lang, t] of langs) {
       expect(last).toContain(t.licenseButton);
       // ©-knappen ligger nede til høyre i bunnlinja, på linje med den blå streken.
       const footerBox = await page.getByTestId("iframe-bottom-line").boundingBox();
-      const licenseBox = await page.getByRole("button", { name: t.licenseButton }).boundingBox();
+      const licenseBtn = page.getByRole("button", { name: t.licenseButton });
+      await expect(licenseBtn.locator("svg")).toHaveCount(1);
+      const licenseBox = await licenseBtn.boundingBox();
       expect(footerBox && licenseBox).toBeTruthy();
       expect(Math.abs(licenseBox!.y - footerBox!.y)).toBeLessThan(2);
       expect(
@@ -111,6 +113,11 @@ for (const [lang, t] of langs) {
         page.getByRole("heading", { name: t.resultsHeading, exact: true }),
       ).toBeVisible();
       await expect(page.getByRole("heading", { name: t.chartTextHeading })).toBeVisible();
+      // Avlesingsfeltet bruker ledeteksten til venstre som label, utan ekstra «Generasjon»-etikett.
+      await expect(
+        page.getByRole("spinbutton", { name: t.readHeading, exact: true }),
+      ).toBeVisible();
+      await expect(page.getByText("Generasjon", { exact: true })).toHaveCount(0);
 
       assertOrder(await readingTree(page), [
         t.resultsHeading,
@@ -127,10 +134,12 @@ for (const [lang, t] of langs) {
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
       expect(axe.violations).toEqual([]);
-      // Parameterknappen nede til høgre skal ikkje overlappe ©-knappen.
+      // Parameterknappen nede til venstre skal ligge til venstre og ikkje overlappe ©-knappen.
       const paramsBox = await page.getByRole("button", { name: t.paramsHeading }).boundingBox();
       const licenseBox = await page.getByRole("button", { name: t.licenseButton }).boundingBox();
       expect(paramsBox && licenseBox).toBeTruthy();
+      expect(paramsBox!.x).toBeLessThanOrEqual(2);
+      expect(paramsBox!.x + paramsBox!.width).toBeLessThan(licenseBox!.x);
       expect(paramsBox!.y + paramsBox!.height).toBeLessThanOrEqual(licenseBox!.y);
     });
   });

@@ -47,3 +47,5 @@
 
 - [x] Lage og plassere en diskret KI-illustrasjon i det hvite området under knappene på startsiden
 - [x] Flytte copyright-knappen ned til høyre for den blå bunnstreken
+- [x] Bytte copyright-tegnet til et SVG-ikon og flytte parameterknappen til venstre
+- [x] Fjerne overflødig «Generasjon»-etikett ved «Les av en bestemt generasjon»

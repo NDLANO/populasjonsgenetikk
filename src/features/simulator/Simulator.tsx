@@ -1,5 +1,5 @@
 import evolutionIllustration from "@/assets/evolution-mechanisms.webp.asset.json";
-import { Info as InfoIcon } from "lucide-react";
+import { Copyright as CopyrightIcon, Info as InfoIcon } from "lucide-react";
 import {
   createContext,
   Fragment,
@@ -138,12 +138,16 @@ function NumberField(props: {
   step: number;
   onChange: (v: number) => void;
   help?: ReactNode;
+  /** Egen ID og skjult intern etikett når ledeteksten står utenfor feltet. */
+  id?: string;
+  hideLabel?: boolean;
   /** Feltet inngår i en feil fra valideringen (for eksempel begge migrasjonsrater 0). */
   invalid?: boolean;
   /** Melding om regelen feltet bryter, i stedet for den generelle. */
   invalidMessage?: string;
 }) {
-  const id = useId();
+  const autoId = useId();
+  const id = props.id ?? autoId;
   const errId = `${id}-err`;
   const { report, message, ruleMessage } = useContext(EmptyFieldsContext);
   const [text, setText] = useState(String(props.value));
@@ -164,14 +168,16 @@ function NumberField(props: {
 
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="block text-sm font-medium">
-        {props.label}
-      </label>
+      {!props.hideLabel && (
+        <label htmlFor={id} className="block text-sm font-medium">
+          {props.label}
+        </label>
+      )}
       {props.help}
       <Input
         id={id}
         type="number"
-        className="mt-1 max-w-40"
+        className={props.hideLabel ? "max-w-40" : "mt-1 max-w-40"}
         value={text}
         min={props.min}
         max={props.max}
@@ -336,6 +342,7 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [allRows, setAllRows] = useState(false);
   const paramsButtonRef = useRef<HTMLButtonElement>(null);
   const paramsPanelId = useId();
+  const readGenId = useId();
   const resetDialogRef = useRef<HTMLDialogElement>(null);
   const resetCancelRef = useRef<HTMLButtonElement>(null);
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
@@ -992,10 +999,12 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-end gap-3">
                       <h3 className="flex min-h-11 items-center text-lg font-semibold">
-                        {t("readHeading")}
+                        <label htmlFor={readGenId}>{t("readHeading")}</label>
                       </h3>
                       <NumberField
-                        label={t("readGeneration")}
+                        id={readGenId}
+                        label={t("readHeading")}
+                        hideLabel
                         value={readGen}
                         min={0}
                         max={lastGen}
@@ -1012,9 +1021,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <p aria-live="polite">{readout}</p>
                   </div>
 
-                  {/* Parameterane opnast i ei lita luke nede til høgre, rett over bunnlinja. */}
+                  {/* Parameterane opnast i ei lita luke nede til venstre, rett over bunnlinja. */}
                   <div
-                    className="fixed right-0 bottom-12 z-10 flex flex-col-reverse items-end gap-2"
+                    className="fixed bottom-12 left-0 z-10 flex flex-col-reverse items-start gap-2"
                     onKeyDown={(e) => {
                       if (e.key === "Escape" && paramsOpen) {
                         setParamsOpen(false);
@@ -1159,7 +1168,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               aria-controls={licensePanelId}
               onClick={() => setLicenseOpen((open) => !open)}
             >
-              <span aria-hidden="true">©</span>
+              <CopyrightIcon aria-hidden="true" />
               <span className="sr-only">{t("licenseButton")}</span>
             </Button>
             {licenseOpen && (

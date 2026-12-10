@@ -67,7 +67,6 @@
   "showAllRows": "Vis alle tal",
   "extend": "Utvid med 100 generasjonar",
   "readHeading": "Les av ein bestemd generasjon",
-  "readGeneration": "Generasjon",
   "readButton": "Les av",
   "readOutOfRange": "Vel ein generasjon mellom 0 og {max}.",
   "readValue": "Generasjon {g}: {values}",

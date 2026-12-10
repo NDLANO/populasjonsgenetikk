@@ -1,46 +1,113 @@
 # Evolusjonssimulator – populasjonsgenetikk (NDLA, Biologi 2)
 
-Interaktiv simulator der elevene undersøker hvordan naturlig seleksjon, mutasjon, genetisk drift (med flaskehals) og genflyt mellom to populasjoner endrer allel- og genotypefrekvenser over generasjoner. Alt regnes ut i nettleseren. Appen har ingen innlogging, lagrer ingenting og kontakter ingen andre nettsteder.
+Interaktiv simulator for videregående opplæring der elevene utforsker hvordan naturlig seleksjon, mutasjon, genetisk drift (med flaskehals) og genflyt mellom to populasjoner endrer allel- og genotypefrekvenser over generasjoner.
 
-Bygger på [populasjonsgenetikkweb](https://github.com/johanrei78/populasjonsgenetikkweb) av johanrei78.
+Alt regnes ut lokalt i nettleseren. Appen krever ingen innlogging, lagrer ingen personopplysninger og bruker ingen analyseverktøy eller sporing.
+
+Bygger på [populasjonsgenetikkweb](https://github.com/johanrei78/populasjonsgenetikkweb) av Johan Vikan (`johanrei78`).
+
+## Funksjoner
+
+- **Fire evolusjonsmekanismer:** naturlig seleksjon (fitness for A₁A₁, A₁A₂ og A₂A₂), mutasjon (A₁ → A₂ og A₂ → A₁), genetisk drift (inkludert flaskehals ved én populasjon) og genflyt mellom to populasjoner.
+- **Resultatvisning:** interaktive grafer for allel- og genotypefrekvenser (separate paneler per populasjon), avlesning av en valgt generasjon og utvidelse med 100 generasjoner.
+- **Tilgjengelige alternativer til graf:** tekstlig oppsummering («Resultat i tekst») og egen tabellvisning med utdrag og mulighet for å vise alle generasjoner.
+- **Bokmål og nynorsk:** full støtte for begge målformer via `?lang=nb` og `?lang=nn`.
+- **Tilpasset innbygging:** kompakt visning laget for artikkelramme (iframe) hos NDLA, med full tastaturstøtte og automatiserte WCAG 2.1 AA-tester.
 
 ## Kompetansemål (LK20)
 
-Biologi 2. TODO: lim inn de konkrete kompetansemålene.
+Biologi 2 (Vg3, studieforberedende).
+
+`TODO`: lim inn de konkrete kompetansemålene fra LK20.
 
 ## Lærerveiledning
 
 1. La elevene kjøre simuleringen med lik fitness og ingen andre krefter. Frekvensene endrer seg ikke (Hardy–Weinberg-likevekt).
 2. Endre én mekanisme om gangen, for eksempel lavere fitness for A₂A₂. Spør: hvorfor endrer frekvensen seg, og hvor fort?
 3. Slå på genetisk drift og sammenlign N = 20 med N = 1000. Kjør flere ganger: resultatet blir forskjellig hver gang.
-4. Prøv en flaskehals, og to populasjoner med og uten genflyt.
-   Bruk «Les av» for å finne tall for en bestemt generasjon (regneferdigheter).
+4. Prøv en flaskehals (én populasjon), og to populasjoner med og uten genflyt.
+5. Bruk «Les av» for å finne tall for en bestemt generasjon (regneferdigheter), eller åpne tabellvisningen for å sammenligne verdier over tid.
 
-Etter «Kjør simulering» åpnes resultatene automatisk. Bruk «Tilbake til innstillinger» øverst for å endre oppsettet og kjøre på nytt. Språklenkene vises bare når URL-en ikke har en gyldig `?lang=nb` eller `?lang=nn`.
+Etter «Kjør simulering» åpnes resultatene automatisk. Bruk «Tilbake til innstillinger» øverst for å endre oppsettet og kjøre på nytt, eller «Tilbakestill» for å starte på nytt med standardverdier.
 
-## Modell
+## Innbygging og målform
 
-For hver generasjon: seleksjon (p' = (p²·w₁₁ + pq·w₁₂) / w̄) → mutasjon (p(1−μ) + (1−p)ν) → drift (binomisk trekning av 2N alleler) → genflyt. Koden ligger i `src/features/simulator/model.ts`.
+- **Målform via URL:** bruk `?lang=nb` for bokmål og `?lang=nn` for nynorsk. Når parameteren mangler eller er ugyldig, vises bokmål som standard.
+- **Språklenker:** lenkene for bokmål/nynorsk øverst til høyre skjules automatisk når URL-en har en gyldig `?lang=nb` eller `?lang=nn`.
+- **Iframe-ramme:** appen har en fast bunnstrek nederst som viser rammekanten; tabellvisningen ruller bak denne streken.
 
-## Kjøring
+## Kom i gang
 
-`bun run dev`, `bun run test`, `bun run build`.
+Prosjektet bruker [Bun](https://bun.sh/) som pakkebehandler og skriptkjører.
+
+```bash
+bun install
+bun run dev
+```
+
+### Kommandoer
+
+| Kommando | Beskrivelse |
+| --- | --- |
+| `bun run dev` | Starter lokal utviklingsserver |
+| `bun run test` | Kjører enhetstester (Vitest) |
+| `bun run test:watch` | Kjører enhetstester i overvåkingsmodus |
+| `bun run test:e2e` | Kjører nettleser-, skjermleser- og tilgjengelighetstester (Playwright + axe) |
+| `bun run lint` | Kjører ESLint |
+| `bun run format` | Formaterer kode med Prettier |
+| `bun run build` | Lager produksjonsbygg |
+| `bun run preview` | Forhåndsviser produksjonsbygget lokalt |
+
+## Prosjektstruktur
+
+```text
+├─ AGENTS.md                       NDLAs retningslinjer og prosjektstatus (§13)
+├─ LICENSE                         Kildekodens lisens (GPL-3.0)
+├─ LICENSE-CONTENT.md              Innholdslisens (CC BY-SA 4.0)
+├─ src/
+│  ├─ features/simulator/
+│  │  ├─ Simulator.tsx             Grensesnitt for innstillinger, resultater og tabell
+│  │  ├─ PlotlyChart.tsx           Dynamisk lastet Plotly-graf
+│  │  ├─ model.ts / model.test.ts  Populasjonsgenetisk modell og enhetstester
+│  │  └─ chart.ts / chart.test.ts  Hjelpere for akser og tabellutdrag
+│  ├─ i18n/
+│  │  ├─ nb.json, nn.json          Alle synlige tekster på bokmål og nynorsk
+│  │  └─ i18n.ts / i18n.test.ts    Språkvalg og tallformatering
+│  ├─ routes/                      TanStack Start-ruter (__root.tsx, index.tsx)
+│  ├─ design-system/               Tilkoblet NDLA-designsystem (redigeres ikke lokalt)
+│  └─ assets/                      Selvhostet font og bakgrunnsillustrasjon
+└─ tests/e2e/
+   └─ reading-order.spec.ts        Playwright- og axe-tester på bokmål og nynorsk
+```
+
+## Matematisk modell
+
+For hver generasjon beregnes mekanismene i fast rekkefølge i `src/features/simulator/model.ts`:
+
+1. **Seleksjon:** `p' = (p² · w₁₁ + pq · w₁₂) / w̄`
+2. **Mutasjon:** `p' = p(1 − μ) + (1 − p)ν`
+3. **Genetisk drift:** binomisk trekning av `2N` alleler (med redusert `N` i en eventuell flaskehalsperiode)
+4. **Genflyt:** migrasjon mellom populasjon 1 og 2 etter oppgitte rater
+
+## Personvern og universell utforming
+
+- **Ingen personopplysninger:** ingen innlogging, ingen database og ingen lagring av elevsvar.
+- **Universell utforming:** bygget mot WCAG 2.1 nivå A og AA, med synlig fokus, tastaturnavigasjon, semantiske tabeller, fargeuavhengige linjestiler i grafene og tekstalternativ («Resultat i tekst»).
+- **Automatisert kontroll:** `bun run test:e2e` tester leserekkefølge, modaler, feilmeldinger, bokmål/nynorsk og axe-regler.
 
 ## Åpne punkter
 
 - `TODO(nn-språkvask)`: `src/i18n/nn.json` må språkvaskes av et menneske.
 - `TODO(fagsjekk)`: forklaringstekstene må sjekkes av en fagperson.
-- Avvikene fra NDLAs tekniske standard er listet i AGENTS.md, seksjon 13.
+- `TODO`: konkrete kompetansemål fra LK20 må fylles inn over og i `AGENTS.md` §13.
+- **Tekniske avvik:** avvikene fra NDLAs tekniske standard (TanStack Start, Tailwind/designsystem, Plotly.js, Bun) er dokumentert i `AGENTS.md` §13 og er ikke formelt godkjent ennå.
+- **Produksjon og eget opphav:** appen skal publiseres på NDLA-kontrollert infrastruktur (ikke forhåndsvisningslenker). Ved produksjonssetting bør bakgrunnsillustrasjonen også hostes fra eget opphav, og en Playwright-test som feiler ved eksterne nettverkskall bør legges til.
 
 ## Lisenser og kreditering
 
-Startsiden har en dekorativ KI-generert illustrasjon av evolusjonsmekanismene, laget med Lovable (OpenAI) og delt under CC BY-SA 4.0. Den er ikke en faglig graf; kreditering finnes under ©-knappen. Bildet vises bare før første kjøring og fyller ledig plass uten å øke høyden.
-
-- Tekster og forklaringer i appen: CC BY-SA 4.0 (se LICENSE-CONTENT.md).
-- Kildekode: GPL-3.0 (se LICENSE).
-- NDLAs designtokens: @ndla/preset-panda, GPL-3.0.
-- Grafer: Plotly.js (MIT), bunta lokalt som `plotly.js-basic-dist-min` og lasta først når
-  resultata blir visde. Ingen grafar blir henta frå internetet.
-- Grafen har òg eit tekstalternativ: «Resultat i tekst» nemner start, slutt, lågaste og
-  høgaste verdi for kvar serie, i tillegg til talltabellen og avlesinga for ei vald generasjon.
-- Fonten Satoshi: sjølvhosta variabel woff2 i `src/assets/fonts/`. Lisensen må stadfestast med NDLA.
+- **Tekster og forklaringer:** CC BY-SA 4.0, Johan Vikan / NDLA (se `LICENSE-CONTENT.md`).
+- **Bakgrunnsillustrasjon på startsiden:** KI-generert med Lovable (OpenAI), delt under CC BY-SA 4.0. Dekorativ, ikke en faglig graf; kreditering vises også under ©-knappen i appen. Bildet vises bare før første kjøring og fyller ledig plass uten å øke høyden.
+- **Kildekode:** GPL-3.0 (se `LICENSE`).
+- **NDLAs designtokens:** `@ndla/preset-panda` (GPL-3.0).
+- **Grafer:** `plotly.js-basic-dist-min` (MIT), bundet lokalt og lastet dynamisk når resultatene vises.
+- **Font:** Satoshi Variable (`src/assets/fonts/Satoshi-Variable.woff2`), selvhostet. Lisensen må bekreftes med NDLA.

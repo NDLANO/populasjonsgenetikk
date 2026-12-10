@@ -397,3 +397,15 @@ for (const [lang, t] of langs) {
     expect(g2!.x).toBeGreaterThan(g1!.x + g1!.width - 2);
   });
 }
+
+for (const [lang, t] of langs) {
+  test(`dekorativ illustrasjon bare før første kjøring (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await expect(page.getByTestId("start-illustration")).toHaveCount(1);
+    await expect(page.getByTestId("start-illustration")).toHaveAttribute("alt", "");
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    await expect(page.getByTestId("start-illustration")).toHaveCount(0);
+    await page.getByRole("button", { name: t.backToSettings, exact: true }).click();
+    await expect(page.getByTestId("start-illustration")).toHaveCount(0);
+  });
+}

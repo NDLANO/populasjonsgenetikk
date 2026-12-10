@@ -41,3 +41,5 @@
 
 - [x] Erstatte navigasjonsknappene med «Tilbake til innstillinger» etter simulering
 - [x] Skjule språklenkene ved ?lang=nb eller ?lang=nn
+
+- [x] Lage og plassere en diskret KI-illustrasjon i det hvite området under knappene på startsiden

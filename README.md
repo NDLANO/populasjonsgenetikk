@@ -34,6 +34,8 @@ For hver generasjon: seleksjon (p' = (p²·w₁₁ + pq·w₁₂) / w̄) → mut
 
 ## Lisenser og kreditering
 
+Startsiden har en dekorativ KI-generert illustrasjon av evolusjonsmekanismene, laget med Lovable (OpenAI) og delt under CC BY-SA 4.0. Den er ikke en faglig graf; kreditering finnes under ©-knappen. Bildet vises bare før første kjøring og fyller ledig plass uten å øke høyden.
+
 - Tekster og forklaringer i appen: CC BY-SA 4.0 (se LICENSE-CONTENT.md).
 - Kildekode: GPL-3.0 (se LICENSE).
 - NDLAs designtokens: @ndla/preset-panda, GPL-3.0.

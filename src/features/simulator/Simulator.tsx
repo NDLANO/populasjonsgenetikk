@@ -1,3 +1,4 @@
+import evolutionIllustration from "@/assets/evolution-mechanisms.webp.asset.json";
 import { Info as InfoIcon } from "lucide-react";
 import {
   createContext,
@@ -479,9 +480,9 @@ export function Simulator({ lang }: { lang: Lang }) {
           )}
         </header>
 
-        <main className="flex-1">
+        <main className="flex flex-1 flex-col">
           {page === "settings" ? (
-            <section key={resetCount} aria-labelledby="settings-h" className="space-y-3">
+            <section key={resetCount} aria-labelledby="settings-h" className="shrink-0 space-y-3">
               <h2 id="settings-h" className="sr-only">
                 {t("settingsHeading")}
               </h2>
@@ -1081,6 +1082,19 @@ export function Simulator({ lang }: { lang: Lang }) {
               )}
             </section>
           )}
+          {page === "settings" && !run && (
+            <div aria-hidden="true" className="relative min-h-0 flex-1 overflow-hidden">
+              <img
+                data-testid="start-illustration"
+                src={evolutionIllustration.url}
+                alt=""
+                width={2160}
+                height={340}
+                fetchPriority="high"
+                className="pointer-events-none absolute inset-0 size-full object-contain object-bottom"
+              />
+            </div>
+          )}
         </main>
         {/* Bunnmarkør for iframe. Tabellradene ruller bak den ugjennomsiktige streken. */}
         <footer
@@ -1141,6 +1155,7 @@ export function Simulator({ lang }: { lang: Lang }) {
             <Card id={licensePanelId} className="max-w-xs">
               <CardHeader>
                 <CardDescription>{t("license")}</CardDescription>
+                <CardDescription>{t("illustrationCredit")}</CardDescription>
               </CardHeader>
             </Card>
           )}

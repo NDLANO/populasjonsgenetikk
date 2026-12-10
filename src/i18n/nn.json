@@ -76,6 +76,7 @@
   "language": "Målform",
   "topBarLabel": "Språk og lisens",
   "license": "Tekst og forklaringar: CC BY-SA 4.0 Johan Vikan. Kjeldekode: GPL-3.0.",
+  "illustrationCredit": "Bakgrunnsillustrasjon: KI-generert med Lovable (OpenAI), CC BY-SA 4.0. Dekorativ, ikkje ein fagleg graf.",
   "licenseButton": "Vis lisensopplysningar",
   "errEmptyField": "Feltet er tomt. Skriv inn eit tal.",
   "err_empty": "Feltet «{label}» er tomt. Skriv inn eit tal.",

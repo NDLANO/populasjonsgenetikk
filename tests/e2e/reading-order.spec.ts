@@ -30,8 +30,8 @@ function assertOrder(snapshot: string, names: string[]) {
 
 /** Velger to populasjoner (gir genflyt) og venter til appen er hydrert. */
 async function twoPops(page: Page, lang: string, t: Dict) {
-  const one = page.getByRole("radio", { name: /^1 populasjon$/ });
-  const two = page.getByRole("radio", { name: /^2 populasjon(er|ar)$/ });
+  const one = page.getByRole("radio", { name: "1", exact: true });
+  const two = page.getByRole("radio", { name: "2", exact: true });
   await page.goto(`/?lang=${lang}`);
   // Klikk før hydrering når ikke React; veksle til appen reagerer.
   await expect(async () => {
@@ -50,7 +50,7 @@ async function readingTree(page: Page) {
 for (const [lang, t] of langs) {
   test(`startfrekvens holder grensene ved gjentatt inntasting (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
-    await page.getByRole("radio", { name: /^1 populasjon$/ }).check();
+    await page.getByRole("radio", { name: "1", exact: true }).check();
     const frequency = page.getByRole("spinbutton", { name: spokenText(t.startFreq), exact: true });
     for (const value of ["2", "2", "2"]) {
       await frequency.fill(value);
@@ -150,10 +150,10 @@ for (const [lang, t] of langs) {
   test(`resultatvisning nullstilles og grafene er responsive (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("button", { name: t.run, exact: true }).click();
-    await page.getByRole("radio", { name: `${t.viewPrefixSr} ${t.viewGenotypes}`, exact: true }).check();
+    await page.getByRole("radio", { name: t.viewGenotypes, exact: true }).check();
     await page.getByRole("button", { name: t.backToSettings, exact: true }).click();
     await page.getByRole("button", { name: t.run, exact: true }).click();
-    await expect(page.getByRole("radio", { name: `${t.viewPrefixSr} ${t.viewAlleles}`, exact: true })).toBeChecked();
+    await expect(page.getByRole("radio", { name: t.viewAlleles, exact: true })).toBeChecked();
 
     // 100 generasjoner gir merking 0, 10, 20 … 100, ikke 0, 13, 26 …
     await expect(page.locator(".xtick text").first()).toBeVisible();
@@ -276,14 +276,14 @@ for (const [lang, t] of langs) {
     const alert = page.locator('[role="alert"]');
     await expect(alert).toContainText(t.err_bottleneckStart);
     // To populasjonar: flaskehals er ikkje lenger ein del av skjemaet.
-    await page.getByRole("radio", { name: /^2 populasjon(er|ar)$/ }).click();
+    await page.getByRole("radio", { name: "2", exact: true }).click();
     await expect(alert).not.toContainText(t.err_bottleneckStart);
     await expect(open).not.toHaveAccessibleDescription(t.errInSettings);
     // Genflytfeil ved to populasjonar, og bort att ved éin.
     await page.getByRole("checkbox", { name: t.useMigration }).click();
     await page.getByRole("button", { name: t.run, exact: true }).click();
     await expect(alert).toContainText(t.err_migrationZero);
-    await page.getByRole("radio", { name: /^1 populasjon$/ }).click();
+    await page.getByRole("radio", { name: "1", exact: true }).click();
     await expect(alert).not.toContainText(t.err_migrationZero);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(axe.violations).toEqual([]);

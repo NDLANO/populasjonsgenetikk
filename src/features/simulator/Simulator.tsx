@@ -538,10 +538,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                           checked={s.numPops === n}
                           onChange={() => set("numPops", n)}
                         />
-                        <span>
-                          {n}
-                          <span className="sr-only"> {t(n === 1 ? "popUnit1" : "popUnit2")}</span>
-                        </span>
+                        {n}
                       </label>
                     ))}
                   </div>
@@ -937,10 +934,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                           checked={view === v}
                           onChange={() => setView(v)}
                         />
-                        <span>
-                          <span className="sr-only">{t("viewPrefixSr")} </span>
-                          {t(v === "alleles" ? "viewAlleles" : "viewGenotypes")}
-                        </span>
+                        {t(v === "alleles" ? "viewAlleles" : "viewGenotypes")}
                       </label>
                     ))}
                   </fieldset>

@@ -51,7 +51,7 @@ for (const [lang, t] of langs) {
   test(`startfrekvens holder grensene ved gjentatt inntasting (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("radio", { name: "1", exact: true }).check();
-    const frequency = page.getByLabel(spokenText(t.startFreq), { exact: true });
+    const frequency = page.getByRole("spinbutton", { name: spokenText(t.startFreq), exact: true });
     for (const value of ["2", "2", "2"]) {
       await frequency.fill(value);
       await expect(frequency).toHaveValue("1");
@@ -202,7 +202,7 @@ for (const [lang, t] of langs) {
     await open.click();
     const dialog = page.getByRole("dialog", { name: t.migrationSettings });
     await expect(dialog).toBeVisible();
-    for (const name of [t.m12, t.m21]) {
+    for (const name of [spokenText(t.m12), spokenText(t.m21)]) {
       const field = page.getByRole("spinbutton", { name });
       await expect(field).toHaveAttribute("aria-invalid", "true");
       await expect(field).toHaveAccessibleDescription(t.errOneValueAboveZero);
@@ -295,7 +295,9 @@ for (const [lang, t] of langs) {
     const settings = page.locator('section[aria-labelledby="settings-h"]');
     await page.goto(`/?lang=${lang}`);
     // Én populasjon: feltet får overskrifta som ledetekst, og den dupliserte teksten burt.
-    await expect(settings.getByLabel(spokenText(t.startFreq), { exact: true })).toBeVisible();
+    await expect(
+      settings.getByRole("spinbutton", { name: spokenText(t.startFreq), exact: true }),
+    ).toBeVisible();
     await expect(settings.getByText("Allelfrekvens A₁")).toHaveCount(0);
 
     // To populasjonar: overskrifta står att, og kvart felt heiter sin populasjon.

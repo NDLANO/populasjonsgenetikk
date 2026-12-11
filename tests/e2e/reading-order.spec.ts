@@ -318,7 +318,7 @@ for (const [lang, t] of langs) {
     await page.getByRole("button", { name: t.tableToggle }).click();
     await expect(page.getByRole("heading", { name: t.tableCaption })).toBeVisible();
     // Uutilsynet: synleg caption gir tabellen namn, og th med scope koplar cellene til overskriftene.
-    const table = page.getByRole("table", { name: t.chartAlleles });
+    const table = page.getByRole("table", { name: spokenText(t.chartAlleles) });
     await expect(table).toBeVisible();
     await expect(table.locator("caption")).toBeVisible();
     await expect(table.locator('thead th[scope="col"]').first()).toHaveText(t.axisGeneration);

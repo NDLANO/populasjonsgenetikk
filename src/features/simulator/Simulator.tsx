@@ -547,7 +547,10 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <p className={help}>{t("geneFlowOnlyTwo")}</p>
                   <div className="flex gap-5">
                     {([1, 2] as const).map((n) => (
-                      <label key={n} className="flex min-h-11 items-center gap-2 text-sm font-medium">
+                      <label
+                        key={n}
+                        className="flex min-h-11 items-center gap-2 text-sm font-medium"
+                      >
                         <input
                           type="radio"
                           name="num-pops"
@@ -664,11 +667,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <div className="flex flex-wrap items-center gap-x-1">
                       {/* h3 som «Naturlig seleksjon» og «Mutasjon»: same nivå, kan nåast med H. */}
                       <h3 className="w-0 grow max-w-max">
-                      <Check
-                        label={t("useDrift")}
-                        checked={s.useDrift}
-                        onChange={(v) => set("useDrift", v)}
-                      />
+                        <Check
+                          label={t("useDrift")}
+                          checked={s.useDrift}
+                          onChange={(v) => set("useDrift", v)}
+                        />
                       </h3>
                       <Info summary={t("explain")}>{t("driftHelp")}</Info>
                     </div>
@@ -745,11 +748,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                         <div className="flex flex-wrap items-center gap-x-1">
                           {/* h3 som «Naturlig seleksjon» og «Mutasjon»: same nivå, kan nåast med H. */}
                           <h3 className="w-0 grow max-w-max">
-                          <Check
-                            label={t("useMigration")}
-                            checked={s.useMigration}
-                            onChange={(v) => set("useMigration", v)}
-                          />
+                            <Check
+                              label={t("useMigration")}
+                              checked={s.useMigration}
+                              onChange={(v) => set("useMigration", v)}
+                            />
                           </h3>
                           <Info summary={t("explain")}>{t("migrationHelp")}</Info>
                         </div>
@@ -887,7 +890,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               >
                 <table className="mt-2 w-full max-w-md border-collapse text-sm">
                   <caption id="table-caption" className="mb-1 text-left font-semibold">
-                    {t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}
+                    <Spoken text={t(view === "alleles" ? "chartAlleles" : "chartGenotypes")} />
                   </caption>
                   <thead>
                     <tr>
@@ -903,7 +906,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                           scope="col"
                           className="border-b border-border px-2 py-1 text-right font-semibold"
                         >
-                          {name}
+                          <Spoken text={name} />
                         </th>
                       ))}
                     </tr>
@@ -954,7 +957,10 @@ export function Simulator({ lang }: { lang: Lang }) {
                       {t("viewLegend")}
                     </legend>
                     {(["alleles", "genotypes"] as const).map((v) => (
-                      <label key={v} className="flex min-h-11 items-center gap-2 text-sm font-medium">
+                      <label
+                        key={v}
+                        className="flex min-h-11 items-center gap-2 text-sm font-medium"
+                      >
                         <input
                           type="radio"
                           name="view"
@@ -969,7 +975,7 @@ export function Simulator({ lang }: { lang: Lang }) {
 
                   <figure className="rounded-md border border-border bg-card p-2">
                     <figcaption className="mb-1 font-semibold">
-                      {t(view === "alleles" ? "chartAlleles" : "chartGenotypes")}
+                      <Spoken text={t(view === "alleles" ? "chartAlleles" : "chartGenotypes")} />
                     </figcaption>
                     <div className={multi ? "grid gap-2 header:grid-cols-2" : undefined}>
                       {Array.from({ length: run.settings.numPops }, (_, i) => (
@@ -1027,7 +1033,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <ul className="mt-1 grid list-disc gap-x-4 gap-y-1 pl-5 text-sm sm:grid-cols-2">
                         {seriesText.map((s) => (
                           <li key={s.name}>
-                            <span className="font-medium">{s.name}</span>
+                            <span className="font-medium">{spokenText(s.name)}</span>
                             {": "}
                             {t("chartTextLine", {
                               start: fmt(s.start),
@@ -1063,7 +1069,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                         {t("extend")}
                       </Button>
                     </div>
-                    <p aria-live="polite">{readout}</p>
+                    <p aria-live="polite">
+                      <Spoken text={readout} />
+                    </p>
                   </div>
 
                   {/* Parameterane opnast i ei lita luke nede til venstre, rett over bunnlinja. */}
@@ -1101,19 +1109,23 @@ export function Simulator({ lang }: { lang: Lang }) {
                               <Fragment key={i}>
                                 <li>
                                   {multi ? `${t("population", { n: i + 1 })}: ` : ""}
-                                  {t("startFreq")} = {fmt(run.settings.p0[i] ?? 0)}
+                                  <Spoken text={t("startFreq")} /> = {fmt(run.settings.p0[i] ?? 0)}
                                 </li>
                                 <li>
                                   {multi ? `${t("population", { n: i + 1 })}: ` : ""}
                                   {t("fitnessHeading")}:{" "}
-                                  {GENOTYPES.map(
-                                    (g, k) => `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
-                                  ).join(", ")}
+                                  <Spoken
+                                    text={GENOTYPES.map(
+                                      (g, k) =>
+                                        `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
+                                    ).join(", ")}
+                                  />
                                 </li>
                               </Fragment>
                             ))}
                             <li>
-                              {t("mu")} = {run.settings.mu}; {t("nu")} = {run.settings.nu}
+                              <Spoken text={t("mu")} /> = {run.settings.mu};{" "}
+                              <Spoken text={t("nu")} /> = {run.settings.nu}
                             </li>
                             <li>
                               {t("drift")}:{" "}
@@ -1133,9 +1145,13 @@ export function Simulator({ lang }: { lang: Lang }) {
                             {multi && (
                               <li>
                                 {t("geneFlow")}:{" "}
-                                {run.settings.useMigration
-                                  ? `${t("m12")} = ${run.settings.m12}; ${t("m21")} = ${run.settings.m21}`
-                                  : t("no")}
+                                {run.settings.useMigration ? (
+                                  <Spoken
+                                    text={`${t("m12")} = ${run.settings.m12}; ${t("m21")} = ${run.settings.m21}`}
+                                  />
+                                ) : (
+                                  t("no")
+                                )}
                               </li>
                             )}
                           </ul>

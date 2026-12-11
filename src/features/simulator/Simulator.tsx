@@ -118,6 +118,12 @@ function toParams(s: Settings, generations = s.generations): SimParams {
 
 const box = "min-w-0 space-y-2 rounded-md border border-border bg-card px-3 pt-1 pb-3";
 const help = "text-sm text-muted-foreground";
+/** Tom linje på høgd med hintet under «Antall populasjoner», så felta i toppraden står på linje. */
+const rowSpacer = (
+  <span aria-hidden="true" className={`${help} hidden header:block`}>
+    &nbsp;
+  </span>
+);
 
 // Tomme tallfelt meldes hit, slik at simuleringen ikke kjører med en stille 0 (feil i originalen).
 type EmptyFields = {
@@ -520,8 +526,10 @@ export function Simulator({ lang }: { lang: Lang }) {
               <h2 id="settings-h" className="text-xl font-semibold">
                 {t("settingsHeading")}
               </h2>
-              <div className="grid max-w-md grid-cols-[--spacing(40)_minmax(0,1fr)] items-start gap-x-6 gap-y-3">
+              {/* Éi rad: ledetekst øvst, hint/populasjonsnamn i midten, felt nedst på linje. */}
+              <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
                 <NumberField
+                  help={rowSpacer}
                   label={t("generations")}
                   value={s.generations}
                   min={10}
@@ -551,6 +559,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   /* Én populasjon: feltet får overskrifta som ledetekst, så teksten står bare én gang. */
                   <div className="min-w-0">
                     <NumberField
+                      help={rowSpacer}
                       label={t("startFreq")}
                       value={s.p0[0]}
                       min={0}
@@ -560,11 +569,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                     />
                   </div>
                 ) : (
-                  <fieldset className="col-span-2 min-w-0">
+                  <fieldset className="min-w-0">
                     <legend className="text-sm font-medium">
                       <Spoken text={t("startFreq")} />
                     </legend>
-                    <div className="grid grid-cols-[--spacing(40)_minmax(0,1fr)] gap-x-6 gap-y-2">
+                    <div className="flex flex-wrap gap-x-6 gap-y-2">
                       {pops.map((i) => (
                         <NumberField
                           key={i}
@@ -644,7 +653,8 @@ export function Simulator({ lang }: { lang: Lang }) {
               </div>
 
               <div className="space-y-3">
-                <div className="grid items-start gap-3 xs:grid-cols-[5fr_4fr]">
+                {/* Drift og migrasjon under kvarandre til venstre, så migrasjon ikkje ser ut til å høyre til «Mutasjon». */}
+                <div className="grid items-start gap-1">
                   <div>
                     <div className="flex flex-wrap items-center gap-x-1">
                       {/* h3 som «Naturlig seleksjon» og «Mutasjon»: same nivå, kan nåast med H. */}

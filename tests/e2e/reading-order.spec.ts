@@ -150,10 +150,10 @@ for (const [lang, t] of langs) {
   test(`resultatvisning nullstilles og grafene er responsive (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("button", { name: t.run, exact: true }).click();
-    await page.getByRole("radio", { name: t.viewGenotypes, exact: true }).check();
+    await page.getByRole("radio", { name: t.viewGenotypesSr, exact: true }).check();
     await page.getByRole("button", { name: t.backToSettings, exact: true }).click();
     await page.getByRole("button", { name: t.run, exact: true }).click();
-    await expect(page.getByRole("radio", { name: t.viewAlleles, exact: true })).toBeChecked();
+    await expect(page.getByRole("radio", { name: t.viewAllelesSr, exact: true })).toBeChecked();
 
     // 100 generasjoner gir merking 0, 10, 20 … 100, ikke 0, 13, 26 …
     await expect(page.locator(".xtick text").first()).toBeVisible();

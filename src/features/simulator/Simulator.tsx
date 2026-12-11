@@ -927,10 +927,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                       {t("viewLegend")}
                     </legend>
                     {(["alleles", "genotypes"] as const).map((v) => (
-                      <label key={v} className="flex min-h-11 items-center gap-2 font-medium">
+                      <label key={v} className="flex min-h-11 items-center gap-2 text-sm font-medium">
                         <input
                           type="radio"
                           name="view"
+                          aria-label={t(v === "alleles" ? "viewAllelesSr" : "viewGenotypesSr")}
                           className="size-5 accent-(--colors-primary)"
                           checked={view === v}
                           onChange={() => setView(v)}

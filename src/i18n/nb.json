@@ -54,6 +54,8 @@
   "viewLegend": "Velg visning",
   "viewAlleles": "Allelfrekvenser",
   "viewGenotypes": "Genotypefrekvenser",
+  "viewAllelesSr": "Visning av allelfrekvenser",
+  "viewGenotypesSr": "Visning av genotypefrekvenser",
   "chartAlleles": "Allelfrekvens A₁",
   "chartGenotypes": "Genotypefrekvenser",
   "axisGeneration": "Generasjon",

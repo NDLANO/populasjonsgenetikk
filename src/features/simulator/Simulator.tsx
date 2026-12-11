@@ -530,7 +530,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <p className={help}>{t("geneFlowOnlyTwo")}</p>
                   <div className="flex gap-5">
                     {([1, 2] as const).map((n) => (
-                      <label key={n} className="flex min-h-11 items-center gap-2 font-medium">
+                      <label key={n} className="flex min-h-11 items-center gap-2 text-sm font-medium">
                         <input
                           type="radio"
                           name="num-pops"

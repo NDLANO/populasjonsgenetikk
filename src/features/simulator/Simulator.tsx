@@ -344,7 +344,7 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [page, setPage] = useState<"settings" | "results" | "table">("settings");
   const [s, setS] = useState<Settings>(DEFAULTS);
   // Fokus på overskriften når resultatsiden vises, slik at skjermleseren starter øverst.
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const settingsHeadingRef = useRef<HTMLHeadingElement>(null);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
   const tableHeadingRef = useRef<HTMLHeadingElement>(null);
   const backToSettingsRef = useRef<HTMLButtonElement>(null);
@@ -367,6 +367,9 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [ruleErrors, setRuleErrors] = useState<ValidationError[]>([]);
   // Ny nøkkel ved Tilbakestill, slik at også tomme felt fylles på nytt.
   const [resetCount, setResetCount] = useState(0);
+  useEffect(() => {
+    if (resetCount > 0) settingsHeadingRef.current?.focus();
+  }, [resetCount]);
   const [emptyFields, setEmptyFields] = useState<Record<string, string>>({});
   const emptyCtx = useMemo<EmptyFields>(
     () => ({
@@ -537,11 +540,7 @@ export function Simulator({ lang }: { lang: Lang }) {
       >
         <header className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1 basis-80 space-y-1">
-            <h1
-              ref={titleRef}
-              tabIndex={-1}
-              className="break-words text-2xl font-bold text-(--colors-text-strong)"
-            >
+            <h1 className="break-words text-2xl font-bold text-(--colors-text-strong)">
               {t("title")}
             </h1>
             <p className="text-sm text-muted-foreground">{t("intro")}</p>
@@ -566,7 +565,12 @@ export function Simulator({ lang }: { lang: Lang }) {
         <main className="flex flex-1 flex-col">
           {page === "settings" ? (
             <section key={resetCount} aria-labelledby="settings-h" className="shrink-0 space-y-3">
-              <h2 id="settings-h" className="text-xl font-semibold">
+              <h2
+                ref={settingsHeadingRef}
+                tabIndex={-1}
+                id="settings-h"
+                className="text-xl font-semibold"
+              >
                 {t("settingsHeading")}
               </h2>
               {/* Éi rad: ledetekst øvst, hint/populasjonsnamn i midten, felt nedst på linje. */}
@@ -878,10 +882,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                           setView("alleles");
                           setRuleErrors([]);
                           setResetCount((n) => n + 1);
-                          // Lukk først, og flytt fokus direkte til h1 i samme handling.
-                          // Ikke vent på en effekt etter at skjemaet er tegnet på nytt.
                           resetDialogRef.current?.close();
-                          titleRef.current?.focus();
                         }}
                       >
                         {t("resetOk")}

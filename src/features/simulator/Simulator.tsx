@@ -367,9 +367,6 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [ruleErrors, setRuleErrors] = useState<ValidationError[]>([]);
   // Ny nøkkel ved Tilbakestill, slik at også tomme felt fylles på nytt.
   const [resetCount, setResetCount] = useState(0);
-  useEffect(() => {
-    if (resetCount > 0) titleRef.current?.focus();
-  }, [resetCount]);
   const [emptyFields, setEmptyFields] = useState<Record<string, string>>({});
   const emptyCtx = useMemo<EmptyFields>(
     () => ({
@@ -881,7 +878,10 @@ export function Simulator({ lang }: { lang: Lang }) {
                           setView("alleles");
                           setRuleErrors([]);
                           setResetCount((n) => n + 1);
+                          // Lukk først, og flytt fokus direkte til h1 i samme handling.
+                          // Ikke vent på en effekt etter at skjemaet er tegnet på nytt.
                           resetDialogRef.current?.close();
+                          titleRef.current?.focus();
                         }}
                       >
                         {t("resetOk")}

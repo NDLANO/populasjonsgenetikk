@@ -521,11 +521,24 @@ for (const [lang, t] of langs) {
 
     // OK set alt tilbake til standard.
     await reset.click();
+    // Fokus skal være på h1 allerede i klikkhandlingen, ikke i en senere effekt.
+    await page.evaluate(() => {
+      document.addEventListener(
+        "click",
+        () => {
+          document.documentElement.dataset["resetFocusTag"] = document.activeElement?.tagName;
+        },
+        { once: true },
+      );
+    });
     await dialog.getByRole("button", { name: t.resetOk }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-reset-focus-tag", "H1");
     await expect(dialog).toBeHidden();
     await expect(gens).toHaveValue("100");
     const title = page.getByRole("heading", { name: t.title, level: 1, exact: true });
     await expect(title).toBeFocused();
+    await expect(title).toHaveAccessibleName(t.title);
+    await expect(title).toHaveAccessibleDescription("");
     await expect(title).toHaveAttribute("tabindex", "-1");
     // Også når innstillingene allerede står på standardverdiene.
     await reset.click();

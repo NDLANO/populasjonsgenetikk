@@ -1098,118 +1098,120 @@ export function Simulator({ lang }: { lang: Lang }) {
                     </section>
                   </figure>
 
-                  {/* Forsøk: knappen står utanfor graframma, under utviding; panelet opnast over utan å flytte innhaldet. */}
-                  <div
-                    className="relative flex flex-col-reverse items-end"
-                    onKeyDown={(e) => {
-                      if (e.key === "Escape" && paramsOpen) {
-                        setParamsOpen(false);
-                        paramsButtonRef.current?.focus();
-                      }
-                    }}
-                  >
-                    <Button
-                      ref={paramsButtonRef}
-                      type="button"
-                      variant="outline"
-                      aria-expanded={paramsOpen}
-                      aria-controls={paramsPanelId}
-                      onClick={() => setParamsOpen((open) => !open)}
+                  <div className="flex flex-wrap items-start gap-(--spacing-small)">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-end gap-3">
+                        <h3 className="flex min-h-11 items-center simulator-heading-3">
+                          <label htmlFor={readGenId}>{t("readHeading")}</label>
+                        </h3>
+                        <NumberField
+                          id={readGenId}
+                          label={t("readHeading")}
+                          hideLabel
+                          value={readGen}
+                          min={0}
+                          max={lastGen}
+                          step={1}
+                          onChange={(v) => setReadGen(Math.round(v))}
+                        />
+                        <Button type="button" onClick={readOff}>
+                          {t("readButton")}
+                        </Button>
+                      </div>
+                      <p aria-live="polite">
+                        <Spoken text={readout} values />
+                      </p>
+                    </div>
+                    {/* Forsøk: knappen står utanfor graframma, under utviding; panelet opnast over utan å flytte innhaldet. */}
+                    <div
+                      className="relative ml-auto flex flex-col-reverse items-end"
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape" && paramsOpen) {
+                          setParamsOpen(false);
+                          paramsButtonRef.current?.focus();
+                        }
+                      }}
                     >
-                      {t("paramsHeading")}
-                    </Button>
-                    {paramsOpen && (
-                      <Card
-                        id={paramsPanelId}
-                        className="absolute right-0 bottom-full z-10 mb-(--spacing-xsmall) w-full max-w-sm"
+                      <Button
+                        ref={paramsButtonRef}
+                        type="button"
+                        variant="outline"
+                        aria-expanded={paramsOpen}
+                        aria-controls={paramsPanelId}
+                        onClick={() => setParamsOpen((open) => !open)}
                       >
-                        <CardHeader>
-                          <h3 className="simulator-heading-3">{t("paramsHeading")}</h3>
-                          <ul className="ml-5 list-disc text-sm">
-                            <li>
-                              {t("generations")}: {lastGen}
-                            </li>
-                            <li>
-                              {t("numPops")}: {run.settings.numPops}
-                            </li>
-                            {(run.settings.numPops === 1 ? [0] : [0, 1]).map((i) => (
-                              <Fragment key={i}>
+                        {t("paramsHeading")}
+                      </Button>
+                      {paramsOpen && (
+                        <Card
+                          id={paramsPanelId}
+                          className="absolute right-0 bottom-full z-10 mb-(--spacing-xsmall) w-full max-w-sm"
+                        >
+                          <CardHeader>
+                            <h3 className="simulator-heading-3">{t("paramsHeading")}</h3>
+                            <ul className="ml-5 list-disc text-sm">
+                              <li>
+                                {t("generations")}: {lastGen}
+                              </li>
+                              <li>
+                                {t("numPops")}: {run.settings.numPops}
+                              </li>
+                              {(run.settings.numPops === 1 ? [0] : [0, 1]).map((i) => (
+                                <Fragment key={i}>
+                                  <li>
+                                    {multi ? `${t("population", { n: i + 1 })}: ` : ""}
+                                    <Spoken text={t("startFreq")} /> ={" "}
+                                    {fmt(run.settings.p0[i] ?? 0)}
+                                  </li>
+                                  <li>
+                                    {multi ? `${t("population", { n: i + 1 })}: ` : ""}
+                                    {t("fitnessHeading")}:{" "}
+                                    <Spoken
+                                      values
+                                      text={GENOTYPES.map(
+                                        (g, k) =>
+                                          `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
+                                      ).join(", ")}
+                                    />
+                                  </li>
+                                </Fragment>
+                              ))}
+                              <li>
+                                <Spoken text={t("mu")} /> = {run.settings.mu};{" "}
+                                <Spoken text={t("nu")} /> = {run.settings.nu}
+                              </li>
+                              <li>
+                                {t("drift")}:{" "}
+                                {run.settings.useDrift
+                                  ? `${t("yes")}, N = ${run.settings.N}`
+                                  : t("no")}
+                              </li>
+                              {run.settings.useDrift &&
+                                run.settings.useBottleneck &&
+                                run.settings.numPops === 1 && (
+                                  <li>
+                                    {t("useBottleneck")}: {t("bottleneckStart")}{" "}
+                                    {run.settings.bStart}, {t("bottleneckDuration")}{" "}
+                                    {run.settings.bDuration}, N = {run.settings.bSize}
+                                  </li>
+                                )}
+                              {multi && (
                                 <li>
-                                  {multi ? `${t("population", { n: i + 1 })}: ` : ""}
-                                  <Spoken text={t("startFreq")} /> = {fmt(run.settings.p0[i] ?? 0)}
-                                </li>
-                                <li>
-                                  {multi ? `${t("population", { n: i + 1 })}: ` : ""}
-                                  {t("fitnessHeading")}:{" "}
-                                  <Spoken
-                                    values
-                                    text={GENOTYPES.map(
-                                      (g, k) =>
-                                        `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
-                                    ).join(", ")}
-                                  />
-                                </li>
-                              </Fragment>
-                            ))}
-                            <li>
-                              <Spoken text={t("mu")} /> = {run.settings.mu};{" "}
-                              <Spoken text={t("nu")} /> = {run.settings.nu}
-                            </li>
-                            <li>
-                              {t("drift")}:{" "}
-                              {run.settings.useDrift
-                                ? `${t("yes")}, N = ${run.settings.N}`
-                                : t("no")}
-                            </li>
-                            {run.settings.useDrift &&
-                              run.settings.useBottleneck &&
-                              run.settings.numPops === 1 && (
-                                <li>
-                                  {t("useBottleneck")}: {t("bottleneckStart")} {run.settings.bStart}
-                                  , {t("bottleneckDuration")} {run.settings.bDuration}, N ={" "}
-                                  {run.settings.bSize}
+                                  {t("geneFlow")}:{" "}
+                                  {run.settings.useMigration ? (
+                                    <Spoken
+                                      text={`${t("m12")} = ${run.settings.m12}; ${t("m21")} = ${run.settings.m21}`}
+                                    />
+                                  ) : (
+                                    t("no")
+                                  )}
                                 </li>
                               )}
-                            {multi && (
-                              <li>
-                                {t("geneFlow")}:{" "}
-                                {run.settings.useMigration ? (
-                                  <Spoken
-                                    text={`${t("m12")} = ${run.settings.m12}; ${t("m21")} = ${run.settings.m21}`}
-                                  />
-                                ) : (
-                                  t("no")
-                                )}
-                              </li>
-                            )}
-                          </ul>
-                        </CardHeader>
-                      </Card>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-end gap-3">
-                      <h3 className="flex min-h-11 items-center simulator-heading-3">
-                        <label htmlFor={readGenId}>{t("readHeading")}</label>
-                      </h3>
-                      <NumberField
-                        id={readGenId}
-                        label={t("readHeading")}
-                        hideLabel
-                        value={readGen}
-                        min={0}
-                        max={lastGen}
-                        step={1}
-                        onChange={(v) => setReadGen(Math.round(v))}
-                      />
-                      <Button type="button" onClick={readOff}>
-                        {t("readButton")}
-                      </Button>
+                            </ul>
+                          </CardHeader>
+                        </Card>
+                      )}
                     </div>
-                    <p aria-live="polite">
-                      <Spoken text={readout} values />
-                    </p>
                   </div>
                 </>
               )}

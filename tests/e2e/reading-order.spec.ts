@@ -128,8 +128,8 @@ for (const [lang, t] of langs) {
         t.viewLegend,
         t.extend,
         t.chartTextHeading,
-        t.paramsHeading,
         t.readHeading,
+        t.paramsHeading,
         t.licenseButton,
       ]);
 
@@ -182,10 +182,17 @@ for (const [lang, t] of langs) {
       const figureBox = await page.locator("figure").boundingBox();
       expect(paramsBox && readBox && licenseBox).toBeTruthy();
       expect(paramsBox!.y).toBeGreaterThan(figureBox!.y + figureBox!.height);
-      expect(paramsBox!.y + paramsBox!.height).toBeLessThan(readBox!.y);
+      expect(paramsBox!.y).toBeCloseTo(readBox!.y, 0);
       expect(paramsBox!.x + paramsBox!.width).toBeCloseTo(figureBox!.x + figureBox!.width, 0);
       expect(paramsBox!.y + paramsBox!.height).toBeLessThanOrEqual(licenseBox!.y);
       const paramsButton = page.getByRole("button", { name: t.paramsHeading, exact: true });
+      const textStyle = (element: HTMLElement) => {
+        const style = getComputedStyle(element);
+        return { size: style.fontSize, weight: style.fontWeight, family: style.fontFamily };
+      };
+      expect(await paramsButton.evaluate(textStyle)).toEqual(
+        await extendButton.evaluate(textStyle),
+      );
       await paramsButton.click();
       await expect(paramsButton).toHaveAttribute("aria-expanded", "true");
       expect(await paramsButton.boundingBox()).toEqual(paramsBox);

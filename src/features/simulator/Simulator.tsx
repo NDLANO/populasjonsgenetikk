@@ -1100,7 +1100,7 @@ export function Simulator({ lang }: { lang: Lang }) {
 
                   {/* Forsøk: knappen står utanfor graframma, under utviding; panelet opnast over utan å flytte innhaldet. */}
                   <div
-                    className="relative flex flex-col-reverse items-end gap-2"
+                    className="relative flex flex-col-reverse items-end"
                     onKeyDown={(e) => {
                       if (e.key === "Escape" && paramsOpen) {
                         setParamsOpen(false);
@@ -1121,7 +1121,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     {paramsOpen && (
                       <Card
                         id={paramsPanelId}
-                        className="absolute right-0 bottom-full z-10 mb-2 w-full max-w-sm"
+                        className="absolute right-0 bottom-full z-10 mb-(--spacing-xsmall) w-full max-w-sm"
                       >
                         <CardHeader>
                           <h3 className="simulator-heading-3">{t("paramsHeading")}</h3>

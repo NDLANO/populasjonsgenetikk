@@ -327,6 +327,11 @@ export function Simulator({ lang }: { lang: Lang }) {
   const fmt = (x: number, d = 3) => formatNumber(lang, x, d);
   const [page, setPage] = useState<"settings" | "results" | "table">("settings");
   const [s, setS] = useState<Settings>(DEFAULTS);
+  // Fokus på overskriften når resultatsiden vises, slik at skjermleseren starter øverst.
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (page === "results") resultsHeadingRef.current?.focus();
+  }, [page]);
   const [run, setRun] = useState<{ settings: Settings; result: SimResult } | null>(null);
   // Valideringsfeil fra siste forsøk, brukt til å markere feltene de gjelder.
   const [ruleErrors, setRuleErrors] = useState<ValidationError[]>([]);
@@ -928,7 +933,12 @@ export function Simulator({ lang }: { lang: Lang }) {
             </section>
           ) : (
             <section aria-labelledby="results-h" className="space-y-4 pb-16">
-              <h2 id="results-h" className="sr-only">
+              <h2
+                id="results-h"
+                ref={resultsHeadingRef}
+                tabIndex={-1}
+                className="text-xl font-semibold outline-hidden"
+              >
                 {t("resultsHeading")}
               </h2>
               {!run ? (

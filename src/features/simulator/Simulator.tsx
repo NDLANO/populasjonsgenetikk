@@ -128,11 +128,13 @@ const rowSpacer = (
 
 // Tomme tallfelt meldes hit, slik at simuleringen ikke kjører med en stille 0 (feil i originalen).
 type EmptyFields = {
+  resetVersion: number;
   report: (id: string, label: string, empty: boolean) => void;
   message: string;
   ruleMessage: string;
 };
 const EmptyFieldsContext = createContext<EmptyFields>({
+  resetVersion: 0,
   report: () => {},
   message: "",
   ruleMessage: "",
@@ -171,7 +173,7 @@ function NumberField(props: {
   const autoId = useId();
   const id = props.id ?? autoId;
   const errId = `${id}-err`;
-  const { report, message, ruleMessage } = useContext(EmptyFieldsContext);
+  const { report, message, ruleMessage, resetVersion } = useContext(EmptyFieldsContext);
   const [text, setText] = useState(String(props.value));
   const empty = text.trim() === "" || Number.isNaN(Number(text));
   const invalid = empty || !!props.invalid;
@@ -181,7 +183,7 @@ function NumberField(props: {
     setText((prev) =>
       prev.trim() !== "" && Number(prev) === props.value ? prev : String(props.value),
     );
-  }, [props.value]);
+  }, [props.value, resetVersion]);
 
   useEffect(() => {
     report(id, props.label, empty);
@@ -365,7 +367,7 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [resultsExtended, setResultsExtended] = useState(false);
   // Valideringsfeil fra siste forsøk, brukt til å markere feltene de gjelder.
   const [ruleErrors, setRuleErrors] = useState<ValidationError[]>([]);
-  // Ny nøkkel ved Tilbakestill, slik at også tomme felt fylles på nytt.
+  // Forny felttekst også når den numeriske standardverdien er uendret.
   const [resetCount, setResetCount] = useState(0);
   useEffect(() => {
     if (resetCount > 0) settingsHeadingRef.current?.focus();
@@ -373,6 +375,7 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [emptyFields, setEmptyFields] = useState<Record<string, string>>({});
   const emptyCtx = useMemo<EmptyFields>(
     () => ({
+      resetVersion: resetCount,
       message: t("errEmptyField"),
       ruleMessage: t("errSeeSummary"),
       report: (id, label, isEmpty) =>
@@ -385,7 +388,7 @@ export function Simulator({ lang }: { lang: Lang }) {
         }),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lang],
+    [lang, resetCount],
   );
   const emptyErrors = Object.values(emptyFields).map((label) => t("err_empty", { label }));
   // Feil som ikkje lenger høyrer til skjemaet, skal verken markere felt eller visast.
@@ -564,7 +567,7 @@ export function Simulator({ lang }: { lang: Lang }) {
 
         <main className="flex flex-1 flex-col">
           {page === "settings" ? (
-            <section key={resetCount} aria-labelledby="settings-h" className="shrink-0 space-y-3">
+            <section aria-labelledby="settings-h" className="shrink-0 space-y-3">
               <h2
                 ref={settingsHeadingRef}
                 tabIndex={-1}

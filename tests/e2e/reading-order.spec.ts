@@ -504,10 +504,14 @@ for (const [lang, t] of langs) {
     await gens.fill("50");
     const reset = page.getByRole("button", { name: t.reset, exact: true });
     const dialog = page.getByRole("alertdialog", { name: t.resetConfirm });
+    const headingBefore = await page
+      .getByRole("heading", { name: t.settingsHeading, level: 2, exact: true })
+      .elementHandle();
 
     // Avbryt (og Escape) lèt alt stå.
     await reset.click();
     await expect(dialog).toBeVisible();
+    const dialogBefore = await dialog.elementHandle();
     await expect(dialog.getByRole("button", { name: t.resetCancel })).toBeFocused();
     await dialog.getByRole("button", { name: t.resetCancel }).click();
     await expect(dialog).toBeHidden();
@@ -529,10 +533,16 @@ for (const [lang, t] of langs) {
     await expect(title).toHaveAccessibleName(t.settingsHeading);
     await expect(title).toHaveAccessibleDescription("");
     await expect(title).toHaveAttribute("tabindex", "-1");
+    expect(await headingBefore?.evaluate((element) => element.isConnected)).toBe(true);
+    expect(await dialogBefore?.evaluate((element) => element.isConnected)).toBe(true);
     // Også når innstillingene allerede står på standardverdiene.
+    await gens.fill("");
+    await expect(gens).toHaveAttribute("aria-invalid", "true");
     await reset.click();
     await dialog.getByRole("button", { name: t.resetOk, exact: true }).press("Enter");
     await expect(title).toBeFocused();
+    await expect(gens).toHaveValue("100");
+    await expect(gens).not.toHaveAttribute("aria-invalid", "true");
   });
 }
 

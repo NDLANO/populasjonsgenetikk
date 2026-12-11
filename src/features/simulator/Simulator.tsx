@@ -350,6 +350,7 @@ export function Simulator({ lang }: { lang: Lang }) {
     if (page === "table") tableHeadingRef.current?.focus();
   }, [page]);
   const [run, setRun] = useState<{ settings: Settings; result: SimResult } | null>(null);
+  const [resultsExtended, setResultsExtended] = useState(false);
   // Valideringsfeil fra siste forsøk, brukt til å markere feltene de gjelder.
   const [ruleErrors, setRuleErrors] = useState<ValidationError[]>([]);
   // Ny nøkkel ved Tilbakestill, slik at også tomme felt fylles på nytt.
@@ -418,6 +419,7 @@ export function Simulator({ lang }: { lang: Lang }) {
     setRuleErrors(rules);
     if (emptyErrors.length > 0 || rules.length > 0) return;
     setRun({ settings: s, result: simulate(params) });
+    setResultsExtended(false);
     setReadout("");
     setReadGen(0);
     setAllRows(false);
@@ -430,6 +432,7 @@ export function Simulator({ lang }: { lang: Lang }) {
     if (!last) return;
     const firstGeneration = run.result.freqs.length;
     const more = simulate(toParams(run.settings, 100), Math.random, last, firstGeneration);
+    setResultsExtended(true);
     setRun({
       settings: { ...run.settings, generations: run.settings.generations + 100 },
       result: { freqs: [...run.result.freqs, ...more.freqs] },
@@ -974,7 +977,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               ) : (
                 <>
                   <p aria-live="polite" className="sr-only">
-                    {t("simDone", { n: lastGen })}
+                    {t(resultsExtended ? "displayedGenerations" : "simDone", { n: lastGen })}
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
                     <fieldset className="min-w-0 flex flex-wrap items-center gap-x-4">

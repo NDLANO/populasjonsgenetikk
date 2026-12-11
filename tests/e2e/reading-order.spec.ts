@@ -142,10 +142,32 @@ for (const [lang, t] of langs) {
       await expect(extendButton).toHaveAccessibleDescription(
         t.displayedGenerations.replace("{n}", "100"),
       );
+      const resultAnnouncement = page.locator('p[aria-live="polite"]').filter({
+        hasText: t.simDone.replace("{n}", "100"),
+      });
+      await expect(resultAnnouncement).toHaveCount(1);
       await extendButton.press("Enter");
       await expect(extendButton).toHaveAccessibleDescription(
         t.displayedGenerations.replace("{n}", "200"),
       );
+      await expect(resultAnnouncement).toHaveCount(0);
+      await expect(
+        page.locator('p[aria-live="polite"]').filter({
+          hasText: t.displayedGenerations.replace("{n}", "200"),
+        }),
+      ).toHaveText(t.displayedGenerations.replace("{n}", "200"));
+      await extendButton.press("Enter");
+      await expect(extendButton).toHaveAccessibleDescription(
+        t.displayedGenerations.replace("{n}", "300"),
+      );
+      await expect(
+        page.locator('p[aria-live="polite"]').filter({
+          hasText: t.displayedGenerations.replace("{n}", "300"),
+        }),
+      ).toHaveText(t.displayedGenerations.replace("{n}", "300"));
+      await page.getByRole("button", { name: t.backToSettings, exact: true }).click();
+      await page.getByRole("button", { name: t.run, exact: true }).click();
+      await expect(resultAnnouncement).toHaveCount(1);
 
       const axe = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

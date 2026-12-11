@@ -48,7 +48,7 @@
   "err_fitnessPop2": "Minst éin genotype i populasjon 2 må ha fitness større enn 0.",
   "resultsHeading": "Resultat",
   "noResults": "Du må køyre ei simulering før resultata kan visast.",
-  "simDone": "Simuleringa er ferdig. {n} generasjonar blir viste i eit koordinatsystem. Sjølve koordinatsystemet er ikkje tilgjengeleg med skjermlesar, men eit samandrag med startpunktet, sluttpunktet, det lågaste punktet og det høgaste punktet i grafen er tilgjengeleg under. Alle tala i grafen er òg tilgjengelege som tabell under. I tillegg kan du lese av eit samandrag av ein bestemt generasjon under.",
+  "simDone": "Simuleringa er ferdig. {n} generasjonar blir viste i eit koordinatsystem. Sjølve koordinatsystemet er ikkje tilgjengeleg med skjermlesar, men alle tala i grafen er tilgjengelege som tabell under. Eit samandrag med startpunktet, sluttpunktet, det lågaste punktet og det høgaste punktet i grafen er òg tilgjengeleg. I tillegg kan du lese av eit samandrag av ein bestemt generasjon under.",
   "viewLegend": "Vel visning",
   "viewAlleles": "Allelfrekvensar",
   "viewGenotypes": "Genotypefrekvensar",

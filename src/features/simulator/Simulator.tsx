@@ -1027,7 +1027,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                           );
                         })}
                       </ul>
-                      <Button type="button" variant="link" onClick={() => setPage("table")}>
+                      <Button type="button" variant="outline" onClick={() => setPage("table")}>
                         {t("tableToggle")}
                       </Button>
                     </div>

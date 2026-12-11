@@ -591,9 +591,6 @@ export function Simulator({ lang }: { lang: Lang }) {
                 )}
               </div>
 
-              {/* Skil grunnvala, som gjeld heile simuleringa, frå mekanismeboksane. */}
-              <hr className="-my-1 border-border" />
-
               <div className="grid items-start gap-3 xs:grid-cols-[5fr_4fr]">
                 <div className={box} role="group" aria-labelledby="selection-h">
                   <div className="flex flex-wrap items-center gap-x-1">

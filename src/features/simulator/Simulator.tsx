@@ -393,6 +393,7 @@ export function Simulator({ lang }: { lang: Lang }) {
   const paramsButtonRef = useRef<HTMLButtonElement>(null);
   const paramsPanelId = useId();
   const readGenId = useId();
+  const displayedGenerationsId = useId();
   const resetDialogRef = useRef<HTMLDialogElement>(null);
   const resetCancelRef = useRef<HTMLButtonElement>(null);
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
@@ -1054,6 +1055,22 @@ export function Simulator({ lang }: { lang: Lang }) {
                           );
                         })}
                       </ul>
+                      <div className="ml-auto max-w-full shrink-0">
+                        <p id={displayedGenerationsId} className="sr-only">
+                          {t("displayedGenerations", { n: lastGen })}
+                        </p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          aria-describedby={displayedGenerationsId}
+                          onClick={extend}
+                        >
+                          <span className="grid">
+                            {resultButtonWidthGuide}
+                            <span className="col-start-1 row-start-1">{t("extend")}</span>
+                          </span>
+                        </Button>
+                      </div>
                     </div>
 
                     {/* Tekstalternativet til grafen er for skjermlesarar, så det tek ikkje plass i den faste ramma. */}
@@ -1096,14 +1113,6 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <Button type="button" onClick={readOff}>
                         {t("readButton")}
                       </Button>
-                      <div className="ml-auto max-w-full shrink-0">
-                        <Button type="button" variant="outline" onClick={extend}>
-                          <span className="grid">
-                            {resultButtonWidthGuide}
-                            <span className="col-start-1 row-start-1">{t("extend")}</span>
-                          </span>
-                        </Button>
-                      </div>
                     </div>
                     <p aria-live="polite">
                       <Spoken text={readout} values />

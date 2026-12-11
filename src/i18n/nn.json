@@ -66,6 +66,7 @@
   "tableAll": "alle",
   "showAllRows": "Vis alle tal",
   "extend": "Utvid med 100 generasjonar",
+  "displayedGenerations": "{n} generasjonar blir viste i grafen no.",
   "readHeading": "Les av ein bestemd generasjon",
   "readButton": "Les av",
   "readOutOfRange": "Vel ein generasjon mellom 0 og {max}.",

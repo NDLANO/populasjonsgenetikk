@@ -126,13 +126,26 @@ for (const [lang, t] of langs) {
       assertOrder(await readingTree(page), [
         t.resultsHeading,
         t.viewLegend,
-        t.chartTextHeading,
-        // Bevisst avvik: «Utvid» står nå på same rad, etter avlesinga, for å spare høgd.
-        t.readHeading,
         t.extend,
+        t.chartTextHeading,
+        t.readHeading,
         t.paramsHeading,
         t.licenseButton,
       ]);
+
+      const extendButton = page.getByRole("button", { name: t.extend, exact: true });
+      await expect(
+        page.locator("figure").getByRole("button", { name: t.extend, exact: true }),
+      ).toBeVisible();
+      await extendButton.focus();
+      await expect(extendButton).toBeFocused();
+      await expect(extendButton).toHaveAccessibleDescription(
+        t.displayedGenerations.replace("{n}", "100"),
+      );
+      await extendButton.press("Enter");
+      await expect(extendButton).toHaveAccessibleDescription(
+        t.displayedGenerations.replace("{n}", "200"),
+      );
 
       const axe = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

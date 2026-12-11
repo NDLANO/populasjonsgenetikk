@@ -1098,33 +1098,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                     </section>
                   </figure>
 
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-end gap-3">
-                      <h3 className="flex min-h-11 items-center simulator-heading-3">
-                        <label htmlFor={readGenId}>{t("readHeading")}</label>
-                      </h3>
-                      <NumberField
-                        id={readGenId}
-                        label={t("readHeading")}
-                        hideLabel
-                        value={readGen}
-                        min={0}
-                        max={lastGen}
-                        step={1}
-                        onChange={(v) => setReadGen(Math.round(v))}
-                      />
-                      <Button type="button" onClick={readOff}>
-                        {t("readButton")}
-                      </Button>
-                    </div>
-                    <p aria-live="polite">
-                      <Spoken text={readout} values />
-                    </p>
-                  </div>
-
-                  {/* Parameterane opnast i ei lita luke nede til venstre, rett over bunnlinja. */}
+                  {/* Forsøk: knappen står utanfor graframma, under utviding; panelet opnast over utan å flytte innhaldet. */}
                   <div
-                    className="fixed bottom-12 left-0 z-10 flex flex-col-reverse items-start gap-2"
+                    className="relative flex flex-col-reverse items-end gap-2"
                     onKeyDown={(e) => {
                       if (e.key === "Escape" && paramsOpen) {
                         setParamsOpen(false);
@@ -1143,7 +1119,10 @@ export function Simulator({ lang }: { lang: Lang }) {
                       {t("paramsHeading")}
                     </Button>
                     {paramsOpen && (
-                      <Card id={paramsPanelId} className="max-w-sm">
+                      <Card
+                        id={paramsPanelId}
+                        className="absolute right-0 bottom-full z-10 mb-2 w-full max-w-sm"
+                      >
                         <CardHeader>
                           <h3 className="simulator-heading-3">{t("paramsHeading")}</h3>
                           <ul className="ml-5 list-disc text-sm">
@@ -1207,6 +1186,30 @@ export function Simulator({ lang }: { lang: Lang }) {
                         </CardHeader>
                       </Card>
                     )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-end gap-3">
+                      <h3 className="flex min-h-11 items-center simulator-heading-3">
+                        <label htmlFor={readGenId}>{t("readHeading")}</label>
+                      </h3>
+                      <NumberField
+                        id={readGenId}
+                        label={t("readHeading")}
+                        hideLabel
+                        value={readGen}
+                        min={0}
+                        max={lastGen}
+                        step={1}
+                        onChange={(v) => setReadGen(Math.round(v))}
+                      />
+                      <Button type="button" onClick={readOff}>
+                        {t("readButton")}
+                      </Button>
+                    </div>
+                    <p aria-live="polite">
+                      <Spoken text={readout} values />
+                    </p>
                   </div>
                 </>
               )}

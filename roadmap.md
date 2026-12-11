@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Prøve parameterknappen utenfor graframmen, rett under «Utvid», med enkel retur til gammel plassering.
+
 - [x] Endre sammendragsoverskriften og fjerne regionen rundt grafens tekstsammendrag
 
 - [x] Skille fitness ut i eget kulepunkt i parameteroppsummeringen

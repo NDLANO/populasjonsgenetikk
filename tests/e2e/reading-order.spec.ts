@@ -128,8 +128,8 @@ for (const [lang, t] of langs) {
         t.viewLegend,
         t.extend,
         t.chartTextHeading,
-        t.readHeading,
         t.paramsHeading,
+        t.readHeading,
         t.licenseButton,
       ]);
 
@@ -173,13 +173,25 @@ for (const [lang, t] of langs) {
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
       expect(axe.violations).toEqual([]);
-      // Parameterknappen nede til venstre skal ligge til venstre og ikkje overlappe ©-knappen.
+      // Forsøk: parameterknappen står utanfor graframma, under utvidingsknappen.
       const paramsBox = await page.getByRole("button", { name: t.paramsHeading }).boundingBox();
+      const readBox = await page
+        .getByRole("button", { name: t.readButton, exact: true })
+        .boundingBox();
       const licenseBox = await page.getByRole("button", { name: t.licenseButton }).boundingBox();
-      expect(paramsBox && licenseBox).toBeTruthy();
-      expect(paramsBox!.x).toBeLessThanOrEqual(2);
-      expect(paramsBox!.x + paramsBox!.width).toBeLessThan(licenseBox!.x);
+      const figureBox = await page.locator("figure").boundingBox();
+      expect(paramsBox && readBox && licenseBox).toBeTruthy();
+      expect(paramsBox!.y).toBeGreaterThan(figureBox!.y + figureBox!.height);
+      expect(paramsBox!.y + paramsBox!.height).toBeLessThan(readBox!.y);
+      expect(paramsBox!.x + paramsBox!.width).toBeCloseTo(figureBox!.x + figureBox!.width, 0);
       expect(paramsBox!.y + paramsBox!.height).toBeLessThanOrEqual(licenseBox!.y);
+      const paramsButton = page.getByRole("button", { name: t.paramsHeading, exact: true });
+      await paramsButton.click();
+      await expect(paramsButton).toHaveAttribute("aria-expanded", "true");
+      expect(await paramsButton.boundingBox()).toEqual(paramsBox);
+      await paramsButton.press("Escape");
+      await expect(paramsButton).toHaveAttribute("aria-expanded", "false");
+      await expect(paramsButton).toBeFocused();
     });
   });
 }

@@ -498,7 +498,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               <h2 id="settings-h" className="text-xl font-semibold">
                 {t("settingsHeading")}
               </h2>
-              <div className="grid grid-cols-2 items-start gap-3 md:grid-cols-4">
+              <div className="grid grid-cols-2 items-start gap-3">
                 <NumberField
                   label={t("generations")}
                   value={s.generations}
@@ -526,7 +526,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                 </fieldset>
                 {s.numPops === 1 ? (
                   /* Én populasjon: feltet får overskrifta som ledetekst, så teksten står bare én gang. */
-                  <div className="col-span-2 min-w-0">
+                  <div className="min-w-0">
                     <NumberField
                       label={t("startFreq")}
                       value={s.p0[0]}

@@ -870,7 +870,6 @@ export function Simulator({ lang }: { lang: Lang }) {
                   {/* Angremoglegheit: Avbryt får fokus først, og Escape avbryt òg. */}
                   <dialog
                     ref={resetDialogRef}
-                    role="alertdialog"
                     aria-labelledby="reset-confirm-h"
                     className="m-auto w-full max-w-sm rounded-md border border-border bg-card p-4 text-foreground shadow-hard backdrop:bg-foreground/50"
                   >
@@ -886,6 +885,8 @@ export function Simulator({ lang }: { lang: Lang }) {
                           setRuleErrors([]);
                           setResetCount((n) => n + 1);
                           resetDialogRef.current?.close();
+                          // Flytt fokus i same handling, før nettlesaren rekk å melde fokus andre stader.
+                          settingsHeadingRef.current?.focus();
                         }}
                       >
                         {t("resetOk")}

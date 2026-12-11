@@ -503,7 +503,7 @@ for (const [lang, t] of langs) {
     const gens = page.getByLabel(t.generations, { exact: true });
     await gens.fill("50");
     const reset = page.getByRole("button", { name: t.reset, exact: true });
-    const dialog = page.getByRole("alertdialog", { name: t.resetConfirm });
+    const dialog = page.getByRole("dialog", { name: t.resetConfirm });
     const headingBefore = await page
       .getByRole("heading", { name: t.settingsHeading, level: 2, exact: true })
       .elementHandle();

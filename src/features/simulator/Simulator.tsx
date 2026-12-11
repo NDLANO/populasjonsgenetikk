@@ -236,7 +236,9 @@ function Check(props: {
   return (
     // w-0 + grow + max-w-max (brukt i flex-rader): teksten brytast over fleire
     // linjer når plassen er smal, slik at info-ikonet får plass til høgre.
-    <label className={`flex min-h-11 items-center gap-3 font-medium ${props.className ?? ""}`}>
+    <label
+      className={`flex min-h-11 items-center gap-3 ${props.className ?? "text-sm font-medium"}`}
+    >
       <Checkbox checked={props.checked} onCheckedChange={(v) => props.onChange(v === true)} />
       {props.label}
     </label>
@@ -293,7 +295,7 @@ function SettingsModal(props: {
           if (e.target === e.currentTarget) ref.current?.close();
         }}
       >
-        <h3 id={titleId} tabIndex={-1} className="mb-3 text-lg font-semibold outline-hidden">
+        <h3 id={titleId} tabIndex={-1} className="mb-3 outline-hidden simulator-heading-3">
           {props.title}
         </h3>
         <div className="space-y-2">{props.children}</div>
@@ -617,7 +619,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               <div className="grid items-start gap-3 xs:grid-cols-[5fr_4fr]">
                 <div className={box} role="group" aria-labelledby="selection-h">
                   <div className="flex flex-wrap items-center gap-x-1">
-                    <h3 id="selection-h" className="text-base font-semibold text-foreground">
+                    <h3 id="selection-h" className="text-foreground simulator-heading-3">
                       {t("selection")}
                     </h3>
                     <Info summary={t("explain")}>{t("selectionHelp")}</Info>
@@ -626,7 +628,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     {pops.map((pop) => (
                       <div key={pop} className="space-y-1">
                         {s.numPops === 2 && (
-                          <h4 className="font-semibold">{t("population", { n: pop + 1 })}</h4>
+                          <h4 className="simulator-heading-4">{t("population", { n: pop + 1 })}</h4>
                         )}
                         <div className="grid grid-cols-3 gap-2">
                           {([0, 1, 2] as const).map((g) => (
@@ -649,7 +651,7 @@ export function Simulator({ lang }: { lang: Lang }) {
 
                 <div className={box} role="group" aria-labelledby="mutation-h">
                   <div className="flex flex-wrap items-center gap-x-1">
-                    <h3 id="mutation-h" className="text-base font-semibold text-foreground">
+                    <h3 id="mutation-h" className="text-foreground simulator-heading-3">
                       {t("mutation")}
                     </h3>
                     <Info summary={t("explain")}>{t("mutationHelp")}</Info>
@@ -681,8 +683,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <div>
                     <div className="flex flex-wrap items-center gap-x-1">
                       {/* h3 som «Naturlig seleksjon» og «Mutasjon»: same nivå, kan nåast med H. */}
-                      <h3 className="w-0 grow max-w-max">
+                      <h3 className="w-0 grow max-w-max simulator-heading-3">
                         <Check
+                          className="simulator-heading-3"
                           label={t("useDrift")}
                           checked={s.useDrift}
                           onChange={(v) => set("useDrift", v)}
@@ -762,8 +765,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <>
                         <div className="flex flex-wrap items-center gap-x-1">
                           {/* h3 som «Naturlig seleksjon» og «Mutasjon»: same nivå, kan nåast med H. */}
-                          <h3 className="w-0 grow max-w-max">
+                          <h3 className="w-0 grow max-w-max simulator-heading-3">
                             <Check
+                              className="simulator-heading-3"
                               label={t("useMigration")}
                               checked={s.useMigration}
                               onChange={(v) => set("useMigration", v)}
@@ -842,7 +846,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     aria-labelledby="reset-confirm-h"
                     className="m-auto w-full max-w-sm rounded-md border border-border bg-card p-4 text-foreground shadow-hard backdrop:bg-foreground/50"
                   >
-                    <h3 id="reset-confirm-h" className="text-lg font-semibold">
+                    <h3 id="reset-confirm-h" className="simulator-heading-3">
                       {t("resetConfirm")}
                     </h3>
                     <div className="mt-4 flex justify-end gap-3">
@@ -974,7 +978,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <div className="flex flex-wrap items-center gap-3">
                     <fieldset className="min-w-0 flex flex-wrap items-center gap-x-4">
                       {/* float gjer at legend står på same linje som radioknappane. */}
-                      <legend className="float-left mr-2 flex min-h-11 items-center font-semibold">
+                      <legend className="float-left mr-2 flex min-h-11 items-center text-sm font-medium">
                         {t("viewLegend")}
                       </legend>
                       {(["alleles", "genotypes"] as const).map((v) => (
@@ -1004,7 +1008,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   </div>
 
                   <figure className="rounded-md border border-border bg-card p-2">
-                    <figcaption className="mb-1 font-semibold">
+                    <figcaption className="mb-1 text-sm font-medium">
                       <Spoken text={t(view === "alleles" ? "chartAlleles" : "chartGenotypes")} />
                     </figcaption>
                     <div className={multi ? "grid gap-2 header:grid-cols-2" : undefined}>
@@ -1054,7 +1058,7 @@ export function Simulator({ lang }: { lang: Lang }) {
 
                     {/* Tekstalternativet til grafen er for skjermlesarar, så det tek ikkje plass i den faste ramma. */}
                     <section className="sr-only">
-                      <h3 id="chart-text-h" className="font-semibold">
+                      <h3 id="chart-text-h" className="simulator-heading-3">
                         {t("chartTextHeading")}
                       </h3>
                       <ul className="mt-1 grid list-disc gap-x-4 gap-y-1 pl-5 text-sm sm:grid-cols-2">
@@ -1076,7 +1080,7 @@ export function Simulator({ lang }: { lang: Lang }) {
 
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-end gap-3">
-                      <h3 className="flex min-h-11 items-center text-lg font-semibold">
+                      <h3 className="flex min-h-11 items-center simulator-heading-3">
                         <label htmlFor={readGenId}>{t("readHeading")}</label>
                       </h3>
                       <NumberField
@@ -1129,7 +1133,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     {paramsOpen && (
                       <Card id={paramsPanelId} className="max-w-sm">
                         <CardHeader>
-                          <h3 className="font-semibold">{t("paramsHeading")}</h3>
+                          <h3 className="simulator-heading-3">{t("paramsHeading")}</h3>
                           <ul className="ml-5 list-disc text-sm">
                             <li>
                               {t("generations")}: {lastGen}

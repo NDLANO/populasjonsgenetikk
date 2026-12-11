@@ -11,6 +11,21 @@
 @import "./design-system/ndla-designsystem-2be42c/styles.css";
 @source "../src";
 
+/* Eit fast visuelt hierarki for simulatorens eigne overskrifter. */
+@utility simulator-heading-3 {
+  font-family: var(--font-sans);
+  font-size: var(--font-sizes-medium);
+  font-weight: var(--font-weights-semibold);
+  line-height: var(--line-heights-small);
+}
+
+@utility simulator-heading-4 {
+  font-family: var(--font-sans);
+  font-size: var(--font-sizes-small);
+  font-weight: var(--font-weights-semibold);
+  line-height: var(--line-heights-small);
+}
+
 /* Eige brytepunkt for smale NDLA-artiklar (ca. 600 px): to kolonnar frå 480 px. */
 @theme {
   --breakpoint-xs: 30rem;

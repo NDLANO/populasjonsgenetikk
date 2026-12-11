@@ -317,6 +317,18 @@ for (const [lang, t] of langs) {
     await page.getByRole("button", { name: t.run, exact: true }).click();
     await page.getByRole("button", { name: t.tableToggle }).click();
     await expect(page.getByRole("heading", { name: t.tableCaption })).toBeVisible();
+    const heading = page.getByRole("heading", {
+      level: 2,
+      name: `${t.tableCaption} (${t.tableExcerpt})`,
+      exact: true,
+    });
+    await expect(heading).toBeFocused();
+    await expect(page.getByRole("region", { name: t.tableCaption })).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: spokenText(t.chartAlleles), exact: true }),
+    ).toHaveAttribute("tabindex", "0");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: t.showAllRows, exact: true })).toBeFocused();
     // Uutilsynet: synleg caption gir tabellen namn, og th med scope koplar cellene til overskriftene.
     const table = page.getByRole("table", { name: spokenText(t.chartAlleles) });
     await expect(table).toBeVisible();

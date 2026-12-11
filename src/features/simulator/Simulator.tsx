@@ -329,8 +329,10 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [s, setS] = useState<Settings>(DEFAULTS);
   // Fokus på overskriften når resultatsiden vises, slik at skjermleseren starter øverst.
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const tableHeadingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (page === "results") resultsHeadingRef.current?.focus();
+    if (page === "table") tableHeadingRef.current?.focus();
   }, [page]);
   const [run, setRun] = useState<{ settings: Settings; result: SimResult } | null>(null);
   // Valideringsfeil fra siste forsøk, brukt til å markere feltene de gjelder.
@@ -857,9 +859,14 @@ export function Simulator({ lang }: { lang: Lang }) {
               </div>
             </section>
           ) : page === "table" && run ? (
-            <section aria-labelledby="table-h" className="space-y-3">
+            <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="table-h" className="text-xl font-semibold">
+                <h2
+                  id="table-h"
+                  ref={tableHeadingRef}
+                  tabIndex={-1}
+                  className="text-xl font-semibold"
+                >
                   {t("tableCaption")}{" "}
                   <span className="font-normal">({t(allRows ? "tableAll" : "tableExcerpt")})</span>
                 </h2>

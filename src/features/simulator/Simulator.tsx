@@ -309,7 +309,7 @@ function SettingsModal(props: {
 
 function Info({ summary, children }: { summary: string; children: ReactNode }) {
   return (
-    <details className="contents text-sm">
+    <details className="contents text-sm [&::details-content]:basis-full">
       <summary
         className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-(--colors-text-link) hover:bg-(--colors-surface-action-subtle-hover)"
         title={summary}
@@ -527,7 +527,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                 {t("settingsHeading")}
               </h2>
               {/* Éi rad: ledetekst øvst, hint/populasjonsnamn i midten, felt nedst på linje. */}
-              <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+              <div className="flex flex-wrap items-start gap-x-6 gap-y-3 header:grid header:grid-cols-4">
                 <NumberField
                   help={rowSpacer}
                   label={t("generations")}
@@ -569,11 +569,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                     />
                   </div>
                 ) : (
-                  <fieldset className="min-w-0">
+                  <fieldset className="min-w-0 header:col-span-2">
                     <legend className="text-sm font-medium">
                       <Spoken text={t("startFreq")} />
                     </legend>
-                    <div className="flex flex-wrap gap-x-6 gap-y-2">
+                    <div className="flex flex-wrap gap-x-6 gap-y-2 header:grid header:grid-cols-2">
                       {pops.map((i) => (
                         <NumberField
                           key={i}
@@ -590,6 +590,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                   </fieldset>
                 )}
               </div>
+
+              {/* Skil grunnvala, som gjeld heile simuleringa, frå mekanismeboksane. */}
+              <hr className="border-border" />
 
               <div className="grid items-start gap-3 xs:grid-cols-[5fr_4fr]">
                 <div className={box} role="group" aria-labelledby="selection-h">

@@ -516,7 +516,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               <h2 id="settings-h" className="text-xl font-semibold">
                 {t("settingsHeading")}
               </h2>
-              <div className="grid max-w-md grid-cols-2 items-start gap-x-6 gap-y-3">
+              <div className="grid max-w-md grid-cols-[--spacing(40)_minmax(0,1fr)] items-start gap-x-6 gap-y-3">
                 <NumberField
                   label={t("generations")}
                   value={s.generations}
@@ -560,7 +560,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <legend className="text-sm font-medium">
                       <Spoken text={t("startFreq")} />
                     </legend>
-                    <div className="grid grid-cols-2 gap-x-6 gap-y-2">
+                    <div className="grid grid-cols-[--spacing(40)_minmax(0,1fr)] gap-x-6 gap-y-2">
                       {pops.map((i) => (
                         <NumberField
                           key={i}

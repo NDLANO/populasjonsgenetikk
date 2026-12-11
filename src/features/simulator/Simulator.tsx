@@ -534,12 +534,14 @@ export function Simulator({ lang }: { lang: Lang }) {
                         <input
                           type="radio"
                           name="num-pops"
-                          aria-label={t(n === 1 ? "popCount1" : "popCount2")}
                           className="size-5 accent-(--colors-primary)"
                           checked={s.numPops === n}
                           onChange={() => set("numPops", n)}
                         />
-                        {n}
+                        <span>
+                          {n}
+                          <span className="sr-only"> {t(n === 1 ? "popUnit1" : "popUnit2")}</span>
+                        </span>
                       </label>
                     ))}
                   </div>
@@ -931,12 +933,14 @@ export function Simulator({ lang }: { lang: Lang }) {
                         <input
                           type="radio"
                           name="view"
-                          aria-label={t(v === "alleles" ? "viewAllelesSr" : "viewGenotypesSr")}
                           className="size-5 accent-(--colors-primary)"
                           checked={view === v}
                           onChange={() => setView(v)}
                         />
-                        {t(v === "alleles" ? "viewAlleles" : "viewGenotypes")}
+                        <span>
+                          <span className="sr-only">{t("viewPrefixSr")} </span>
+                          {t(v === "alleles" ? "viewAlleles" : "viewGenotypes")}
+                        </span>
                       </label>
                     ))}
                   </fieldset>

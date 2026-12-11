@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Endre sammendragsoverskriften og fjerne regionen rundt grafens tekstsammendrag
+
 - [x] Skille fitness ut i eget kulepunkt i parameteroppsummeringen
 - [x] Undersøke og rette gjentatt inntasting utenfor tallfeltenes grenser
 

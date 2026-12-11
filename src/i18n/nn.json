@@ -56,7 +56,7 @@
   "chartGenotypes": "Genotypefrekvensar",
   "axisGeneration": "Generasjon",
   "axisFreq": "Frekvens",
-  "chartTextHeading": "Resultat i tekst",
+  "chartTextHeading": "Samandrag av utviklinga til grafen",
   "chartTextLine": "start {start}, slutt {end}, lågaste {min} og høgaste {max}.",
   "chartLoading": "Grafen blir teikna …",
   "chartFailed": "Grafen kunne ikkje lastast. Bruk tabellen under for å sjå tala.",

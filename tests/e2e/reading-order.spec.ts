@@ -114,6 +114,9 @@ for (const [lang, t] of langs) {
         page.getByRole("heading", { name: t.resultsHeading, exact: true }),
       ).toBeVisible();
       await expect(page.getByRole("heading", { name: t.chartTextHeading })).toBeVisible();
+      await expect(page.getByRole("region", { name: t.chartTextHeading, exact: true })).toHaveCount(
+        0,
+      );
       // Avlesingsfeltet bruker ledeteksten til venstre som label, utan ekstra «Generasjon»-etikett.
       await expect(
         page.getByRole("spinbutton", { name: t.readHeading, exact: true }),

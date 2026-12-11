@@ -1033,7 +1033,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     </div>
 
                     {/* Tekstalternativet til grafen er for skjermlesarar, så det tek ikkje plass i den faste ramma. */}
-                    <section aria-labelledby="chart-text-h" className="sr-only">
+                    <section className="sr-only">
                       <h3 id="chart-text-h" className="font-semibold">
                         {t("chartTextHeading")}
                       </h3>

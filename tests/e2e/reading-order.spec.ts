@@ -7,6 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import nb from "../../src/i18n/nb.json" with { type: "json" };
 import nn from "../../src/i18n/nn.json" with { type: "json" };
+import { spokenText } from "../../src/features/simulator/spoken";
 
 type Dict = typeof nb;
 const langs: Array<[string, Dict]> = [
@@ -50,7 +51,7 @@ for (const [lang, t] of langs) {
   test(`startfrekvens holder grensene ved gjentatt inntasting (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("radio", { name: "1", exact: true }).check();
-    const frequency = page.getByLabel(t.startFreq, { exact: true });
+    const frequency = page.getByLabel(spokenText(t.startFreq), { exact: true });
     for (const value of ["2", "2", "2"]) {
       await frequency.fill(value);
       await expect(frequency).toHaveValue("1");
@@ -76,11 +77,11 @@ for (const [lang, t] of langs) {
         t.title,
         t.generations,
         t.numPops,
-        t.startFreq,
+        spokenText(t.startFreq),
         t.selection,
         t.mutation,
-        t.mu,
-        t.nu,
+        spokenText(t.mu),
+        spokenText(t.nu),
         t.useDrift,
         t.useMigration,
         t.run,
@@ -294,7 +295,7 @@ for (const [lang, t] of langs) {
     const settings = page.locator('section[aria-labelledby="settings-h"]');
     await page.goto(`/?lang=${lang}`);
     // Én populasjon: feltet får overskrifta som ledetekst, og den dupliserte teksten burt.
-    await expect(settings.getByLabel(t.startFreq, { exact: true })).toBeVisible();
+    await expect(settings.getByLabel(spokenText(t.startFreq), { exact: true })).toBeVisible();
     await expect(settings.getByText("Allelfrekvens A₁")).toHaveCount(0);
 
     // To populasjonar: overskrifta står att, og kvart felt heiter sin populasjon.

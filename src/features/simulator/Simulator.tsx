@@ -13,6 +13,7 @@ import {
 } from "react";
 import { PlotlyChart } from "./PlotlyChart";
 import { sampleRows } from "./chart";
+import { spokenText } from "./spoken";
 
 import {
   Button,
@@ -130,6 +131,18 @@ const EmptyFieldsContext = createContext<EmptyFields>({
   ruleMessage: "",
 });
 
+/** Viser teksten som før, men skjermlesere får en versjon uten senket skrift. */
+function Spoken({ text }: { text: string }) {
+  const spoken = spokenText(text);
+  if (spoken === text) return <>{text}</>;
+  return (
+    <>
+      <span aria-hidden="true">{text}</span>
+      <span className="sr-only">{spoken}</span>
+    </>
+  );
+}
+
 function NumberField(props: {
   label: string;
   value: number;
@@ -170,7 +183,7 @@ function NumberField(props: {
     <div className="min-w-0">
       {!props.hideLabel && (
         <label htmlFor={id} className="block text-sm font-medium">
-          {props.label}
+          <Spoken text={props.label} />
         </label>
       )}
       {props.help}
@@ -538,7 +551,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                   </div>
                 ) : (
                   <fieldset className="col-span-2 min-w-0">
-                    <legend className="text-sm font-semibold">{t("startFreq")}</legend>
+                    <legend className="text-sm font-semibold">
+                      <Spoken text={t("startFreq")} />
+                    </legend>
                     <div className="grid grid-cols-2 gap-2">
                       {pops.map((i) => (
                         <NumberField

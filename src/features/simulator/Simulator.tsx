@@ -266,7 +266,11 @@ function SettingsModal(props: {
             ? "border-(--colors-stroke-error) [--ring:var(--colors-stroke-error)]"
             : undefined
         }
-        onClick={() => ref.current?.showModal()}
+        onClick={() => {
+          ref.current?.showModal();
+          // Start lesinga øvst i dialogen; overskrifta er ikkje eit Tab-stopp.
+          ref.current?.querySelector<HTMLElement>("h3")?.focus();
+        }}
       >
         {props.title}
       </Button>
@@ -283,7 +287,7 @@ function SettingsModal(props: {
           if (e.target === e.currentTarget) ref.current?.close();
         }}
       >
-        <h3 id={titleId} className="mb-3 text-lg font-semibold">
+        <h3 id={titleId} tabIndex={-1} className="mb-3 text-lg font-semibold outline-hidden">
           {props.title}
         </h3>
         <div className="space-y-2">{props.children}</div>

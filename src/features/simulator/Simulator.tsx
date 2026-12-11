@@ -521,7 +521,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   onChange={(v) => set("generations", Math.round(v))}
                 />
                 <fieldset className="min-w-0">
-                  <legend className="text-sm font-semibold">{t("numPops")}</legend>
+                  <legend className="text-sm font-medium">{t("numPops")}</legend>
                   <p className={help}>{t("geneFlowOnlyTwo")}</p>
                   <div className="flex gap-5">
                     {([1, 2] as const).map((n) => (
@@ -552,7 +552,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   </div>
                 ) : (
                   <fieldset className="col-span-2 min-w-0">
-                    <legend className="text-sm font-semibold">
+                    <legend className="text-sm font-medium">
                       <Spoken text={t("startFreq")} />
                     </legend>
                     <div className="grid grid-cols-2 gap-x-6 gap-y-2">

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Parameterliste som dialog med «Ferdig», og lukkeknapp i opphavsrettsboksen.
+
 - [x] Prøve parameterknappen utenfor graframmen, rett under «Utvid», med enkel retur til gammel plassering.
 
 - [x] Endre sammendragsoverskriften og fjerne regionen rundt grafens tekstsammendrag

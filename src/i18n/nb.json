@@ -84,6 +84,7 @@
   "errSeeSummary": "Denne verdien må endres. Se feilmeldingen i hovedvinduet.",
   "errOneValueAboveZero": "En av verdiene må være større enn 0.",
   "done": "Ferdig",
+  "close": "Lukk",
   "errInSettings": "Noen verdier her må endres.",
   "backToResults": "Tilbake til resultater"
 }

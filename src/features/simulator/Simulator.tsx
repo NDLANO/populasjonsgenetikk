@@ -19,6 +19,7 @@ import {
   Button,
   Card,
   CardDescription,
+  CardFooter,
   CardHeader,
   Checkbox,
   Input,
@@ -383,7 +384,6 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [licenseOpen, setLicenseOpen] = useState(false);
   const licenseButtonRef = useRef<HTMLButtonElement>(null);
   const licensePanelId = useId();
-  const [paramsOpen, setParamsOpen] = useState(false);
   // Skjul språkvalet til URL-en er lesen, så det ikkje blinkar fram i innbygginga.
   const [showLanguageLinks, setShowLanguageLinks] = useState(false);
   useEffect(() => {
@@ -391,8 +391,6 @@ export function Simulator({ lang }: { lang: Lang }) {
   }, []);
   // Tabellsida viser først eit utdrag; «Vis alle tall» tek med alle generasjonane.
   const [allRows, setAllRows] = useState(false);
-  const paramsButtonRef = useRef<HTMLButtonElement>(null);
-  const paramsPanelId = useId();
   const readGenId = useId();
   const displayedGenerationsId = useId();
   const resetDialogRef = useRef<HTMLDialogElement>(null);
@@ -1122,95 +1120,70 @@ export function Simulator({ lang }: { lang: Lang }) {
                         <Spoken text={readout} values />
                       </p>
                     </div>
-                    {/* Forsøk: knappen står utanfor graframma, under utviding; panelet opnast over utan å flytte innhaldet. */}
-                    <div
-                      className="relative ml-auto flex flex-col-reverse items-end"
-                      onKeyDown={(e) => {
-                        if (e.key === "Escape" && paramsOpen) {
-                          setParamsOpen(false);
-                          paramsButtonRef.current?.focus();
-                        }
-                      }}
-                    >
-                      <Button
-                        ref={paramsButtonRef}
-                        type="button"
-                        variant="outline"
-                        aria-expanded={paramsOpen}
-                        aria-controls={paramsPanelId}
-                        onClick={() => setParamsOpen((open) => !open)}
+                    {/* Parameterknappen held plasseringa; lista brukar same dialog som innstillingane. */}
+                    <div className="ml-auto">
+                      <SettingsModal
+                        title={t("paramsHeading")}
+                        closeLabel={t("done")}
+                        hasError={false}
+                        errorText=""
                       >
-                        {t("paramsHeading")}
-                      </Button>
-                      {paramsOpen && (
-                        <Card
-                          id={paramsPanelId}
-                          className="absolute right-0 bottom-full z-10 mb-(--spacing-xsmall) w-full max-w-sm"
-                        >
-                          <CardHeader>
-                            <h3 className="simulator-heading-3">{t("paramsHeading")}</h3>
-                            <ul className="ml-5 list-disc text-sm">
+                        <ul className="ml-5 list-disc text-sm">
+                          <li>
+                            {t("generations")}: {lastGen}
+                          </li>
+                          <li>
+                            {t("numPops")}: {run.settings.numPops}
+                          </li>
+                          {(run.settings.numPops === 1 ? [0] : [0, 1]).map((i) => (
+                            <Fragment key={i}>
                               <li>
-                                {t("generations")}: {lastGen}
+                                {multi ? `${t("population", { n: i + 1 })}: ` : ""}
+                                <Spoken text={t("startFreq")} /> = {fmt(run.settings.p0[i] ?? 0)}
                               </li>
                               <li>
-                                {t("numPops")}: {run.settings.numPops}
+                                {multi ? `${t("population", { n: i + 1 })}: ` : ""}
+                                {t("fitnessHeading")}:{" "}
+                                <Spoken
+                                  values
+                                  text={GENOTYPES.map(
+                                    (g, k) => `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
+                                  ).join(", ")}
+                                />
                               </li>
-                              {(run.settings.numPops === 1 ? [0] : [0, 1]).map((i) => (
-                                <Fragment key={i}>
-                                  <li>
-                                    {multi ? `${t("population", { n: i + 1 })}: ` : ""}
-                                    <Spoken text={t("startFreq")} /> ={" "}
-                                    {fmt(run.settings.p0[i] ?? 0)}
-                                  </li>
-                                  <li>
-                                    {multi ? `${t("population", { n: i + 1 })}: ` : ""}
-                                    {t("fitnessHeading")}:{" "}
-                                    <Spoken
-                                      values
-                                      text={GENOTYPES.map(
-                                        (g, k) =>
-                                          `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,
-                                      ).join(", ")}
-                                    />
-                                  </li>
-                                </Fragment>
-                              ))}
+                            </Fragment>
+                          ))}
+                          <li>
+                            <Spoken text={t("mu")} /> = {run.settings.mu}; <Spoken text={t("nu")} />{" "}
+                            = {run.settings.nu}
+                          </li>
+                          <li>
+                            {t("drift")}:{" "}
+                            {run.settings.useDrift ? `${t("yes")}, N = ${run.settings.N}` : t("no")}
+                          </li>
+                          {run.settings.useDrift &&
+                            run.settings.useBottleneck &&
+                            run.settings.numPops === 1 && (
                               <li>
-                                <Spoken text={t("mu")} /> = {run.settings.mu};{" "}
-                                <Spoken text={t("nu")} /> = {run.settings.nu}
+                                {t("useBottleneck")}: {t("bottleneckStart")} {run.settings.bStart},{" "}
+                                {t("bottleneckDuration")} {run.settings.bDuration}, N ={" "}
+                                {run.settings.bSize}
                               </li>
-                              <li>
-                                {t("drift")}:{" "}
-                                {run.settings.useDrift
-                                  ? `${t("yes")}, N = ${run.settings.N}`
-                                  : t("no")}
-                              </li>
-                              {run.settings.useDrift &&
-                                run.settings.useBottleneck &&
-                                run.settings.numPops === 1 && (
-                                  <li>
-                                    {t("useBottleneck")}: {t("bottleneckStart")}{" "}
-                                    {run.settings.bStart}, {t("bottleneckDuration")}{" "}
-                                    {run.settings.bDuration}, N = {run.settings.bSize}
-                                  </li>
-                                )}
-                              {multi && (
-                                <li>
-                                  {t("geneFlow")}:{" "}
-                                  {run.settings.useMigration ? (
-                                    <Spoken
-                                      text={`${t("m12")} = ${run.settings.m12}; ${t("m21")} = ${run.settings.m21}`}
-                                    />
-                                  ) : (
-                                    t("no")
-                                  )}
-                                </li>
+                            )}
+                          {multi && (
+                            <li>
+                              {t("geneFlow")}:{" "}
+                              {run.settings.useMigration ? (
+                                <Spoken
+                                  text={`${t("m12")} = ${run.settings.m12}; ${t("m21")} = ${run.settings.m21}`}
+                                />
+                              ) : (
+                                t("no")
                               )}
-                            </ul>
-                          </CardHeader>
-                        </Card>
-                      )}
+                            </li>
+                          )}
+                        </ul>
+                      </SettingsModal>
                     </div>
                   </div>
                 </>
@@ -1292,6 +1265,17 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <CardDescription>{t("license")}</CardDescription>
                   <CardDescription>{t("illustrationCredit")}</CardDescription>
                 </CardHeader>
+                <CardFooter>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setLicenseOpen(false);
+                      licenseButtonRef.current?.focus();
+                    }}
+                  >
+                    {t("close")}
+                  </Button>
+                </CardFooter>
               </Card>
             )}
           </div>

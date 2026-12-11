@@ -194,10 +194,14 @@ for (const [lang, t] of langs) {
         await extendButton.evaluate(textStyle),
       );
       await paramsButton.click();
-      await expect(paramsButton).toHaveAttribute("aria-expanded", "true");
+      const paramsDialog = page.getByRole("dialog", { name: t.paramsHeading, exact: true });
+      await expect(paramsDialog).toBeVisible();
+      await expect(
+        paramsDialog.getByRole("heading", { name: t.paramsHeading, exact: true }),
+      ).toBeFocused();
       expect(await paramsButton.boundingBox()).toEqual(paramsBox);
-      await paramsButton.press("Escape");
-      await expect(paramsButton).toHaveAttribute("aria-expanded", "false");
+      await paramsDialog.press("Escape");
+      await expect(paramsDialog).not.toBeVisible();
       await expect(paramsButton).toBeFocused();
     });
   });
@@ -557,5 +561,50 @@ for (const [lang, t] of langs) {
       `A1, A1 = ${one}. A1, A2 = ${one}. A2, A2 = ${one}.`,
       `A1, A1 = ${one}. A1, A2 = ${one}. A2, A2 = ${one}.`,
     ]);
+  });
+}
+
+for (const [lang, t] of langs) {
+  test(`parameterdialog og lukkeknapp for opphavsrett (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    const trigger = page.getByRole("button", { name: t.paramsHeading, exact: true });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: t.paramsHeading, exact: true });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: t.paramsHeading, exact: true })).toBeFocused();
+    const done = dialog.getByRole("button", { name: t.done, exact: true });
+    await page.keyboard.press("Tab");
+    await expect(done).toBeFocused();
+    // Native dialog sperrar resten av sida, men Tab kan gå til nettlesaren sine kontrollar.
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+    await done.click();
+    await expect(dialog).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await page.keyboard.press("Escape");
+    await expect(dialog).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+
+    const copyright = page.getByRole("button", { name: t.licenseButton, exact: true });
+    await copyright.click();
+    await expect(page.getByText(t.license, { exact: true })).toBeVisible();
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+    await page.getByRole("button", { name: t.close, exact: true }).click();
+    await expect(page.getByText(t.license, { exact: true })).not.toBeVisible();
+    await expect(copyright).toBeFocused();
+    await expect(copyright).toHaveAttribute("aria-expanded", "false");
   });
 }

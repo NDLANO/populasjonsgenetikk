@@ -346,6 +346,17 @@ export function Simulator({ lang }: { lang: Lang }) {
   // Fokus på overskriften når resultatsiden vises, slik at skjermleseren starter øverst.
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
   const tableHeadingRef = useRef<HTMLHeadingElement>(null);
+  const backToSettingsRef = useRef<HTMLButtonElement>(null);
+  const [backButtonWidth, setBackButtonWidth] = useState<number>();
+  useEffect(() => {
+    const button = backToSettingsRef.current;
+    if (!button) return;
+    const measure = () => setBackButtonWidth(button.getBoundingClientRect().width);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [page, lang]);
   useEffect(() => {
     if (page === "results") resultsHeadingRef.current?.focus();
   }, [page]);
@@ -533,6 +544,7 @@ export function Simulator({ lang }: { lang: Lang }) {
           {page !== "settings" && (
             <nav aria-label={t("navLabel")}>
               <Button
+                ref={backToSettingsRef}
                 type="button"
                 variant="secondary"
                 onClick={() => {
@@ -907,6 +919,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <Button
                     type="button"
                     variant="outline"
+                    style={{ width: backButtonWidth }}
                     onClick={() => {
                       setAllRows(false);
                       setPage("results");

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Lik bredde på tilbakeknappene i tabellvisningen og undersøke figur-/tabelltekster.
+
 - [x] Unngå navneendring på fokusert tabellknapp ved veksling, med fokus fortsatt på h2.
 
 - [x] Åpne tabellen med alle tall, veksle mellom alle og utdrag, og fokusere h2 ved hvert valg.

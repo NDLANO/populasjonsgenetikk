@@ -402,6 +402,13 @@ for (const [lang, t] of langs) {
     await expect(table.locator('tbody th[scope="row"]').last()).toHaveText("100");
     const showExcerpt = page.getByRole("button", { name: t.showExcerptRows, exact: true });
     const back = page.getByRole("button", { name: t.backToResults });
+    await expect(async () => {
+      const settingsWidth = await page
+        .getByRole("button", { name: t.backToSettings, exact: true })
+        .evaluate((button) => button.getBoundingClientRect().width);
+      const resultsWidth = await back.evaluate((button) => button.getBoundingClientRect().width);
+      expect(resultsWidth).toBeCloseTo(settingsWidth, 1);
+    }).toPass();
     const excerptBox = await showExcerpt.boundingBox();
     const backBox = await back.boundingBox();
     expect(excerptBox && backBox && excerptBox.x < backBox.x).toBe(true);

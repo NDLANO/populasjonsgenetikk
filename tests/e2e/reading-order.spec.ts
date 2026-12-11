@@ -452,3 +452,35 @@ for (const [lang, t] of langs) {
     await expect(page.getByTestId("start-illustration")).toHaveCount(0);
   });
 }
+
+for (const [lang, t] of langs) {
+  test(`punktum skiller verdier bare i opplesningen (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    await page.getByRole("radio", { name: t.viewGenotypes, exact: true }).check();
+    await page.getByRole("button", { name: t.readButton, exact: true }).click();
+    const readout = page.locator('p[aria-live="polite"]');
+    const locale = lang === "nn" ? "nn-NO" : "nb-NO";
+    const quarter = (0.25).toLocaleString(locale, { minimumFractionDigits: 3 });
+    const one = (1).toLocaleString(locale, { minimumFractionDigits: 2 });
+    await expect(readout.locator('[aria-hidden="true"]')).toContainText(
+      `A₁A₁ (Populasjon 1) = ${quarter}, A₁A₂`,
+    );
+    await expect(readout.locator(".sr-only")).toContainText(
+      `A1, A1 (Populasjon 1) = ${quarter}. A1, A2`,
+    );
+    await expect(readout.locator(".sr-only")).toHaveText(
+      new RegExp(`${quarter.replace(".", "\\.")}\\.$`),
+    );
+    await page.getByRole("button", { name: t.paramsHeading, exact: true }).click();
+    const fitness = page.locator("li").filter({ hasText: `${t.fitnessHeading}:` });
+    await expect(fitness.locator('[aria-hidden="true"]')).toHaveText([
+      `A₁A₁ = ${one}, A₁A₂ = ${one}, A₂A₂ = ${one}`,
+      `A₁A₁ = ${one}, A₁A₂ = ${one}, A₂A₂ = ${one}`,
+    ]);
+    await expect(fitness.locator(".sr-only")).toHaveText([
+      `A1, A1 = ${one}. A1, A2 = ${one}. A2, A2 = ${one}.`,
+      `A1, A1 = ${one}. A1, A2 = ${one}. A2, A2 = ${one}.`,
+    ]);
+  });
+}

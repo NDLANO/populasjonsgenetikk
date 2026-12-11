@@ -9,3 +9,9 @@ export function spokenText(text: string): string {
     .replace(/₂/g, "2")
     .replace(/\s*→\s*/g, " til ");
 }
+
+/** Skiller allel-/genotypeverdier med punktum uten å endre desimalkomma. */
+export function spokenValues(text: string): string {
+  if (!text.includes(" = ")) return spokenText(text);
+  return spokenText(text.replace(/,\s*(?=A[₁₂])/g, ". ")).replace(/\.?$/, ".");
+}

@@ -13,7 +13,7 @@ import {
 } from "react";
 import { PlotlyChart } from "./PlotlyChart";
 import { sampleRows } from "./chart";
-import { spokenText } from "./spoken";
+import { spokenText, spokenValues } from "./spoken";
 
 import {
   Button,
@@ -138,8 +138,8 @@ const EmptyFieldsContext = createContext<EmptyFields>({
 });
 
 /** Viser teksten som før, men skjermlesere får en versjon uten senket skrift. */
-function Spoken({ text }: { text: string }) {
-  const spoken = spokenText(text);
+function Spoken({ text, values = false }: { text: string; values?: boolean }) {
+  const spoken = values ? spokenValues(text) : spokenText(text);
   if (spoken === text) return <>{text}</>;
   return (
     <>
@@ -1070,7 +1070,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                       </Button>
                     </div>
                     <p aria-live="polite">
-                      <Spoken text={readout} />
+                      <Spoken text={readout} values />
                     </p>
                   </div>
 
@@ -1115,6 +1115,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                   {multi ? `${t("population", { n: i + 1 })}: ` : ""}
                                   {t("fitnessHeading")}:{" "}
                                   <Spoken
+                                    values
                                     text={GENOTYPES.map(
                                       (g, k) =>
                                         `${g} = ${fmt(run.settings.fitness[i]?.[k] ?? 0, 2)}`,

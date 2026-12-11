@@ -324,6 +324,19 @@ function Info({ summary, children }: { summary: string; children: ReactNode }) {
 
 export function Simulator({ lang }: { lang: Lang }) {
   const t = translator(lang);
+  // Same intrinsiske breidd i begge målformer, utan eit fast pikselmål.
+  // Dei usynlege tekstane tek plass, men er ikkje med i skjermlesarnamnet.
+  const resultButtonWidthGuide = (["nb", "nn"] as const).flatMap((language) =>
+    (["tableToggle", "extend"] as const).map((key) => (
+      <span
+        key={`${language}-${key}`}
+        aria-hidden="true"
+        className="invisible col-start-1 row-start-1"
+      >
+        {translator(language)(key)}
+      </span>
+    )),
+  );
   const fmt = (x: number, d = 3) => formatNumber(lang, x, d);
   const [page, setPage] = useState<"settings" | "results" | "table">("settings");
   const [s, setS] = useState<Settings>(DEFAULTS);
@@ -980,14 +993,12 @@ export function Simulator({ lang }: { lang: Lang }) {
                         </label>
                       ))}
                     </fieldset>
-                    <div className="ml-auto w-(--sizes-surface-xsmall) max-w-full shrink-0">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => setPage("table")}
-                      >
-                        {t("tableToggle")}
+                    <div className="ml-auto max-w-full shrink-0">
+                      <Button type="button" variant="outline" onClick={() => setPage("table")}>
+                        <span className="grid">
+                          {resultButtonWidthGuide}
+                          <span className="col-start-1 row-start-1">{t("tableToggle")}</span>
+                        </span>
                       </Button>
                     </div>
                   </div>
@@ -1081,9 +1092,12 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <Button type="button" onClick={readOff}>
                         {t("readButton")}
                       </Button>
-                      <div className="ml-auto w-(--sizes-surface-xsmall) max-w-full shrink-0">
-                        <Button type="button" variant="outline" className="w-full" onClick={extend}>
-                          {t("extend")}
+                      <div className="ml-auto max-w-full shrink-0">
+                        <Button type="button" variant="outline" onClick={extend}>
+                          <span className="grid">
+                            {resultButtonWidthGuide}
+                            <span className="col-start-1 row-start-1">{t("extend")}</span>
+                          </span>
                         </Button>
                       </div>
                     </div>

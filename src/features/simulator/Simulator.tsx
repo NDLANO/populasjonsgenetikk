@@ -534,6 +534,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                         <input
                           type="radio"
                           name="num-pops"
+                          aria-label={t(n === 1 ? "popCount1" : "popCount2")}
                           className="size-5 accent-(--colors-primary)"
                           checked={s.numPops === n}
                           onChange={() => set("numPops", n)}

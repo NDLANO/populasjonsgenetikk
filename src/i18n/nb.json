@@ -9,6 +9,8 @@
   "numPops": "Antall populasjoner",
   "startFreq": "Startfrekvens A₁",
   "population": "Populasjon {n}",
+  "popCount1": "1 populasjon",
+  "popCount2": "2 populasjoner",
   "selection": "Naturlig seleksjon",
   "selectionHelp": "Fitness beskriver hvor stort bidrag en genotype gir til neste generasjon sammenlignet med de andre genotypene.",
   "fitness": "Fitness {g}",

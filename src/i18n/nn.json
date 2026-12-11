@@ -64,6 +64,7 @@
   "tableCaption": "Frekvensar for kvar generasjon",
   "tableExcerpt": "utdrag",
   "tableAll": "alle",
+  "showExcerptRows": "Vis utdrag av tal",
   "showAllRows": "Vis alle tal",
   "extend": "Utvid med 100 generasjonar",
   "displayedGenerations": "{n} generasjonar blir viste i grafen no.",

@@ -380,7 +380,7 @@ for (const [lang, t] of langs) {
     await expect(page.getByRole("heading", { name: t.tableCaption })).toBeVisible();
     const heading = page.getByRole("heading", {
       level: 2,
-      name: `${t.tableCaption} (${t.tableExcerpt})`,
+      name: `${t.tableCaption} (${t.tableAll})`,
       exact: true,
     });
     await expect(heading).toBeFocused();
@@ -389,7 +389,7 @@ for (const [lang, t] of langs) {
       page.getByRole("region", { name: spokenText(t.chartAlleles), exact: true }),
     ).toHaveAttribute("tabindex", "0");
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: t.showAllRows, exact: true })).toBeFocused();
+    await expect(page.getByRole("button", { name: t.showExcerptRows, exact: true })).toBeFocused();
     // Uutilsynet: synleg caption gir tabellen namn, og th med scope koplar cellene til overskriftene.
     const table = page.getByRole("table", { name: spokenText(t.chartAlleles) });
     await expect(table).toBeVisible();
@@ -397,18 +397,28 @@ for (const [lang, t] of langs) {
     await expect(table.locator('thead th[scope="col"]').first()).toHaveText(t.axisGeneration);
     await expect(table.locator('tbody th[scope="row"]').first()).toHaveText("0");
     expect(await table.locator("th:empty").count()).toBe(0);
-    // Titelen markerer at tabellen først viser eit utdrag, og knappen viser alle tala.
-    await expect(
-      page.getByRole("heading", { name: `${t.tableCaption} (${t.tableExcerpt})` }),
-    ).toBeVisible();
-    const showAll = page.getByRole("button", { name: t.showAllRows });
-    const back = page.getByRole("button", { name: t.backToResults });
-    const showAllBox = await showAll.boundingBox();
-    const backBox = await back.boundingBox();
-    expect(showAllBox && backBox && showAllBox.x < backBox.x).toBe(true);
-    expect(await table.locator("tbody tr").count()).toBe(40);
-    await showAll.click();
+    // Ved inngang vises alle generasjoner, inkludert generasjon 0.
     await expect(table.locator("tbody tr")).toHaveCount(101);
+    await expect(table.locator('tbody th[scope="row"]').last()).toHaveText("100");
+    const showExcerpt = page.getByRole("button", { name: t.showExcerptRows, exact: true });
+    const back = page.getByRole("button", { name: t.backToResults });
+    const excerptBox = await showExcerpt.boundingBox();
+    const backBox = await back.boundingBox();
+    expect(excerptBox && backBox && excerptBox.x < backBox.x).toBe(true);
+    await showExcerpt.click();
+    await expect(table.locator("tbody tr")).toHaveCount(40);
+    const excerptHeading = page.getByRole("heading", {
+      level: 2,
+      name: `${t.tableCaption} (${t.tableExcerpt})`,
+      exact: true,
+    });
+    await expect(excerptHeading).toBeFocused();
+    await expect(table.locator('tbody th[scope="row"]').first()).toHaveText("0");
+    await expect(table.locator('tbody th[scope="row"]').last()).toHaveText("100");
+    await page.getByRole("button", { name: t.showAllRows, exact: true }).click();
+    await expect(table.locator("tbody tr")).toHaveCount(101);
+    await expect(heading).toBeFocused();
+    await expect(showExcerpt).toBeVisible();
     const bottomLine = page.getByTestId("iframe-bottom-line");
     await expect(bottomLine).toBeVisible();
     const beforeScroll = await bottomLine.boundingBox();
@@ -424,6 +434,13 @@ for (const [lang, t] of langs) {
     expect(axe.violations).toEqual([]);
     await page.getByRole("button", { name: t.backToResults }).click();
     await expect(page.getByRole("heading", { name: t.resultsHeading, exact: true })).toBeVisible();
+    // Et tidligere valgt utdrag skal ikke følge med ved ny inngang fra grafen.
+    await page.getByRole("button", { name: t.tableToggle, exact: true }).click();
+    await showExcerpt.click();
+    await back.click();
+    await page.getByRole("button", { name: t.tableToggle, exact: true }).click();
+    await expect(table.locator("tbody tr")).toHaveCount(101);
+    await expect(heading).toBeFocused();
   });
 }
 

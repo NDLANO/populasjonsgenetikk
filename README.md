@@ -16,7 +16,7 @@ Bygger på [populasjonsgenetikkweb](https://github.com/johanrei78/populasjonsgen
 
 - **Fire evolusjonsmekanismer:** naturlig seleksjon (fitness for A₁A₁, A₁A₂ og A₂A₂), mutasjon (A₁ → A₂ og A₂ → A₁), genetisk drift (inkludert flaskehals ved én populasjon) og genflyt mellom to populasjoner.
 - **Resultatvisning:** interaktive grafer for allel- og genotypefrekvenser (separate paneler per populasjon), avlesning av en valgt generasjon og utvidelse med 100 generasjoner.
-- **Tilgjengelige alternativer til graf:** tekstlig oppsummering («Resultat i tekst») og egen tabellvisning med utdrag og mulighet for å vise alle generasjoner.
+- **Tilgjengelige alternativer til graf:** tekstlig oppsummering («Resultat i tekst») og egen tabellvisning som åpner med alle generasjoner og lar deg veksle mellom alle tall og et utdrag.
 - **Bokmål og nynorsk:** full støtte for begge målformer via `?lang=nb` og `?lang=nn`.
 - **Tilpasset innbygging:** kompakt visning laget for artikkelramme (iframe) hos NDLA, med full tastaturstøtte og automatiserte WCAG 2.1 AA-tester.
 

@@ -348,7 +348,6 @@ export function Simulator({ lang }: { lang: Lang }) {
   const tableHeadingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (page === "results") resultsHeadingRef.current?.focus();
-    if (page === "table") tableHeadingRef.current?.focus();
   }, [page]);
   const [run, setRun] = useState<{ settings: Settings; result: SimResult } | null>(null);
   const [resultsExtended, setResultsExtended] = useState(false);
@@ -389,8 +388,11 @@ export function Simulator({ lang }: { lang: Lang }) {
   useEffect(() => {
     setShowLanguageLinks(!hasExplicitLang(window.location.search));
   }, []);
-  // Tabellsida viser først eit utdrag; «Vis alle tall» tek med alle generasjonane.
-  const [allRows, setAllRows] = useState(false);
+  // Tabellsida opnast med alle generasjonane; fokus følgjer kvar veksling av utvalet.
+  const [allRows, setAllRows] = useState(true);
+  useEffect(() => {
+    if (page === "table") tableHeadingRef.current?.focus();
+  }, [page, allRows]);
   const readGenId = useId();
   const displayedGenerationsId = useId();
   const resetDialogRef = useRef<HTMLDialogElement>(null);
@@ -890,11 +892,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <span className="font-normal">({t(allRows ? "tableAll" : "tableExcerpt")})</span>
                 </h2>
                 <div className="flex flex-wrap items-center gap-2">
-                  {!allRows && (
-                    <Button type="button" variant="outline" onClick={() => setAllRows(true)}>
-                      {t("showAllRows")}
-                    </Button>
-                  )}
+                  <Button type="button" variant="outline" onClick={() => setAllRows((all) => !all)}>
+                    {t(allRows ? "showExcerptRows" : "showAllRows")}
+                  </Button>
                   <Button
                     type="button"
                     variant="outline"
@@ -1000,7 +1000,14 @@ export function Simulator({ lang }: { lang: Lang }) {
                       ))}
                     </fieldset>
                     <div className="ml-auto max-w-full shrink-0">
-                      <Button type="button" variant="outline" onClick={() => setPage("table")}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setAllRows(true);
+                          setPage("table");
+                        }}
+                      >
                         <span className="grid">
                           {resultButtonWidthGuide}
                           <span className="col-start-1 row-start-1">{t("tableToggle")}</span>

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Åpne tabellen med alle tall, veksle mellom alle og utdrag, og fokusere h2 ved hvert valg.
+
 - [x] Parameterliste som dialog med «Ferdig», og lukkeknapp i opphavsrettsboksen.
 
 - [x] Prøve parameterknappen utenfor graframmen, rett under «Utvid», med enkel retur til gammel plassering.

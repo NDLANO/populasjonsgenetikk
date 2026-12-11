@@ -147,8 +147,9 @@ for (const [lang, t] of langs) {
       });
       await expect(resultAnnouncement).toHaveCount(1);
       await extendButton.press("Enter");
+      // Medan knappen har fokus, meldar berre direktemeldinga det nye talet.
       await expect(extendButton).toHaveAccessibleDescription(
-        t.displayedGenerations.replace("{n}", "200"),
+        t.displayedGenerations.replace("{n}", "100"),
       );
       await expect(resultAnnouncement).toHaveCount(0);
       await expect(
@@ -157,6 +158,8 @@ for (const [lang, t] of langs) {
         }),
       ).toHaveText(t.displayedGenerations.replace("{n}", "200"));
       await extendButton.press("Enter");
+      await extendButton.blur();
+      await extendButton.focus();
       await expect(extendButton).toHaveAccessibleDescription(
         t.displayedGenerations.replace("{n}", "300"),
       );

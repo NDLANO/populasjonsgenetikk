@@ -495,7 +495,7 @@ export function Simulator({ lang }: { lang: Lang }) {
         <main className="flex flex-1 flex-col">
           {page === "settings" ? (
             <section key={resetCount} aria-labelledby="settings-h" className="shrink-0 space-y-3">
-              <h2 id="settings-h" className="sr-only">
+              <h2 id="settings-h" className="text-xl font-semibold">
                 {t("settingsHeading")}
               </h2>
               <div className="grid grid-cols-2 items-start gap-3 md:grid-cols-4">

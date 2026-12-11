@@ -6,6 +6,12 @@ Alt regnes ut lokalt i nettleseren. Appen krever ingen innlogging, lagrer ingen 
 
 Bygger på [populasjonsgenetikkweb](https://github.com/johanrei78/populasjonsgenetikkweb) av Johan Vikan (`johanrei78`).
 
+## Målgruppe og ansvar
+
+- **Målgruppe:** elever på 17 år som tar Biologi 2, og læreren deres.
+- **Ansvarlig hos NDLA:** læremiddelansvarlig Thomas Bedin.
+- **Endelig produksjonsadresse:** https://statisk.ndla.no/simulering/populasjonsgenetikk/ (produksjonssetting gjenstår).
+
 ## Funksjoner
 
 - **Fire evolusjonsmekanismer:** naturlig seleksjon (fitness for A₁A₁, A₁A₂ og A₂A₂), mutasjon (A₁ → A₂ og A₂ → A₁), genetisk drift (inkludert flaskehals ved én populasjon) og genflyt mellom to populasjoner.
@@ -16,9 +22,13 @@ Bygger på [populasjonsgenetikkweb](https://github.com/johanrei78/populasjonsgen
 
 ## Kompetansemål (LK20)
 
-Biologi 2 (Vg3, studieforberedende).
+**Biologi 2 – BIO01-02, kompetansemål KM6286:**
 
-`TODO`: lim inn de konkrete kompetansemålene fra LK20.
+> utforske hvordan evolusjonære prosesser påvirker genlageret til populasjoner, og sammenligne ulike mekanismer for artsdannelse
+
+Simulatoren støtter særlig første del av målet: Elevene undersøker hvordan seleksjon, mutasjon, genetisk drift og genflyt endrer allelfrekvenser i populasjoner over generasjoner. Den dekker ikke alene delen om å sammenligne mekanismer for artsdannelse.
+
+Kilde: [Udir – kompetansemål etter Biologi 2](https://www.udir.no/lk20/bio01-02/kompetansemaal-og-vurdering/kv539?lang=nob).
 
 ## Lærerveiledning
 
@@ -32,6 +42,7 @@ Etter «Kjør simulering» åpnes resultatene automatisk. Bruk «Tilbake til inn
 
 ## Innbygging og målform
 
+- **Fri innbygging:** det er ingen begrensning på hvem som kan bygge inn appen. Ved produksjonssetting må HTTP-hodene tillate innbygging uten domenebegrensning; øvrige sikkerhetsregler beholdes.
 - **Målform via URL:** bruk `?lang=nb` for bokmål og `?lang=nn` for nynorsk. Når parameteren mangler eller er ugyldig, vises bokmål som standard.
 - **Språklenker:** lenkene for bokmål/nynorsk øverst til høyre skjules automatisk når URL-en har en gyldig `?lang=nb` eller `?lang=nn`.
 - **Iframe-ramme:** appen har en fast bunnstrek nederst som viser rammekanten; tabellvisningen ruller bak denne streken.
@@ -99,9 +110,8 @@ For hver generasjon beregnes mekanismene i fast rekkefølge i `src/features/simu
 
 - `TODO(nn-språkvask)`: `src/i18n/nn.json` må språkvaskes av et menneske.
 - `TODO(fagsjekk)`: forklaringstekstene må sjekkes av en fagperson.
-- `TODO`: konkrete kompetansemål fra LK20 må fylles inn over og i `AGENTS.md` §13.
 - **Tekniske avvik:** avvikene fra NDLAs tekniske standard (TanStack Start, Tailwind/designsystem, Plotly.js, Bun) er dokumentert i `AGENTS.md` §13 og er ikke formelt godkjent ennå.
-- **Produksjon og eget opphav:** appen skal publiseres på NDLA-kontrollert infrastruktur (ikke forhåndsvisningslenker). Ved produksjonssetting bør bakgrunnsillustrasjonen også hostes fra eget opphav, og en Playwright-test som feiler ved eksterne nettverkskall bør legges til.
+- **Produksjon og eget opphav:** produksjonssetting på https://statisk.ndla.no/simulering/populasjonsgenetikk/ gjenstår. Bakgrunnsillustrasjonen må også hostes fra eget opphav, og en Playwright-test som feiler ved eksterne nettverkskall bør legges til. HTTP-hodene må kontrolleres for fri innbygging.
 
 ## Lisenser og kreditering
 

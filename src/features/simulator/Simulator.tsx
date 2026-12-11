@@ -527,7 +527,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                 {t("settingsHeading")}
               </h2>
               {/* Éi rad: ledetekst øvst, hint/populasjonsnamn i midten, felt nedst på linje. */}
-              <div className="flex flex-wrap items-start gap-x-6 gap-y-3 header:grid header:grid-cols-4">
+              <div className="flex flex-wrap items-start gap-x-6 gap-y-3 header:grid header:grid-cols-[1fr_auto_1fr_1fr]">
                 <NumberField
                   help={rowSpacer}
                   label={t("generations")}

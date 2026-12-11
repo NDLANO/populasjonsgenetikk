@@ -958,27 +958,39 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <p aria-live="polite" className="sr-only">
                     {t("simDone", { n: lastGen })}
                   </p>
-                  <fieldset className="flex flex-wrap items-center gap-x-4">
-                    {/* float gjer at legend står på same linje som radioknappane. */}
-                    <legend className="float-left mr-2 flex min-h-11 items-center font-semibold">
-                      {t("viewLegend")}
-                    </legend>
-                    {(["alleles", "genotypes"] as const).map((v) => (
-                      <label
-                        key={v}
-                        className="flex min-h-11 items-center gap-2 text-sm font-medium"
+                  <div className="flex flex-wrap items-center gap-3">
+                    <fieldset className="min-w-0 flex flex-wrap items-center gap-x-4">
+                      {/* float gjer at legend står på same linje som radioknappane. */}
+                      <legend className="float-left mr-2 flex min-h-11 items-center font-semibold">
+                        {t("viewLegend")}
+                      </legend>
+                      {(["alleles", "genotypes"] as const).map((v) => (
+                        <label
+                          key={v}
+                          className="flex min-h-11 items-center gap-2 text-sm font-medium"
+                        >
+                          <input
+                            type="radio"
+                            name="view"
+                            className="size-5 accent-(--colors-primary)"
+                            checked={view === v}
+                            onChange={() => setView(v)}
+                          />
+                          {t(v === "alleles" ? "viewAlleles" : "viewGenotypes")}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <div className="ml-auto w-(--sizes-surface-xsmall) max-w-full shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => setPage("table")}
                       >
-                        <input
-                          type="radio"
-                          name="view"
-                          className="size-5 accent-(--colors-primary)"
-                          checked={view === v}
-                          onChange={() => setView(v)}
-                        />
-                        {t(v === "alleles" ? "viewAlleles" : "viewGenotypes")}
-                      </label>
-                    ))}
-                  </fieldset>
+                        {t("tableToggle")}
+                      </Button>
+                    </div>
+                  </div>
 
                   <figure className="rounded-md border border-border bg-card p-2">
                     <figcaption className="mb-1 font-semibold">
@@ -1027,9 +1039,6 @@ export function Simulator({ lang }: { lang: Lang }) {
                           );
                         })}
                       </ul>
-                      <Button type="button" variant="outline" onClick={() => setPage("table")}>
-                        {t("tableToggle")}
-                      </Button>
                     </div>
 
                     {/* Tekstalternativet til grafen er for skjermlesarar, så det tek ikkje plass i den faste ramma. */}
@@ -1072,9 +1081,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <Button type="button" onClick={readOff}>
                         {t("readButton")}
                       </Button>
-                      <Button type="button" variant="outline" className="ml-auto" onClick={extend}>
-                        {t("extend")}
-                      </Button>
+                      <div className="ml-auto w-(--sizes-surface-xsmall) max-w-full shrink-0">
+                        <Button type="button" variant="outline" className="w-full" onClick={extend}>
+                          {t("extend")}
+                        </Button>
+                      </div>
                     </div>
                     <p aria-live="polite">
                       <Spoken text={readout} values />

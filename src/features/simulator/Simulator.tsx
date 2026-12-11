@@ -645,14 +645,16 @@ export function Simulator({ lang }: { lang: Lang }) {
 
               <div className="space-y-3">
                 <div className="grid items-start gap-3 xs:grid-cols-[5fr_4fr]">
-                  <section aria-label={t("drift")}>
+                  <div>
                     <div className="flex flex-wrap items-center gap-x-1">
+                      {/* h3 som «Naturlig seleksjon» og «Mutasjon»: same nivå, kan nåast med H. */}
+                      <h3 className="w-0 grow max-w-max">
                       <Check
-                        className="w-0 grow max-w-max"
                         label={t("useDrift")}
                         checked={s.useDrift}
                         onChange={(v) => set("useDrift", v)}
                       />
+                      </h3>
                       <Info summary={t("explain")}>{t("driftHelp")}</Info>
                     </div>
                     {s.useDrift && (
@@ -720,18 +722,20 @@ export function Simulator({ lang }: { lang: Lang }) {
                         </div>
                       </SettingsModal>
                     )}
-                  </section>
+                  </div>
 
                   {s.numPops === 2 && (
-                    <section aria-label={t("geneFlow")}>
+                    <div>
                       <>
                         <div className="flex flex-wrap items-center gap-x-1">
+                          {/* h3 som «Naturlig seleksjon» og «Mutasjon»: same nivå, kan nåast med H. */}
+                          <h3 className="w-0 grow max-w-max">
                           <Check
-                            className="w-0 grow max-w-max"
                             label={t("useMigration")}
                             checked={s.useMigration}
                             onChange={(v) => set("useMigration", v)}
                           />
+                          </h3>
                           <Info summary={t("explain")}>{t("migrationHelp")}</Info>
                         </div>
                         {s.useMigration && (
@@ -766,7 +770,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                           </SettingsModal>
                         )}
                       </>
-                    </section>
+                    </div>
                   )}
                 </div>
 

@@ -344,6 +344,7 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [page, setPage] = useState<"settings" | "results" | "table">("settings");
   const [s, setS] = useState<Settings>(DEFAULTS);
   // Fokus på overskriften når resultatsiden vises, slik at skjermleseren starter øverst.
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
   const tableHeadingRef = useRef<HTMLHeadingElement>(null);
   const backToSettingsRef = useRef<HTMLButtonElement>(null);
@@ -366,6 +367,9 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [ruleErrors, setRuleErrors] = useState<ValidationError[]>([]);
   // Ny nøkkel ved Tilbakestill, slik at også tomme felt fylles på nytt.
   const [resetCount, setResetCount] = useState(0);
+  useEffect(() => {
+    if (resetCount > 0) titleRef.current?.focus();
+  }, [resetCount]);
   const [emptyFields, setEmptyFields] = useState<Record<string, string>>({});
   const emptyCtx = useMemo<EmptyFields>(
     () => ({
@@ -536,7 +540,11 @@ export function Simulator({ lang }: { lang: Lang }) {
       >
         <header className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1 basis-80 space-y-1">
-            <h1 className="break-words text-2xl font-bold text-(--colors-text-strong)">
+            <h1
+              ref={titleRef}
+              tabIndex={-1}
+              className="break-words text-2xl font-bold text-(--colors-text-strong)"
+            >
               {t("title")}
             </h1>
             <p className="text-sm text-muted-foreground">{t("intro")}</p>

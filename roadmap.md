@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Fokus på h1 etter bekreftet tilbakestilling, uten endring ved Avbryt eller Escape.
+
 - [x] Lik bredde på tilbakeknappene i tabellvisningen og undersøke figur-/tabelltekster.
 
 - [x] Unngå navneendring på fokusert tabellknapp ved veksling, med fokus fortsatt på h2.

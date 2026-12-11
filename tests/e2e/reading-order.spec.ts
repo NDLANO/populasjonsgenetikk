@@ -512,16 +512,25 @@ for (const [lang, t] of langs) {
     await dialog.getByRole("button", { name: t.resetCancel }).click();
     await expect(dialog).toBeHidden();
     await expect(gens).toHaveValue("50");
+    await expect(reset).toBeFocused();
     await reset.click();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(gens).toHaveValue("50");
+    await expect(reset).toBeFocused();
 
     // OK set alt tilbake til standard.
     await reset.click();
     await dialog.getByRole("button", { name: t.resetOk }).click();
     await expect(dialog).toBeHidden();
     await expect(gens).toHaveValue("100");
+    const title = page.getByRole("heading", { name: t.title, level: 1, exact: true });
+    await expect(title).toBeFocused();
+    await expect(title).toHaveAttribute("tabindex", "-1");
+    // Også når innstillingene allerede står på standardverdiene.
+    await reset.click();
+    await dialog.getByRole("button", { name: t.resetOk, exact: true }).press("Enter");
+    await expect(title).toBeFocused();
   });
 }
 

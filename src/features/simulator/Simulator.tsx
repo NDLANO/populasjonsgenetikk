@@ -522,7 +522,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                 />
                 <fieldset className="min-w-0">
                   <legend className="text-sm font-semibold">{t("numPops")}</legend>
-                  {s.numPops === 1 && <p className={help}>{t("geneFlowOnlyTwo")}</p>}
+                  <p className={help}>{t("geneFlowOnlyTwo")}</p>
                   <div className="flex gap-5">
                     {([1, 2] as const).map((n) => (
                       <label key={n} className="flex min-h-11 items-center gap-2 font-medium">

@@ -154,6 +154,8 @@ function NumberField(props: {
   /** Egen ID og skjult intern etikett når ledeteksten står utenfor feltet. */
   id?: string;
   hideLabel?: boolean;
+  /** Etiketten står under en gruppeoverskrift og får vanlig vekt. */
+  subLabel?: boolean;
   /** Feltet inngår i en feil fra valideringen (for eksempel begge migrasjonsrater 0). */
   invalid?: boolean;
   /** Melding om regelen feltet bryter, i stedet for den generelle. */
@@ -182,7 +184,10 @@ function NumberField(props: {
   return (
     <div className="min-w-0">
       {!props.hideLabel && (
-        <label htmlFor={id} className="block text-sm font-medium">
+        <label
+          htmlFor={id}
+          className={`block text-sm ${props.subLabel ? "font-normal" : "font-medium"}`}
+        >
           <Spoken text={props.label} />
         </label>
       )}
@@ -560,6 +565,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                         <NumberField
                           key={i}
                           label={t("population", { n: i + 1 })}
+                          subLabel
                           value={s.p0[i]}
                           min={0}
                           max={1}

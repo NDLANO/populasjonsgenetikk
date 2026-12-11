@@ -578,7 +578,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                 )}
               </div>
 
-              <div className="grid items-start gap-3 xs:grid-cols-2">
+              <div className="grid items-start gap-3 xs:grid-cols-[5fr_4fr]">
                 <div className={box} role="group" aria-labelledby="selection-h">
                   <div className="flex flex-wrap items-center gap-x-1">
                     <h3 id="selection-h" className="text-base font-semibold text-foreground">
@@ -640,7 +640,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               </div>
 
               <div className="space-y-3">
-                <div className="grid items-start gap-3 xs:grid-cols-2">
+                <div className="grid items-start gap-3 xs:grid-cols-[5fr_4fr]">
                   <section aria-label={t("drift")}>
                     <div className="flex flex-wrap items-center gap-x-1">
                       <Check

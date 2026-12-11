@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Unngå navneendring på fokusert tabellknapp ved veksling, med fokus fortsatt på h2.
+
 - [x] Åpne tabellen med alle tall, veksle mellom alle og utdrag, og fokusere h2 ved hvert valg.
 
 - [x] Parameterliste som dialog med «Ferdig», og lukkeknapp i opphavsrettsboksen.

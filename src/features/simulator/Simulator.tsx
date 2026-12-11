@@ -892,7 +892,16 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <span className="font-normal">({t(allRows ? "tableAll" : "tableExcerpt")})</span>
                 </h2>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button type="button" variant="outline" onClick={() => setAllRows((all) => !all)}>
+                  <Button
+                    key={allRows ? "excerpt" : "all"}
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      // Flytt fokus før knappen blir bytt ut, så namnet ikkje endrast medan han har fokus.
+                      tableHeadingRef.current?.focus();
+                      setAllRows((all) => !all);
+                    }}
+                  >
                     {t(allRows ? "showExcerptRows" : "showAllRows")}
                   </Button>
                   <Button

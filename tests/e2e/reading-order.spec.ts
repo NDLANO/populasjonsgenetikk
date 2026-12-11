@@ -405,7 +405,11 @@ for (const [lang, t] of langs) {
     const excerptBox = await showExcerpt.boundingBox();
     const backBox = await back.boundingBox();
     expect(excerptBox && backBox && excerptBox.x < backBox.x).toBe(true);
+    const excerptElement = await showExcerpt.elementHandle();
     await showExcerpt.click();
+    // Den aktiverte knappen skal fjernast utan å endre namn medan han har fokus.
+    expect(await excerptElement?.evaluate((element) => element.isConnected)).toBe(false);
+    expect(await excerptElement?.textContent()).toBe(t.showExcerptRows);
     await expect(table.locator("tbody tr")).toHaveCount(40);
     const excerptHeading = page.getByRole("heading", {
       level: 2,
@@ -415,7 +419,11 @@ for (const [lang, t] of langs) {
     await expect(excerptHeading).toBeFocused();
     await expect(table.locator('tbody th[scope="row"]').first()).toHaveText("0");
     await expect(table.locator('tbody th[scope="row"]').last()).toHaveText("100");
-    await page.getByRole("button", { name: t.showAllRows, exact: true }).click();
+    const allButton = page.getByRole("button", { name: t.showAllRows, exact: true });
+    const allElement = await allButton.elementHandle();
+    await allButton.press("Enter");
+    expect(await allElement?.evaluate((element) => element.isConnected)).toBe(false);
+    expect(await allElement?.textContent()).toBe(t.showAllRows);
     await expect(table.locator("tbody tr")).toHaveCount(101);
     await expect(heading).toBeFocused();
     await expect(showExcerpt).toBeVisible();

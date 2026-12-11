@@ -413,6 +413,9 @@ export function Simulator({ lang }: { lang: Lang }) {
   }, [page, allRows]);
   const readGenId = useId();
   const displayedGenerationsId = useId();
+  // Beskrivinga på Utvid-knappen skal ikkje endre seg medan knappen har fokus:
+  // då les NVDA både endringa og direktemeldinga samtidig, og tala blir blanda.
+  const [describedGen, setDescribedGen] = useState<number | null>(null);
   const resetDialogRef = useRef<HTMLDialogElement>(null);
   const resetCancelRef = useRef<HTMLButtonElement>(null);
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
@@ -1100,12 +1103,14 @@ export function Simulator({ lang }: { lang: Lang }) {
                       </ul>
                       <div className="ml-auto max-w-full shrink-0">
                         <p id={displayedGenerationsId} className="sr-only">
-                          {t("displayedGenerations", { n: lastGen })}
+                          {t("displayedGenerations", { n: describedGen ?? lastGen })}
                         </p>
                         <Button
                           type="button"
                           variant="outline"
                           aria-describedby={displayedGenerationsId}
+                          onBlur={() => setDescribedGen(null)}
+                          onFocus={() => setDescribedGen(lastGen)}
                           onClick={extend}
                         >
                           <span className="grid">

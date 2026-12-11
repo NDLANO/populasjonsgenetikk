@@ -461,8 +461,14 @@ for (const [lang, t] of langs) {
     await page.getByRole("button", { name: t.readButton, exact: true }).click();
     const readout = page.locator('p[aria-live="polite"]');
     const locale = lang === "nn" ? "nn-NO" : "nb-NO";
-    const quarter = (0.25).toLocaleString(locale, { minimumFractionDigits: 3 });
-    const one = (1).toLocaleString(locale, { minimumFractionDigits: 2 });
+    // Bruk samme Intl-miljø som appen, ikke Node sin separate locale-støtte.
+    const { quarter, one } = await page.evaluate(
+      (locale) => ({
+        quarter: (0.25).toLocaleString(locale, { minimumFractionDigits: 3 }),
+        one: (1).toLocaleString(locale, { minimumFractionDigits: 2 }),
+      }),
+      locale,
+    );
     await expect(readout.locator('[aria-hidden="true"]')).toContainText(
       `A₁A₁ (Populasjon 1) = ${quarter}, A₁A₂`,
     );

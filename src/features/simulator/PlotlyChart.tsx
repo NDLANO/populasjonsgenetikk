@@ -69,6 +69,10 @@ export function PlotlyChart(props: Props) {
           size: 13,
         };
         const grid = tokenColor("--colors-stroke-discrete", "#E4E4E7");
+        // Plotly forventer pikselverdier; avstanden hentes fra NDLAs spacing-token.
+        const tickLabelGap = Number.parseFloat(
+          getComputedStyle(el).getPropertyValue("--spacing-xxsmall"),
+        );
         const resolved: ChartSeries[] = series.map((s) => ({
           key: s.key,
           name: s.name,
@@ -90,6 +94,7 @@ export function PlotlyChart(props: Props) {
           },
           xaxis: {
             title: { text: xTitle, font },
+            ticklabelstandoff: tickLabelGap,
             range: [0, lastGen],
             dtick: tickStep(lastGen),
             gridcolor: grid,
@@ -97,6 +102,7 @@ export function PlotlyChart(props: Props) {
           },
           yaxis: {
             title: { text: yTitle, font },
+            ticklabelstandoff: tickLabelGap,
             range: [0, 1],
             dtick: 0.2,
             tickformat: ".1f",

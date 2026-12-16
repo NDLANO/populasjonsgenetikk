@@ -422,6 +422,7 @@ export function Simulator({ lang }: { lang: Lang }) {
   // då les NVDA både endringa og direktemeldinga samtidig, og tala blir blanda.
   const [describedGen, setDescribedGen] = useState<number | null>(null);
   const resetDialogRef = useRef<HTMLDialogElement>(null);
+  const resetButtonRef = useRef<HTMLButtonElement>(null);
   const resetCancelRef = useRef<HTMLButtonElement>(null);
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
     setS((prev) => ({ ...prev, [k]: v }));
@@ -867,6 +868,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <Button
                     type="button"
                     variant="outline"
+                    ref={resetButtonRef}
                     aria-haspopup="dialog"
                     onClick={() => {
                       resetDialogRef.current?.showModal();
@@ -892,12 +894,16 @@ export function Simulator({ lang }: { lang: Lang }) {
                           setView("alleles");
                           setRuleErrors([]);
                           setResetCount((n) => n + 1);
+                          // close() gir først fokus tilbake til opnaren. Set namnet før
+                          // dette skjer, utan ei ekstra live-melding som kan lesast samtidig.
+                          resetButtonRef.current?.setAttribute("aria-label", t("resetStatus"));
                           resetDialogRef.current?.close();
                           window.clearTimeout(resetFocusTimer.current);
-                          resetFocusTimer.current = window.setTimeout(
-                            () => settingsHeadingRef.current?.focus(),
-                            RESET_FOCUS_DELAY_MS,
-                          );
+                          resetFocusTimer.current = window.setTimeout(() => {
+                            settingsHeadingRef.current?.focus();
+                            // Gjenopprett namnet først etter at knappen har mista fokus.
+                            resetButtonRef.current?.removeAttribute("aria-label");
+                          }, RESET_FOCUS_DELAY_MS);
                         }}
                       >
                         {t("resetOk")}

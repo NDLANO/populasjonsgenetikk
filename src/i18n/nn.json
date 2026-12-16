@@ -37,6 +37,7 @@
   "migrationHelp": "Delen av mottakarpopulasjonen som blir erstatta av migrantar i kvar generasjon. Du kan bruke verdiar frå 0 til 1. Ein migrasjonsrate på 0,05 svarer til 5 %.",
   "run": "Køyr simulering",
   "reset": "Tilbakestill",
+  "resetStatus": "Status: Tilbakestilt",
   "resetConfirm": "Vil du starte heilt på nytt?",
   "resetOk": "OK",
   "resetCancel": "Avbryt",

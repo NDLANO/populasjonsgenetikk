@@ -528,6 +528,13 @@ for (const [lang, t] of langs) {
 
     // OK set alt tilbake til standard.
     await reset.click();
+    const resetElement = await reset.elementHandle();
+    await reset.evaluate((button) => {
+      button.addEventListener("focus", () => {
+        button.dataset.resetFocusName =
+          button.getAttribute("aria-label") ?? button.textContent ?? "";
+      });
+    });
     await dialog.getByRole("button", { name: t.resetOk }).click();
     await expect(dialog).toBeHidden();
     await expect(gens).toHaveValue("100");
@@ -536,6 +543,9 @@ for (const [lang, t] of langs) {
     await expect(title).toHaveAccessibleName(t.settingsHeading);
     await expect(title).toHaveAccessibleDescription("");
     await expect(title).toHaveAttribute("tabindex", "-1");
+    expect(await resetElement?.getAttribute("data-reset-focus-name")).toBe(t.resetStatus);
+    await expect(reset).toHaveAccessibleName(t.reset);
+    await expect(reset).not.toHaveAttribute("aria-label");
     expect(await headingBefore?.evaluate((element) => element.isConnected)).toBe(true);
     expect(await dialogBefore?.evaluate((element) => element.isConnected)).toBe(true);
     // Også når innstillingene allerede står på standardverdiene.
@@ -546,6 +556,8 @@ for (const [lang, t] of langs) {
     await expect(title).toBeFocused();
     await expect(gens).toHaveValue("100");
     await expect(gens).not.toHaveAttribute("aria-invalid", "true");
+    expect(await resetElement?.getAttribute("data-reset-focus-name")).toBe(t.resetStatus);
+    await expect(reset).toHaveAccessibleName(t.reset);
   });
 }
 

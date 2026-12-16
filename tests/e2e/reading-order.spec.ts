@@ -583,6 +583,22 @@ for (const [lang, t] of langs) {
 }
 
 for (const [lang, t] of langs) {
+  test(`avlesningen nullstilles når visningen byttes (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    await page.getByRole("radio", { name: t.viewGenotypes, exact: true }).check();
+    await page.getByRole("button", { name: t.readButton, exact: true }).click();
+    const readout = page.locator('p[aria-live="polite"]:not(.sr-only)');
+    await expect(readout).toContainText("A₁A₂");
+    await page.getByRole("radio", { name: t.viewAlleles, exact: true }).check();
+    await expect(readout).toBeEmpty();
+    await page.getByRole("button", { name: t.readButton, exact: true }).click();
+    await expect(readout).toContainText("A₁ (");
+    await expect(readout).not.toContainText("A₁A₂");
+  });
+}
+
+for (const [lang, t] of langs) {
   test(`punktum skiller verdier bare i opplesningen (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("button", { name: t.run, exact: true }).click();

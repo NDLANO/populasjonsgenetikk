@@ -1039,7 +1039,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                             name="view"
                             className="size-5 accent-(--colors-primary)"
                             checked={view === v}
-                            onChange={() => setView(v)}
+                            onChange={() => {
+                              setView(v);
+                              // Avlesningen gjelder forrige visning og skal ikke bli stående.
+                              setReadout("");
+                            }}
                           />
                           {t(v === "alleles" ? "viewAlleles" : "viewGenotypes")}
                         </label>

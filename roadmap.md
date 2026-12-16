@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Nullstille avlesningen under «Les av en bestemt generasjon» når visningen byttes.
+
 - [x] Behold oppsettets h2 og dialog ved tilbakestilling; forny felttekst og fokuser h2, uten endring ved Avbryt eller Escape.
 
 - [x] Lik bredde på tilbakeknappene i tabellvisningen og undersøke figur-/tabelltekster.

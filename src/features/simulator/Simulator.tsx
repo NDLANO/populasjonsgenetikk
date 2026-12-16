@@ -22,6 +22,7 @@ import {
   CardFooter,
   CardHeader,
   Checkbox,
+  FullscreenButton,
   Input,
 } from "@/design-system/ndla-designsystem-2be42c";
 import { formatNumber, hasExplicitLang, translator, type Lang, type TextKey } from "@/i18n/i18n";
@@ -548,7 +549,7 @@ export function Simulator({ lang }: { lang: Lang }) {
   return (
     <EmptyFieldsContext.Provider value={emptyCtx}>
       <div
-        className={`relative flex min-h-screen flex-col ${showLanguageLinks ? "pt-12" : "pt-4"}`}
+        className={`relative flex min-h-screen flex-col pl-(--spacing-xxsmall) ${showLanguageLinks ? "pt-12" : "pt-4"}`}
       >
         <header className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1 basis-80 space-y-1">
@@ -1312,6 +1313,11 @@ export function Simulator({ lang }: { lang: Lang }) {
         >
           <div className="relative flex w-full items-center gap-2">
             <div aria-hidden="true" className="h-1 flex-1 bg-primary" />
+            <FullscreenButton
+              embeddedLabel={t("openWindow")}
+              fullscreenLabel={t("openFullscreen")}
+              exitLabel={t("exitFullscreen")}
+            />
             <Button
               ref={licenseButtonRef}
               type="button"

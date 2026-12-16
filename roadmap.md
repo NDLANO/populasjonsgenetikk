@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Gi tastaturmarkering plass til venstre og legge fullskjermknapp ved opphavsrett, som i KI-kviss.
+
 - [x] Gi midlertidig fokus på tilbakestillingsknappen statusnavnet «Status: Tilbakestilt», med uendret sluttfokus og avbryt.
 
 - [x] Nullstille avlesningen under «Les av en bestemt generasjon» når visningen byttes.

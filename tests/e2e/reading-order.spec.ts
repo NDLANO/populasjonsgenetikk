@@ -48,6 +48,35 @@ async function readingTree(page: Page) {
 }
 
 for (const [lang, t] of langs) {
+  test(`fullskjerm og eget vindu (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    const footer = page.getByTestId("iframe-bottom-line");
+    const fullscreen = footer.getByRole("button", { name: t.openFullscreen, exact: true });
+    const license = footer.getByRole("button", { name: t.licenseButton, exact: true });
+    await expect(fullscreen).toBeVisible();
+    const fullscreenBox = await fullscreen.boundingBox();
+    const licenseBox = await license.boundingBox();
+    expect(fullscreenBox!.x + fullscreenBox!.width).toBeLessThan(licenseBox!.x);
+    await fullscreen.click();
+    await expect(footer.getByRole("button", { name: t.exitFullscreen, exact: true })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+    await footer.getByRole("button", { name: t.exitFullscreen, exact: true }).click();
+    await expect(fullscreen).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+    await expect(page.getByRole("radio", { name: "2", exact: true })).toBeChecked();
+
+    await page.goto("/iframe-test");
+    await page.setContent(`<iframe title="Evolusjonssimulator" src="/?lang=${lang}"></iframe>`);
+    const frame = page.frameLocator('iframe[title="Evolusjonssimulator"]');
+    await expect(frame.getByRole("button", { name: t.openWindow, exact: true })).toBeVisible();
+    const popupPromise = page.waitForEvent("popup");
+    await frame.getByRole("button", { name: t.openWindow, exact: true }).click();
+    const popup = await popupPromise;
+    await expect(popup).toHaveURL(new RegExp(`lang=${lang}`));
+    await expect(popup.getByRole("button", { name: t.openFullscreen, exact: true })).toBeVisible();
+    await popup.close();
+  });
+
   test(`startfrekvens holder grensene ved gjentatt inntasting (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("radio", { name: "1", exact: true }).check();

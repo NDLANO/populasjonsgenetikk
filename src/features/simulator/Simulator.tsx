@@ -133,6 +133,9 @@ type EmptyFields = {
   message: string;
   ruleMessage: string;
 };
+// Tid nettlesaren treng på å gjere sida tilgjengeleg att etter ein modal dialog.
+const RESET_FOCUS_DELAY_MS = 150;
+
 const EmptyFieldsContext = createContext<EmptyFields>({
   resetVersion: 0,
   report: () => {},
@@ -369,9 +372,11 @@ export function Simulator({ lang }: { lang: Lang }) {
   const [ruleErrors, setRuleErrors] = useState<ValidationError[]>([]);
   // Forny felttekst også når den numeriske standardverdien er uendret.
   const [resetCount, setResetCount] = useState(0);
-  useEffect(() => {
-    if (resetCount > 0) settingsHeadingRef.current?.focus();
-  }, [resetCount]);
+  // Medan dialogen er open, er resten av sida utilgjengeleg for skjermlesaren. Vent til
+  // nettlesaren har gjort ho tilgjengeleg att før fokus flyttast, elles finn ikkje NVDA
+  // overskrifta og les frå toppen av artikkelen rundt ramma.
+  const resetFocusTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(resetFocusTimer.current), []);
   const [emptyFields, setEmptyFields] = useState<Record<string, string>>({});
   const emptyCtx = useMemo<EmptyFields>(
     () => ({
@@ -888,8 +893,11 @@ export function Simulator({ lang }: { lang: Lang }) {
                           setRuleErrors([]);
                           setResetCount((n) => n + 1);
                           resetDialogRef.current?.close();
-                          // Flytt fokus i same handling, før nettlesaren rekk å melde fokus andre stader.
-                          settingsHeadingRef.current?.focus();
+                          window.clearTimeout(resetFocusTimer.current);
+                          resetFocusTimer.current = window.setTimeout(
+                            () => settingsHeadingRef.current?.focus(),
+                            RESET_FOCUS_DELAY_MS,
+                          );
                         }}
                       >
                         {t("resetOk")}

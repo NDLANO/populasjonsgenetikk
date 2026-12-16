@@ -1303,7 +1303,7 @@ export function Simulator({ lang }: { lang: Lang }) {
         */}
         <footer
           data-testid="iframe-bottom-line"
-          className="sticky bottom-0 z-10 mt-3 shrink-0 bg-background"
+          className="sticky bottom-0 z-10 mt-3 shrink-0 bg-background pb-(--spacing-xxsmall)"
           onKeyDown={(e) => {
             if (e.key === "Escape" && licenseOpen) {
               setLicenseOpen(false);

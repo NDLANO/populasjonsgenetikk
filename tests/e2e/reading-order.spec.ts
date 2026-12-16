@@ -54,6 +54,7 @@ for (const [lang, t] of langs) {
     const fullscreen = footer.getByRole("button", { name: t.openFullscreen, exact: true });
     const license = footer.getByRole("button", { name: t.licenseButton, exact: true });
     await expect(fullscreen).toBeVisible();
+    await expect(fullscreen.locator("svg.lucide-maximize-2")).toBeVisible();
     const fullscreenBox = await fullscreen.boundingBox();
     const licenseBox = await license.boundingBox();
     expect(fullscreenBox!.x + fullscreenBox!.width).toBeLessThan(licenseBox!.x);
@@ -69,6 +70,12 @@ for (const [lang, t] of langs) {
     await page.setContent(`<iframe title="Evolusjonssimulator" src="/?lang=${lang}"></iframe>`);
     const frame = page.frameLocator('iframe[title="Evolusjonssimulator"]');
     await expect(frame.getByRole("button", { name: t.openWindow, exact: true })).toBeVisible();
+    // I iframe åpnes et nytt vindu, ikke fullskjerm: ikonet skal vise det.
+    await expect(
+      frame
+        .getByRole("button", { name: t.openWindow, exact: true })
+        .locator("svg.lucide-square-arrow-out-up-right"),
+    ).toBeVisible();
     const popupPromise = page.waitForEvent("popup");
     await frame.getByRole("button", { name: t.openWindow, exact: true }).click();
     const popup = await popupPromise;

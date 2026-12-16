@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { PlotlyChart } from "./PlotlyChart";
+import { WindowButton } from "./WindowButton";
 import { sampleRows } from "./chart";
 import { spokenText, spokenValues } from "./spoken";
 
@@ -22,7 +23,6 @@ import {
   CardFooter,
   CardHeader,
   Checkbox,
-  FullscreenButton,
   Input,
 } from "@/design-system/ndla-designsystem-2be42c";
 import { formatNumber, hasExplicitLang, translator, type Lang, type TextKey } from "@/i18n/i18n";
@@ -1313,7 +1313,7 @@ export function Simulator({ lang }: { lang: Lang }) {
         >
           <div className="relative flex w-full items-center gap-2">
             <div aria-hidden="true" className="h-1 flex-1 bg-primary" />
-            <FullscreenButton
+            <WindowButton
               embeddedLabel={t("openWindow")}
               fullscreenLabel={t("openFullscreen")}
               exitLabel={t("exitFullscreen")}

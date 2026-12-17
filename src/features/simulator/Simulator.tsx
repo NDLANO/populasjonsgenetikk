@@ -1276,7 +1276,7 @@ export function Simulator({ lang }: { lang: Lang }) {
         */}
         <div className="absolute inset-x-0 top-0 z-10 flex w-full items-center gap-2">
           {/* Farga strek markerer kvar simuleringa startar i artikkelen. */}
-          <div aria-hidden="true" className="h-1 flex-1 bg-primary" />
+          <div aria-hidden="true" className="h-1 flex-1 bg-muted" />
           {showLanguageLinks && (
             <nav aria-label={t("language")} className="flex gap-2 text-sm">
               <a
@@ -1312,7 +1312,7 @@ export function Simulator({ lang }: { lang: Lang }) {
           }}
         >
           <div className="relative flex w-full items-center gap-2">
-            <div aria-hidden="true" className="h-1 flex-1 bg-primary" />
+            <div aria-hidden="true" className="h-1 flex-1 bg-muted" />
             <WindowButton
               embeddedLabel={t("openWindow")}
               fullscreenLabel={t("openFullscreen")}

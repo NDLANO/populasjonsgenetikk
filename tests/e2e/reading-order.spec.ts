@@ -54,6 +54,13 @@ for (const [lang, t] of langs) {
     const fullscreen = footer.getByRole("button", { name: t.openFullscreen, exact: true });
     const license = footer.getByRole("button", { name: t.licenseButton, exact: true });
     await expect(fullscreen).toBeVisible();
+    const framePadding = (target: Page) =>
+      target.locator(".simulator-frame").evaluate((el) => ({
+        actual: getComputedStyle(el).paddingLeft,
+        expected: getComputedStyle(el).getPropertyValue("--spacing-small").trim(),
+      }));
+    const standalonePadding = await framePadding(page);
+    expect(standalonePadding.actual).toBe(standalonePadding.expected);
     await expect(fullscreen.locator("svg.lucide-maximize-2")).toBeVisible();
     const fullscreenBox = await fullscreen.boundingBox();
     const licenseBox = await license.boundingBox();
@@ -61,6 +68,8 @@ for (const [lang, t] of langs) {
     await fullscreen.click();
     await expect(footer.getByRole("button", { name: t.exitFullscreen, exact: true })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+    const fullscreenPadding = await framePadding(page);
+    expect(fullscreenPadding.actual).toBe(fullscreenPadding.expected);
     await footer.getByRole("button", { name: t.exitFullscreen, exact: true }).click();
     await expect(fullscreen).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
@@ -70,6 +79,11 @@ for (const [lang, t] of langs) {
     await page.setContent(`<iframe title="Evolusjonssimulator" src="/?lang=${lang}"></iframe>`);
     const frame = page.frameLocator('iframe[title="Evolusjonssimulator"]');
     await expect(frame.getByRole("button", { name: t.openWindow, exact: true })).toBeVisible();
+    const embeddedPadding = await frame.locator(".simulator-frame").evaluate((el) => ({
+      actual: getComputedStyle(el).paddingLeft,
+      expected: getComputedStyle(el).getPropertyValue("--spacing-xxsmall").trim(),
+    }));
+    expect(embeddedPadding.actual).toBe(embeddedPadding.expected);
     // I iframe åpnes et nytt vindu, ikke fullskjerm: ikonet skal vise det.
     await expect(
       frame
@@ -81,6 +95,9 @@ for (const [lang, t] of langs) {
     const popup = await popupPromise;
     await expect(popup).toHaveURL(new RegExp(`lang=${lang}`));
     await expect(popup.getByRole("button", { name: t.openFullscreen, exact: true })).toBeVisible();
+    await expect(popup.locator("html")).toHaveAttribute("data-simulator-standalone", "");
+    const popupPadding = await framePadding(popup);
+    expect(popupPadding.actual).toBe(popupPadding.expected);
     await popup.close();
   });
 

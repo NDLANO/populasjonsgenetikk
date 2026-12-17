@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Gi innholdet luft til venstre i eget vindu og fullskjerm, og kontrollere iframe-visningen.
+
 - [x] Gi tastaturmarkering plass til venstre og legge fullskjermknapp ved opphavsrett, som i KI-kviss.
 
 - [x] Gi midlertidig fokus på tilbakestillingsknappen statusnavnet «Status: Tilbakestilt», med uendret sluttfokus og avbryt.

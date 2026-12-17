@@ -16,11 +16,18 @@ export function WindowButton({ embeddedLabel, fullscreenLabel, exitLabel }: Prop
   useEffect(() => {
     const update = () => {
       setEmbedded(window.self !== window.top);
+      document.documentElement.toggleAttribute(
+        "data-simulator-standalone",
+        window.self === window.top,
+      );
       setFullscreen(document.fullscreenElement !== null);
     };
     update();
     document.addEventListener("fullscreenchange", update);
-    return () => document.removeEventListener("fullscreenchange", update);
+    return () => {
+      document.removeEventListener("fullscreenchange", update);
+      document.documentElement.removeAttribute("data-simulator-standalone");
+    };
   }, []);
 
   const label = embedded ? embeddedLabel : fullscreen ? exitLabel : fullscreenLabel;

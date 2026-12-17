@@ -549,7 +549,7 @@ export function Simulator({ lang }: { lang: Lang }) {
   return (
     <EmptyFieldsContext.Provider value={emptyCtx}>
       <div
-        className={`relative flex min-h-screen flex-col pl-(--spacing-xxsmall) ${showLanguageLinks ? "pt-12" : "pt-4"}`}
+        className={`simulator-frame relative flex min-h-screen flex-col pl-(--spacing-xxsmall) ${showLanguageLinks ? "pt-12" : "pt-4"}`}
       >
         <header className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1 basis-80 space-y-1">

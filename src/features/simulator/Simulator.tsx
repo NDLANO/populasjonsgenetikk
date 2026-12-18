@@ -883,7 +883,6 @@ export function Simulator({ lang }: { lang: Lang }) {
                     type="button"
                     variant="outline"
                     ref={resetButtonRef}
-                    aria-haspopup="dialog"
                     onClick={() => {
                       resetDialogRef.current?.showModal();
                       resetCancelRef.current?.focus();

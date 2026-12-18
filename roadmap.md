@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Holde generasjonsbeskrivelsen på «Utvid» oppdatert uten fokusbytte; kontrollert fra 100 til 700 på nb/nn, også etter fokusretur, med axe uten A/AA-funn. 34 enhetstester, målrettet lint og byggkontroll består.
+- [ ] Direkte VoiceOver-/NVDA-kontroll av oppdatert «Utvid»-beskrivelse og eventuell gjentatt opplesning (venter på skjermlesertest hos brukeren).
 - [x] Ta inn språkvasken på bokmål og nynorsk og kontrollere de tre sidene, dialoger og skjulte meldinger (31 enhetstester og målrettet nettlesertest med axe på begge målformer).
 - [x] Behold de to eksisterende flaskehalsmeldingene i samsvar med beregningene, bekreftet av brukeren.
 - [ ] Samlet lint: leverandørkopien av designsystemet har 24 feil; venter på rettet bibliotekversjon. Endrede filer består kodekontrollen.

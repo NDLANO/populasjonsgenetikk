@@ -248,9 +248,9 @@ for (const [lang, t] of langs) {
       });
       await expect(resultAnnouncement).toHaveCount(1);
       await extendButton.press("Enter");
-      // Medan knappen har fokus, meldar berre direktemeldinga det nye talet.
+      // Beskrivinga må vere oppdatert òg når lesemodus ikkje utløyser blur/focus.
       await expect(extendButton).toHaveAccessibleDescription(
-        t.displayedGenerations.replace("{n}", "100"),
+        t.displayedGenerations.replace("{n}", "200"),
       );
       await expect(resultAnnouncement).toHaveCount(0);
       await expect(
@@ -258,17 +258,28 @@ for (const [lang, t] of langs) {
           hasText: t.displayedGenerations.replace("{n}", "200"),
         }),
       ).toHaveText(t.displayedGenerations.replace("{n}", "200"));
-      await extendButton.press("Enter");
+      for (const n of [300, 400, 500, 600, 700]) {
+        await extendButton.press("Enter");
+        await expect(extendButton).toBeFocused();
+        await expect(extendButton).toHaveAccessibleDescription(
+          t.displayedGenerations.replace("{n}", String(n)),
+        );
+        await expect(
+          page.locator('p[aria-live="polite"]').filter({
+            hasText: t.displayedGenerations.replace("{n}", String(n)),
+          }),
+        ).toHaveText(t.displayedGenerations.replace("{n}", String(n)));
+      }
       await extendButton.blur();
       await extendButton.focus();
       await expect(extendButton).toHaveAccessibleDescription(
-        t.displayedGenerations.replace("{n}", "300"),
+        t.displayedGenerations.replace("{n}", "700"),
       );
       await expect(
         page.locator('p[aria-live="polite"]').filter({
-          hasText: t.displayedGenerations.replace("{n}", "300"),
+          hasText: t.displayedGenerations.replace("{n}", "700"),
         }),
-      ).toHaveText(t.displayedGenerations.replace("{n}", "300"));
+      ).toHaveText(t.displayedGenerations.replace("{n}", "700"));
       await page.getByRole("button", { name: t.backToSettings, exact: true }).click();
       await page.getByRole("button", { name: t.run, exact: true }).click();
       await expect(resultAnnouncement).toHaveCount(1);

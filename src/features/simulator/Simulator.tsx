@@ -137,6 +137,28 @@ type EmptyFields = {
 // Tid nettlesaren treng på å gjere sida tilgjengeleg att etter ein modal dialog.
 const RESET_FOCUS_DELAY_MS = 150;
 
+/**
+ * Når ein modal dialog forsvinn, kan VoiceOver lese det som låg bak dialogen (til dømes
+ * grafen) i staden for knappen som fekk fokus tilbake. Fokus blir difor sleppt og sett på
+ * nytt i to steg etter lukkinga, slik at skjermlesaren får eit reelt fokusbyte å lese opp.
+ */
+function refocusAfterDialog(
+  button: HTMLButtonElement | null,
+  timer: { current: number | undefined },
+) {
+  window.clearTimeout(timer.current);
+  if (!button) return;
+  timer.current = window.setTimeout(() => {
+    if (document.activeElement !== button) return;
+    button.blur();
+    timer.current = window.setTimeout(() => {
+      // Ikkje ta fokus tilbake dersom brukaren alt har flytta seg vidare.
+      const active = document.activeElement;
+      if (active === null || active === document.body) button.focus();
+    }, RESET_FOCUS_DELAY_MS);
+  }, RESET_FOCUS_DELAY_MS);
+}
+
 const EmptyFieldsContext = createContext<EmptyFields>({
   resetVersion: 0,
   report: () => {},
@@ -303,15 +325,7 @@ function SettingsModal(props: {
         aria-labelledby={titleId}
         onClose={() => {
           triggerRef.current?.focus();
-          // VoiceOver les berre «knapp» når fokus kjem tilbake medan dialogen lukkast.
-          // Eit nytt fokus etter lukkinga gjer at namnet på knappen blir lese opp.
-          window.clearTimeout(refocusTimer.current);
-          refocusTimer.current = window.setTimeout(() => {
-            const trigger = triggerRef.current;
-            if (!trigger || document.activeElement !== trigger) return;
-            trigger.blur();
-            trigger.focus();
-          }, RESET_FOCUS_DELAY_MS);
+          refocusAfterDialog(triggerRef.current, refocusTimer);
         }}
         className="m-auto w-full max-w-md rounded-md border border-border bg-card p-4 text-foreground shadow-hard backdrop:bg-foreground/50"
         onClick={(e) => {
@@ -899,12 +913,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                       const button = resetButtonRef.current;
                       if (!button || button.hasAttribute("aria-label")) return;
                       // Avbryt og Escape: nytt fokus etter lukkinga, så VoiceOver les namnet på knappen.
-                      window.clearTimeout(resetFocusTimer.current);
-                      resetFocusTimer.current = window.setTimeout(() => {
-                        if (document.activeElement !== button) return;
-                        button.blur();
-                        button.focus();
-                      }, RESET_FOCUS_DELAY_MS);
+                      refocusAfterDialog(button, resetFocusTimer);
                     }}
                     className="m-auto w-full max-w-sm rounded-md border border-border bg-card p-4 text-foreground shadow-hard backdrop:bg-foreground/50"
                   >

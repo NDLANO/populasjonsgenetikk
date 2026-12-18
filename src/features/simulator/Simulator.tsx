@@ -568,7 +568,7 @@ export function Simulator({ lang }: { lang: Lang }) {
     <EmptyFieldsContext.Provider value={emptyCtx}>
       <div
         lang={lang}
-        className={`simulator-frame relative flex min-h-screen flex-col pl-(--spacing-xxsmall) ${showLanguageLinks ? "pt-12" : "pt-4"}`}
+        className={`simulator-frame relative flex min-h-screen flex-col px-(--spacing-xxsmall) ${showLanguageLinks ? "pt-12" : "pt-4"}`}
       >
         <header className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-2">
           <div className="min-w-0 flex-1 basis-80 space-y-1">
@@ -1284,7 +1284,7 @@ export function Simulator({ lang }: { lang: Lang }) {
           Topplinja og språkvalet står etter hovudinnhaldet i DOM, slik at
           skjermlesarar les innhaldet først.
         */}
-        <div className="absolute inset-x-0 top-0 z-10 flex w-full items-center gap-2">
+        <div className="absolute left-0 right-(--spacing-xxsmall) top-0 z-10 flex items-center gap-2">
           {/* Farga strek markerer kvar simuleringa startar i artikkelen. */}
           <div aria-hidden="true" className="h-1 flex-1 bg-(--colors-surface-brand-2-bold)" />
           {showLanguageLinks && (

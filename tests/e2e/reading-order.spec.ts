@@ -783,6 +783,8 @@ for (const [lang, t] of langs) {
     await done.click();
     await expect(dialog).not.toBeVisible();
     await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-label", t.paramsHeading);
+    await expect(trigger).toHaveAccessibleName(t.paramsHeading);
     await trigger.click();
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();

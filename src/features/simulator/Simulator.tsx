@@ -267,13 +267,16 @@ function SettingsModal(props: {
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const errId = useId();
   return (
     <div>
       <Button
+        ref={triggerRef}
         type="button"
         variant="outline"
+        aria-label={props.title}
         aria-haspopup="dialog"
         aria-describedby={props.hasError ? errId : undefined}
         /* Raud ramme og raud fokusring viser at noko i boksen må endrast. */
@@ -298,6 +301,7 @@ function SettingsModal(props: {
       <dialog
         ref={ref}
         aria-labelledby={titleId}
+        onClose={() => triggerRef.current?.focus()}
         className="m-auto w-full max-w-md rounded-md border border-border bg-card p-4 text-foreground shadow-hard backdrop:bg-foreground/50"
         onClick={(e) => {
           if (e.target === e.currentTarget) ref.current?.close();

@@ -896,6 +896,18 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <dialog
                     ref={resetDialogRef}
                     aria-labelledby="reset-confirm-h"
+                    onClose={() => {
+                      // OK flyttar fokus til overskrifta; då har knappen statusnamnet sitt.
+                      const button = resetButtonRef.current;
+                      if (!button || button.hasAttribute("aria-label")) return;
+                      // Avbryt og Escape: nytt fokus etter lukkinga, så VoiceOver les namnet på knappen.
+                      window.clearTimeout(resetFocusTimer.current);
+                      resetFocusTimer.current = window.setTimeout(() => {
+                        if (document.activeElement !== button) return;
+                        button.blur();
+                        button.focus();
+                      }, RESET_FOCUS_DELAY_MS);
+                    }}
                     className="m-auto w-full max-w-sm rounded-md border border-border bg-card p-4 text-foreground shadow-hard backdrop:bg-foreground/50"
                   >
                     <h3 id="reset-confirm-h" className="simulator-heading-3">

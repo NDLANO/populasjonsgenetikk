@@ -1,4 +1,4 @@
-import evolutionIllustration from "@/assets/evolution-mechanisms.webp.asset.json";
+import evolutionIllustration from "@/assets/billegrupper.png.asset.json";
 import { Copyright as CopyrightIcon, Info as InfoIcon } from "lucide-react";
 import {
   createContext,
@@ -1237,8 +1237,8 @@ export function Simulator({ lang }: { lang: Lang }) {
                 data-testid="start-illustration"
                 src={evolutionIllustration.url}
                 alt=""
-                width={2160}
-                height={340}
+                width={1186}
+                height={662}
                 fetchPriority="high"
                 className="pointer-events-none absolute inset-0 size-full object-contain object-bottom"
               />

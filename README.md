@@ -117,7 +117,7 @@ For hver generasjon beregnes mekanismene i fast rekkefølge i `src/features/simu
 ## Lisenser og kreditering
 
 - **Tekster og forklaringer:** CC BY-SA 4.0, Johan Vikan / NDLA (se `LICENSE-CONTENT.md`).
-- **Bakgrunnsillustrasjon på startsiden:** KI-generert med Lovable (OpenAI), delt under CC BY-SA 4.0. Dekorativ, ikke en faglig graf; kreditering vises også under ©-knappen i appen. Bildet vises bare før første kjøring og fyller ledig plass uten å øke høyden.
+- **Bakgrunnsillustrasjon på startsiden:** KI-generert, opphav: Lovable, delt under CC BY-SA 4.0. Dekorativ, ikke en faglig graf; kreditering vises også under ©-knappen i appen. Bildet vises bare før første kjøring og fyller ledig plass uten å øke høyden.
 - **Kildekode:** GPL-3.0 (se `LICENSE`).
 - **NDLAs designtokens:** `@ndla/preset-panda` (GPL-3.0).
 - **Grafer:** `plotly.js-basic-dist-min` (MIT), bundet lokalt og lastet dynamisk når resultatene vises.

@@ -22,7 +22,11 @@ function Index() {
   useEffect(() => {
     const l = langFromSearch(window.location.search);
     setLang(l);
-    document.documentElement.lang = l;
   }, []);
+  useEffect(() => {
+    // Static HTML starts in Bokmål. Set the DOM attribute explicitly after
+    // hydration; do not rely on React reconciling the <html> attribute.
+    document.documentElement.lang = lang;
+  }, [lang]);
   return <Simulator key={lang} lang={lang} />;
 }

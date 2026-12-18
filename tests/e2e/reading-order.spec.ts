@@ -51,18 +51,18 @@ for (const [lang, t] of langs) {
   test(`tallfeltenes skjermleserverdi følger tallet (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     const generations = page.getByRole("spinbutton", { name: t.generations, exact: true });
-    await expect(generations).toHaveAttribute("aria-valuetext", `${t.generations}: 100`);
+    await expect(generations).toHaveAttribute("aria-valuetext", "100");
     await generations.fill("200");
-    await expect(generations).toHaveAttribute("aria-valuetext", `${t.generations}: 200`);
+    await expect(generations).toHaveAttribute("aria-valuetext", "200");
     await generations.fill("");
     await expect(generations).not.toHaveAttribute("aria-valuetext");
     await expect(generations).toHaveAttribute("aria-invalid", "true");
     await generations.fill("100");
     await page.getByRole("button", { name: t.run, exact: true }).click();
     const read = page.getByRole("spinbutton", { name: t.readHeading, exact: true });
-    await expect(read).toHaveAttribute("aria-valuetext", `${t.readHeading}: 0`);
+    await expect(read).toHaveAttribute("aria-valuetext", "0");
     await read.fill("20");
-    await expect(read).toHaveAttribute("aria-valuetext", `${t.readHeading}: 20`);
+    await expect(read).toHaveAttribute("aria-valuetext", "20");
   });
 
   test(`fullskjerm og eget vindu (${lang})`, async ({ page }) => {

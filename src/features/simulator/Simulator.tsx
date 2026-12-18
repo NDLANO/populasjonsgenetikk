@@ -213,7 +213,7 @@ function NumberField(props: {
         min={props.min}
         max={props.max}
         step={props.step}
-        aria-valuetext={spokenNumberValue(props.label, text)}
+        aria-valuetext={spokenNumberValue(text)}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errId : undefined}
         onChange={(e) => {

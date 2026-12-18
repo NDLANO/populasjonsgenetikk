@@ -17,8 +17,7 @@ export function spokenValues(text: string): string {
 }
 
 /** Oppgi feltets faktiske tall, ikke plasseringen i min–maks-området. */
-export function spokenNumberValue(label: string, text: string): string | undefined {
+export function spokenNumberValue(text: string): string | undefined {
   if (text.trim() === "" || !Number.isFinite(Number(text))) return undefined;
-  const value = Number(text).toLocaleString("nb-NO", { maximumFractionDigits: 20 });
-  return `${spokenText(label)}: ${value}`;
+  return Number(text).toLocaleString("nb-NO", { maximumFractionDigits: 20 });
 }

@@ -26,18 +26,16 @@ describe("spokenValues", () => {
 });
 
 describe("spokenNumberValue", () => {
-  it("oppgir faktisk antall generasjoner på begge målformer", () => {
-    expect(spokenNumberValue("Antall generasjoner", "100")).toBe("Antall generasjoner: 100");
-    expect(spokenNumberValue("Talet på generasjonar", "200")).toBe("Talet på generasjonar: 200");
+  it("oppgir selve tallet uten å gjenta feltnavnet", () => {
+    expect(spokenNumberValue("100")).toBe("100");
+    expect(spokenNumberValue("200")).toBe("200");
   });
-  it("beholder presise rater som tall med desimalkomma, uten prosent eller subscript", () => {
-    expect(spokenNumberValue("Mutasjonsrate A₁ → A₂", "0.000001")).toBe(
-      "Mutasjonsrate A1 til A2: 0,000001",
-    );
-    expect(spokenNumberValue("Fitness A₁A₂", "0.25")).toBe("Fitness A1, A2: 0,25");
+  it("beholder presise rater som tall med desimalkomma, uten prosent", () => {
+    expect(spokenNumberValue("0.000001")).toBe("0,000001");
+    expect(spokenNumberValue("0.25")).toBe("0,25");
   });
   it("oppgir ikke en gammel tallverdi når feltet er tomt eller ugyldig", () => {
-    expect(spokenNumberValue("Antall generasjoner", "")).toBeUndefined();
-    expect(spokenNumberValue("Antall generasjoner", "ugyldig")).toBeUndefined();
+    expect(spokenNumberValue("")).toBeUndefined();
+    expect(spokenNumberValue("ugyldig")).toBeUndefined();
   });
 });

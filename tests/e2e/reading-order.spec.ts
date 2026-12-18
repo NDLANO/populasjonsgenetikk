@@ -48,6 +48,28 @@ async function readingTree(page: Page) {
 }
 
 for (const [lang, t] of langs) {
+  test(`forklaringsknappene beskrives av overskriftene (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    for (const [id, description, help] of [
+      ["selection-h", t.selection, t.selectionHelp],
+      ["mutation-h", t.mutation, t.mutationHelp],
+      ["drift-h", t.useDrift, t.driftHelp],
+      ["migration-h", t.useMigration, t.migrationHelp],
+    ]) {
+      const explanation = page
+        .getByText(t.explain, { exact: true })
+        .locator("..")
+        .and(page.locator(`[aria-describedby="${id}"]`));
+      await expect(explanation).toHaveAccessibleName(t.explain);
+      await expect(explanation).toHaveAccessibleDescription(description);
+      await explanation.focus();
+      await explanation.press("Enter");
+      await expect(page.getByText(help, { exact: true })).toBeVisible();
+      await explanation.press("Enter");
+      await expect(page.getByText(help, { exact: true })).not.toBeVisible();
+    }
+  });
+
   test(`tallfeltenes skjermleserverdi følger tallet (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     const generations = page.getByRole("spinbutton", { name: t.generations, exact: true });

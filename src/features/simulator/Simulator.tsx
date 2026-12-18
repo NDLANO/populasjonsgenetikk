@@ -317,12 +317,21 @@ function SettingsModal(props: {
   );
 }
 
-function Info({ summary, children }: { summary: string; children: ReactNode }) {
+function Info({
+  summary,
+  describedBy,
+  children,
+}: {
+  summary: string;
+  describedBy: string;
+  children: ReactNode;
+}) {
   return (
     <details className="contents text-sm [&::details-content]:basis-full">
       <summary
         className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-(--colors-text-link) hover:bg-(--colors-surface-action-subtle-hover)"
         title={summary}
+        aria-describedby={describedBy}
       >
         <InfoIcon aria-hidden="true" className="size-4" />
         <span className="sr-only">{summary}</span>
@@ -643,7 +652,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <h3 id="selection-h" className="text-foreground simulator-heading-3">
                       {t("selection")}
                     </h3>
-                    <Info summary={t("explain")}>{t("selectionHelp")}</Info>
+                    <Info summary={t("explain")} describedBy="selection-h">
+                      {t("selectionHelp")}
+                    </Info>
                   </div>
                   <div className="space-y-3">
                     {pops.map((pop) => (
@@ -675,7 +686,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <h3 id="mutation-h" className="text-foreground simulator-heading-3">
                       {t("mutation")}
                     </h3>
-                    <Info summary={t("explain")}>{t("mutationHelp")}</Info>
+                    <Info summary={t("explain")} describedBy="mutation-h">
+                      {t("mutationHelp")}
+                    </Info>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <NumberField
@@ -704,7 +717,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   <div>
                     <div className="flex flex-wrap items-center gap-x-1">
                       {/* h3 som «Naturlig seleksjon» og «Mutasjon»: same nivå, kan nåast med H. */}
-                      <h3 className="w-0 grow max-w-max simulator-heading-3">
+                      <h3 id="drift-h" className="w-0 grow max-w-max simulator-heading-3">
                         <Check
                           className="simulator-heading-3"
                           label={t("useDrift")}
@@ -712,7 +725,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                           onChange={(v) => set("useDrift", v)}
                         />
                       </h3>
-                      <Info summary={t("explain")}>{t("driftHelp")}</Info>
+                      <Info summary={t("explain")} describedBy="drift-h">
+                        {t("driftHelp")}
+                      </Info>
                     </div>
                     {s.useDrift && (
                       <SettingsModal
@@ -786,7 +801,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <>
                         <div className="flex flex-wrap items-center gap-x-1">
                           {/* h3 som «Naturlig seleksjon» og «Mutasjon»: same nivå, kan nåast med H. */}
-                          <h3 className="w-0 grow max-w-max simulator-heading-3">
+                          <h3 id="migration-h" className="w-0 grow max-w-max simulator-heading-3">
                             <Check
                               className="simulator-heading-3"
                               label={t("useMigration")}
@@ -794,7 +809,9 @@ export function Simulator({ lang }: { lang: Lang }) {
                               onChange={(v) => set("useMigration", v)}
                             />
                           </h3>
-                          <Info summary={t("explain")}>{t("migrationHelp")}</Info>
+                          <Info summary={t("explain")} describedBy="migration-h">
+                            {t("migrationHelp")}
+                          </Info>
                         </div>
                         {s.useMigration && (
                           <SettingsModal

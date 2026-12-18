@@ -14,7 +14,7 @@ import {
 import { PlotlyChart } from "./PlotlyChart";
 import { WindowButton } from "./WindowButton";
 import { sampleRows } from "./chart";
-import { spokenText, spokenValues } from "./spoken";
+import { spokenNumberValue, spokenText, spokenValues } from "./spoken";
 
 import {
   Button,
@@ -213,6 +213,7 @@ function NumberField(props: {
         min={props.min}
         max={props.max}
         step={props.step}
+        aria-valuetext={spokenNumberValue(props.label, text)}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errId : undefined}
         onChange={(e) => {

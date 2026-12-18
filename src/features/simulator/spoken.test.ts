@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spokenText, spokenValues } from "./spoken";
+import { spokenNumberValue, spokenText, spokenValues } from "./spoken";
 
 describe("spokenText", () => {
   it("leser genotyper som to allel", () => {
@@ -22,5 +22,22 @@ describe("spokenValues", () => {
     expect(spokenValues("A₁A₁ = 1,00, A₁A₂ = 1,00, A₂A₂ = 1,00")).toBe(
       "A1, A1 = 1,00. A1, A2 = 1,00. A2, A2 = 1,00.",
     );
+  });
+});
+
+describe("spokenNumberValue", () => {
+  it("oppgir faktisk antall generasjoner på begge målformer", () => {
+    expect(spokenNumberValue("Antall generasjoner", "100")).toBe("Antall generasjoner: 100");
+    expect(spokenNumberValue("Talet på generasjonar", "200")).toBe("Talet på generasjonar: 200");
+  });
+  it("beholder presise rater som tall med desimalkomma, uten prosent eller subscript", () => {
+    expect(spokenNumberValue("Mutasjonsrate A₁ → A₂", "0.000001")).toBe(
+      "Mutasjonsrate A1 til A2: 0,000001",
+    );
+    expect(spokenNumberValue("Fitness A₁A₂", "0.25")).toBe("Fitness A1, A2: 0,25");
+  });
+  it("oppgir ikke en gammel tallverdi når feltet er tomt eller ugyldig", () => {
+    expect(spokenNumberValue("Antall generasjoner", "")).toBeUndefined();
+    expect(spokenNumberValue("Antall generasjoner", "ugyldig")).toBeUndefined();
   });
 });

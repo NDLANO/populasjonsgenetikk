@@ -510,24 +510,6 @@ export function Simulator({ lang }: { lang: Lang }) {
     [series, perPop],
   );
 
-  // Tekstalternativ til grafen: start, slutt, botn og topp for kvar serie.
-  const seriesText = useMemo(
-    () =>
-      plotSeries.map((s, k) => {
-        const values = chartData.map((row) => row[`s${k}`] ?? 0);
-        const first = values[0] ?? 0;
-        const last = values[values.length - 1] ?? 0;
-        let min = first;
-        let max = first;
-        for (const v of values) {
-          if (v < min) min = v;
-          if (v > max) max = v;
-        }
-        return { name: s.name, start: first, end: last, min, max };
-      }),
-    [chartData, plotSeries],
-  );
-
   const lastGen = run ? run.result.freqs.length - 1 : 0;
 
   function readOff() {
@@ -1139,27 +1121,6 @@ export function Simulator({ lang }: { lang: Lang }) {
                         </Button>
                       </div>
                     </div>
-
-                    {/* Tekstalternativet til grafen er for skjermlesarar, så det tek ikkje plass i den faste ramma. */}
-                    <section className="sr-only">
-                      <h3 id="chart-text-h" className="simulator-heading-3">
-                        {t("chartTextHeading")}
-                      </h3>
-                      <ul className="mt-1 grid list-disc gap-x-4 gap-y-1 pl-5 text-sm sm:grid-cols-2">
-                        {seriesText.map((s) => (
-                          <li key={s.name}>
-                            <span className="font-medium">{spokenText(s.name)}</span>
-                            {": "}
-                            {t("chartTextLine", {
-                              start: fmt(s.start),
-                              end: fmt(s.end),
-                              min: fmt(s.min),
-                              max: fmt(s.max),
-                            })}
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
                   </figure>
 
                   <div className="flex flex-wrap items-start gap-(--spacing-small)">

@@ -48,6 +48,19 @@ async function readingTree(page: Page) {
 }
 
 for (const [lang, t] of langs) {
+  test(`alleltekst har pauser og følger appens språk (${lang})`, async ({ page }) => {
+    await page.goto(`/?lang=${lang}`);
+    const start = page.getByRole("spinbutton", { name: "Startfrekvens: A 1", exact: true });
+    await expect(start).toBeVisible();
+    await expect(page.locator(".simulator-frame")).toHaveAttribute("lang", lang);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(start).toHaveAttribute("aria-valuetext", "0,5");
+    for (const name of ["Fitness: A 1, A 1", "Fitness: A 1, A 2", "Fitness: A 2, A 2"]) {
+      await expect(page.getByRole("spinbutton", { name, exact: true })).toHaveValue("1");
+    }
+    await expect(page.getByText(t.startFreq, { exact: true })).toBeVisible();
+  });
+
   test(`forklaringsknappene beskrives av overskriftene (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     for (const [id, description, help] of [
@@ -718,7 +731,7 @@ for (const [lang, t] of langs) {
       `A₁A₁ (Populasjon 1) = ${quarter}, A₁A₂`,
     );
     await expect(readout.locator(".sr-only")).toContainText(
-      `A1, A1 (Populasjon 1) = ${quarter}. A1, A2`,
+      `A 1, A 1 (Populasjon 1) = ${quarter}. A 1, A 2`,
     );
     await expect(readout.locator(".sr-only")).toHaveText(
       new RegExp(`${quarter.replace(".", "\\.")}\\.$`),
@@ -730,8 +743,8 @@ for (const [lang, t] of langs) {
       `A₁A₁ = ${one}, A₁A₂ = ${one}, A₂A₂ = ${one}`,
     ]);
     await expect(fitness.locator(".sr-only")).toHaveText([
-      `A1, A1 = ${one}. A1, A2 = ${one}. A2, A2 = ${one}.`,
-      `A1, A1 = ${one}. A1, A2 = ${one}. A2, A2 = ${one}.`,
+      `A 1, A 1 = ${one}. A 1, A 2 = ${one}. A 2, A 2 = ${one}.`,
+      `A 1, A 1 = ${one}. A 1, A 2 = ${one}. A 2, A 2 = ${one}.`,
     ]);
   });
 }

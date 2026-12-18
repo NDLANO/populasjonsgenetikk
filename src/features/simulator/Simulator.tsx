@@ -264,10 +264,12 @@ function SettingsModal(props: {
   closeLabel: string;
   hasError: boolean;
   errorText: string;
+  announceReturn?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const [returnMessage, setReturnMessage] = useState("");
   const titleId = useId();
   const errId = useId();
   return (
@@ -286,6 +288,7 @@ function SettingsModal(props: {
             : undefined
         }
         onClick={() => {
+          setReturnMessage("");
           ref.current?.showModal();
           // Start lesinga øvst i dialogen; overskrifta er ikkje eit Tab-stopp.
           ref.current?.querySelector<HTMLElement>("h3")?.focus();
@@ -301,7 +304,10 @@ function SettingsModal(props: {
       <dialog
         ref={ref}
         aria-labelledby={titleId}
-        onClose={() => triggerRef.current?.focus()}
+        onClose={() => {
+          triggerRef.current?.focus();
+          if (props.announceReturn) setReturnMessage(props.title);
+        }}
         className="m-auto w-full max-w-md rounded-md border border-border bg-card p-4 text-foreground shadow-hard backdrop:bg-foreground/50"
         onClick={(e) => {
           if (e.target === e.currentTarget) ref.current?.close();
@@ -317,6 +323,11 @@ function SettingsModal(props: {
           </Button>
         </div>
       </dialog>
+      {props.announceReturn && (
+        <p role="status" aria-atomic="true" className="sr-only">
+          {returnMessage}
+        </p>
+      )}
     </div>
   );
 }
@@ -1169,6 +1180,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <div className="ml-auto">
                       <SettingsModal
                         title={t("paramsHeading")}
+                        announceReturn
                         closeLabel={t("done")}
                         hasError={false}
                         errorText=""

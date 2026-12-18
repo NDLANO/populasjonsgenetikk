@@ -785,10 +785,14 @@ for (const [lang, t] of langs) {
     await expect(trigger).toBeFocused();
     await expect(trigger).toHaveAttribute("aria-label", t.paramsHeading);
     await expect(trigger).toHaveAccessibleName(t.paramsHeading);
+    const returnStatus = trigger.locator("..").getByRole("status");
+    await expect(returnStatus).toHaveText(t.paramsHeading);
     await trigger.click();
+    await expect(returnStatus).toBeEmpty();
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
     await expect(trigger).toBeFocused();
+    await expect(returnStatus).toHaveText(t.paramsHeading);
 
     const copyright = page.getByRole("button", { name: t.licenseButton, exact: true });
     await copyright.click();

@@ -41,7 +41,7 @@
   "resetOk": "OK",
   "resetCancel": "Avbryt",
   "errorsHeading": "Rett opp dette før du køyrer simuleringa:",
-  "err_bottleneckStart": "Startgenerasjonen for flaskehalsen må vere mindre enn talet på generasjonar.",
+  "err_bottleneckStart": "Flaskehalsen må starte før siste generasjon.",
   "err_bottleneckDuration": "Flaskehalsen varer forbi siste generasjon.",
   "err_bottleneckSize": "Populasjonsstorleiken under flaskehalsen kan ikkje vere større enn vanleg populasjonsstorleik.",
   "err_fitnessPop1": "Minst éin genotype i populasjon 1 må ha fitness større enn 0.",

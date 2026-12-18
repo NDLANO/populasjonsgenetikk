@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Ta inn språkvasken på bokmål og nynorsk og kontrollere de tre sidene, dialoger og skjulte meldinger (31 enhetstester og målrettet nettlesertest med axe på begge målformer).
-- [ ] Avklare to språkvaskede flaskehalsmeldinger som beskriver strengere grenser enn modellen (venter på bruker).
+- [x] Behold de to eksisterende flaskehalsmeldingene i samsvar med beregningene, bekreftet av brukeren.
 - [ ] Samlet lint: leverandørkopien av designsystemet har 24 feil; venter på rettet bibliotekversjon. Endrede filer består kodekontrollen.
 - [ ] Komplett test:e2e: testkjørerens Chromium mangler i sandkassen. Målrettet Python Playwright-test med tilgjengelig Chromium består på begge målformer.
 

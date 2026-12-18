@@ -278,7 +278,6 @@ function SettingsModal(props: {
         ref={triggerRef}
         type="button"
         variant="outline"
-        aria-haspopup="dialog"
         aria-describedby={props.hasError ? errId : undefined}
         /* Raud ramme og raud fokusring viser at noko i boksen må endrast. */
         className={

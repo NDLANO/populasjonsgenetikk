@@ -783,16 +783,20 @@ for (const [lang, t] of langs) {
     await done.click();
     await expect(dialog).not.toBeVisible();
     await expect(trigger).toBeFocused();
-    await expect(trigger).toHaveAttribute("aria-label", t.paramsHeading);
     await expect(trigger).toHaveAccessibleName(t.paramsHeading);
-    const returnStatus = trigger.locator("..").getByRole("status");
-    await expect(returnStatus).toHaveText(t.paramsHeading);
+    // Fokus blir sett på nytt etter lukkinga, slik at skjermlesaren les namnet på knappen.
+    await page.evaluate(() => {
+      const w = window as unknown as { refocusCount: number };
+      w.refocusCount = 0;
+      document.addEventListener("focusin", () => (w.refocusCount += 1));
+    });
     await trigger.click();
-    await expect(returnStatus).toBeEmpty();
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { refocusCount: number }).refocusCount))
+      .toBeGreaterThanOrEqual(3);
     await expect(trigger).toBeFocused();
-    await expect(returnStatus).toHaveText(t.paramsHeading);
 
     const copyright = page.getByRole("button", { name: t.licenseButton, exact: true });
     await copyright.click();

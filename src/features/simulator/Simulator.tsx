@@ -264,12 +264,12 @@ function SettingsModal(props: {
   closeLabel: string;
   hasError: boolean;
   errorText: string;
-  announceReturn?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const [returnMessage, setReturnMessage] = useState("");
+  const refocusTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(refocusTimer.current), []);
   const titleId = useId();
   const errId = useId();
   return (
@@ -278,7 +278,6 @@ function SettingsModal(props: {
         ref={triggerRef}
         type="button"
         variant="outline"
-        aria-label={props.title}
         aria-haspopup="dialog"
         aria-describedby={props.hasError ? errId : undefined}
         /* Raud ramme og raud fokusring viser at noko i boksen må endrast. */
@@ -288,7 +287,6 @@ function SettingsModal(props: {
             : undefined
         }
         onClick={() => {
-          setReturnMessage("");
           ref.current?.showModal();
           // Start lesinga øvst i dialogen; overskrifta er ikkje eit Tab-stopp.
           ref.current?.querySelector<HTMLElement>("h3")?.focus();
@@ -306,7 +304,15 @@ function SettingsModal(props: {
         aria-labelledby={titleId}
         onClose={() => {
           triggerRef.current?.focus();
-          if (props.announceReturn) setReturnMessage(props.title);
+          // VoiceOver les berre «knapp» når fokus kjem tilbake medan dialogen lukkast.
+          // Eit nytt fokus etter lukkinga gjer at namnet på knappen blir lese opp.
+          window.clearTimeout(refocusTimer.current);
+          refocusTimer.current = window.setTimeout(() => {
+            const trigger = triggerRef.current;
+            if (!trigger || document.activeElement !== trigger) return;
+            trigger.blur();
+            trigger.focus();
+          }, RESET_FOCUS_DELAY_MS);
         }}
         className="m-auto w-full max-w-md rounded-md border border-border bg-card p-4 text-foreground shadow-hard backdrop:bg-foreground/50"
         onClick={(e) => {
@@ -323,11 +329,6 @@ function SettingsModal(props: {
           </Button>
         </div>
       </dialog>
-      {props.announceReturn && (
-        <p role="status" aria-atomic="true" className="sr-only">
-          {returnMessage}
-        </p>
-      )}
     </div>
   );
 }
@@ -1180,7 +1181,6 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <div className="ml-auto">
                       <SettingsModal
                         title={t("paramsHeading")}
-                        announceReturn
                         closeLabel={t("done")}
                         hasError={false}
                         errorText=""

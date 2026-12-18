@@ -7,6 +7,12 @@ describe("bokmål og nynorsk", () => {
   it("har nøyaktig de samme nøklene", () => {
     expect(Object.keys(nn).sort()).toEqual(Object.keys(nb).sort());
   });
+  it("beholder de samme plassholderne i begge målformer", () => {
+    for (const key of Object.keys(nb) as Array<keyof typeof nb>) {
+      const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+      expect(placeholders(nn[key]), key).toEqual(placeholders(nb[key]));
+    }
+  });
   it("ingen tom tekst", () => {
     expect(Object.values(nn).every((v) => v.trim().length > 0)).toBe(true);
   });

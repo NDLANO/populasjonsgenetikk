@@ -7,11 +7,18 @@ import { langFromSearch, type Lang } from "@/i18n/i18n";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Evolusjonssimulator – populasjonsgenetikk" },
+      { title: "Evolusjonssimulator" },
       {
         name: "description",
-        content: "Utforsk seleksjon, mutasjon, genetisk drift og genflyt i Biologi 2.",
+        content: "Utforsk seleksjon, mutasjon, genetisk drift og genflyt i faget biologi 2.",
       },
+      { property: "og:title", content: "Evolusjonssimulator" },
+      {
+        property: "og:description",
+        content: "Evolusjonssimulator for populasjonsgenetikk i faget biologi 2 på NDLA",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,

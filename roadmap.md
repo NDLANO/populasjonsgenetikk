@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Ta inn språkvasken på bokmål og nynorsk og kontrollere de tre sidene, dialoger og skjulte meldinger (31 enhetstester og målrettet nettlesertest med axe på begge målformer).
+- [ ] Avklare to språkvaskede flaskehalsmeldinger som beskriver strengere grenser enn modellen (venter på bruker).
+- [ ] Samlet lint: leverandørkopien av designsystemet har 24 feil; venter på rettet bibliotekversjon. Endrede filer består kodekontrollen.
+- [ ] Komplett test:e2e: testkjørerens Chromium mangler i sandkassen. Målrettet Python Playwright-test med tilgjengelig Chromium består på begge målformer.
+
 - [x] Gi innholdet luft til venstre i eget vindu og fullskjerm, og kontrollere iframe-visningen.
 
 - [x] Gi tastaturmarkering plass til venstre og legge fullskjermknapp ved opphavsrett, som i KI-kviss.
@@ -30,7 +35,7 @@
 - [x] Integrere Plotly.js (selvhostet minste bundle, dynamisk lasting, tilgjengelig tabell)
 - [x] Kompetansemål KM6286 i Biologi 2, målgruppe, ansvarlig og endelig adresse dokumentert
 - [ ] Godkjenning av avvik fra teknisk standard (venter på NDLA)
-- [ ] Språkvask av nynorsk og fagsjekk (venter på et menneske). Vurder også synlige skilletegn mellom genotype–verdi-par: semikolon eller én verdi per linje.
+- [ ] Fagsjekk (venter på et menneske). Vurder også synlige skilletegn mellom genotype–verdi-par: semikolon eller én verdi per linje.
 - [x] Rydde bort ubrukt kode og pakker
 - [x] Tilgjengelighetsgjennomgang (axe, tastatur, 320 px, klikkflater)
 - [x] Legge til Satoshi-font (same måte som i Betongblanding)

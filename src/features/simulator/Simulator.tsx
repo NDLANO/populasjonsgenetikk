@@ -1343,8 +1343,29 @@ export function Simulator({ lang }: { lang: Lang }) {
             {licenseOpen && (
               <Card id={licensePanelId} className="absolute right-0 bottom-full mb-2 max-w-xs">
                 <CardHeader>
-                  <CardDescription>{t("license")}</CardDescription>
-                  <CardDescription>{t("illustrationCredit")}</CardDescription>
+                  {(["license", "illustrationCredit"] as const).map((key) => (
+                    <CardDescription key={key}>
+                      {t(key)
+                        .split(/(CC BY-SA 4\.0|GPL-3\.0)/)
+                        .map((part, index) =>
+                          part === "CC BY-SA 4.0" || part === "GPL-3.0" ? (
+                            <a
+                              key={index}
+                              className="underline"
+                              href={
+                                part === "CC BY-SA 4.0"
+                                  ? "https://creativecommons.org/licenses/by-sa/4.0/deed.no"
+                                  : "https://www.gnu.org/licenses/gpl-3.0.html"
+                              }
+                            >
+                              {part}
+                            </a>
+                          ) : (
+                            part
+                          ),
+                        )}
+                    </CardDescription>
+                  ))}
                 </CardHeader>
                 <CardFooter>
                   <Button

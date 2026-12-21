@@ -117,6 +117,10 @@ Bekreftet av Johannes Leiknes Nag 21. desember 2026:
 
 Dette er bekreftelser fra brukeren, ikke nye tester kjørt ved denne dokumentasjonsoppdateringen. Automatisert sluttkontroll og kontroll av den endelige NDLA-leveransen er separate punkter nedenfor.
 
+## Avklart Fontshare-avvik
+
+Ekstern lasting av Satoshi fra Fontshare har formell NDLA-godkjenning for dette prosjektet. Produksjonens sikkerhetsinnstillinger for Fontshare er også kontrollert. Begge deler er bekreftet av Johannes Leiknes Nag 21. desember 2026. Lokale Satoshi-filer distribueres ikke. Dette er ikke et åpent overleveringspunkt.
+
 ## Åpne punkter
 
 - **Godkjenning av tekniske avvik hos NDLA:** TanStack Start med SSR i stedet for rent statisk Vite-oppsett; Tailwind og den lokale designbibliotek-kopien i stedet for Panda CSS/NDLA-primitiver; Plotly.js som ekstra grafbibliotek; Bun i stedet for npm. Avvikene er dokumentert i `AGENTS.md` §13, men formell godkjenning er ikke bekreftet.
@@ -124,7 +128,6 @@ Dette er bekreftelser fra brukeren, ikke nye tester kjørt ved denne dokumentasj
 - **Komplett automatisert nettlesertest:** tidligere full kjøring var blokkert av manglende Chromium i testkjøreren. Målrettede kontroller er gjennomført, men en komplett grønn sluttkjøring må dokumenteres.
 - **Fersk avhengighetskontroll:** kjør og dokumenter en ny kontroll før overlevering.
 - **NDLA-leveransen og eget opphav:** kontroller bilde, fonter og øvrige ressurser på https://statisk.ndla.no/simulering/populasjonsgenetikk/. Forsidebildet er nå referert via en ekstern asset-tjeneste og må leveres fra eget opphav, eller få særskilt godkjenning. Legg til en nettverkstest som avviser uavklarte eksterne kall. Kontroller HTTP-hoder for sikkerhet og fri innbygging, og målform, fokus og fullskjerm i den faktiske artikkelrammen.
-- **Fontshare-avvik:** Johannes Leiknes Nag har valgt ekstern lasting av Satoshi 21. desember 2026, med samme oppsett som Bananfluer. Lokale Satoshi-filer distribueres ikke lenger. Dette avviker fra regelen om ingen tredjepartsressurser. Formell NDLA-godkjenning for dette prosjektet er bekreftet av Johannes Leiknes Nag 21. desember 2026. Produksjonens CSP må tillate `*.fontshare.com` i `style-src` og `font-src`; nettverkstesten må ta høyde for dette avklarte ressursvalget.
 
 ## Lisenser og kreditering
 

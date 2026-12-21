@@ -11,7 +11,6 @@
 ## Gjenstår før teknisk overlevering
 
 - [ ] Formell godkjenning hos NDLA av TanStack Start/SSR, Tailwind/lokalt designbibliotek, Plotly.js og Bun.
-- [ ] Kontrollere produksjonens CSP for godkjent Fontshare-lasting (`*.fontshare.com` i style-src/font-src).
 - [ ] Samlet lint: tidligere dokumentert med 24 feil i designsystemets leverandørkopi; venter på rettet bibliotekversjon. Ikke kontrollert på nytt i dokumentasjonsoppdateringen.
 - [ ] Komplett test:e2e og samlet grønn sluttkontroll: tidligere blokkert av manglende Chromium i testkjøreren. Ikke kjørt på nytt i dokumentasjonsoppdateringen.
 - [ ] Fersk avhengighetskontroll før overlevering.
@@ -21,5 +20,6 @@
 ## Fontshare-endring 21. desember 2026
 
 - [x] Formell NDLA-godkjenning av ekstern Fontshare-lasting for dette prosjektet, bekreftet av Johannes Leiknes Nag.
+- [x] Produksjonens sikkerhetsinnstillinger for Fontshare er kontrollert, bekreftet av Johannes Leiknes Nag 21. desember 2026.
 
 - [x] Bytte til samme Fontshare-oppsett som Bananfluer og fjerne lokal Satoshi-distribusjon. Nettleserkontroll på nb/nn bekrefter at Fontshare-stilarket og fontfilen lastes med HTTP 200 og at Satoshi er aktiv.

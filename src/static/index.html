@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Statisk utgave for NDLA. Bygges med `bun run build:static`. Målformen settes av main.tsx. -->
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evolusjonssimulator</title>
+    <meta
+      name="description"
+      content="Utforsk seleksjon, mutasjon, genetisk drift og genflyt i faget biologi 2."
+    />
+    <link rel="icon" href="./favicon.ico" type="image/x-icon" />
+    <!-- Satoshi lastes fra Fontshare; avviket er formelt godkjent av NDLA (se README). -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

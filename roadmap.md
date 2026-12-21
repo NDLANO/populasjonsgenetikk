@@ -10,7 +10,7 @@
 
 ## Gjenstår før teknisk overlevering
 
-- [ ] Formell godkjenning hos NDLA av TanStack Start/SSR, Tailwind/lokalt designbibliotek, Plotly.js og Bun.
+- [ ] Formell godkjenning hos NDLA av Tailwind/lokalt designbibliotek, Plotly.js og Bun. TanStack Start/SSR brukes bare i Lovable-forhåndsvisningen.
 - [x] Samlet lint etter oppdatering av NDLA Designsystem til v1.7.0: `bun run lint` består med 0 feil (2 advarsler i designsystemets leverandørkopi).
 - [ ] Komplett test:e2e og samlet grønn sluttkontroll: tidligere blokkert av manglende Chromium i testkjøreren. Ikke kjørt på nytt i dokumentasjonsoppdateringen.
 - [ ] Fersk avhengighetskontroll før overlevering.
@@ -30,3 +30,8 @@ Avgrensning: fjerne bekreftet ubrukte malpakker og gammel illustrasjonsreferanse
 
 - [x] Fjernet 33 ubrukte direkte pakkeoppføringer fra startmalen og gammel illustrasjonsreferanse. Nødvendige verktøypakker og designbibliotekets avhengigheter er beholdt.
 - [x] 34 enhetstester, lint med ubrukt-variabelkontroll for appens egen kode og byggkontroll bestod. Nettleserforløp på nb/nn bestod for oppsett, illustrasjon, driftinnstillinger, graf, genotypevisning, utvidelse, parameterdialog, tabell og lisensinformasjon. Axe fant ingen A/AA-brudd på oppsett, driftinnstillinger, resultat eller tabell. Ingen bekreftet ubrukte variabler ble funnet i appens egen kode.
+
+## Statisk utgave for NDLA 21. desember 2026
+
+- [x] `bun run build:static` lager ren HTML, JS og CSS i `dist-static/` med relative stier og forsidebildet fra eget opphav. Kontrollert i nettleser fra undermappa `/simulering/populasjonsgenetikk/` på nb/nn; eneste eksterne kall er Fontshare.
+- [ ] Legge innholdet i `dist-static/` på statisk.ndla.no og kontrollere det i den faktiske artikkelrammen (gjøres hos NDLA).

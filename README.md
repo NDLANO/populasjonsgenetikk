@@ -67,8 +67,21 @@ bun run dev
 | `bun run test:e2e` | Kjører automatiserte nettleser- og tilgjengelighetstester (Playwright + axe); erstatter ikke manuell skjermlesertest |
 | `bun run lint` | Kjører ESLint |
 | `bun run format` | Formaterer kode med Prettier |
-| `bun run build` | Lager produksjonsbygg |
+| `bun run build` | Lager bygget som Lovable bruker til forhåndsvisning og publisering (med server) |
+| `bun run build:static` | Lager den statiske utgaven for NDLA i `dist-static/`: ren HTML, JS og CSS uten server |
 | `bun run preview` | Forhåndsviser produksjonsbygget lokalt |
+
+### Statisk utgave for NDLA
+
+`bun run build:static` lager mappa `dist-static/` med `index.html`, `favicon.ico` og en `assets/`-mappe med JavaScript, CSS, fonter og forsidebildet. Innholdet kopieres som det er til https://statisk.ndla.no/simulering/populasjonsgenetikk/. Det trengs ingen server ut over vanlig filvisning.
+
+- Alle stier er relative, så mappa virker under en vilkårlig adresse.
+- Målformen leses i nettleseren fra `?lang=nb|nn`, og `<html lang>` settes deretter.
+- Forsidebildet følger med i bygget (`src/static/billegrupper.png`). Eneste eksterne ressurs er Satoshi fra Fontshare.
+- Utgaven bruker samme simulator, tekster og beregninger som forhåndsvisningen i Lovable. Bare inngangen er forskjellig: `src/static/` for den statiske utgaven og `src/routes/` for Lovable.
+- `dist-static/` er byggresultat og skal ikke legges i versjonskontrollen.
+
+Kontrollert 21. desember 2026 i nettleser fra undermappa `/simulering/populasjonsgenetikk/` på bokmål og nynorsk: oppsett, forsidebilde, simulering, graf og målformlenker virket uten feil, og eneste eksterne kall gikk til Fontshare.
 
 ## Prosjektstruktur
 
@@ -87,10 +100,12 @@ bun run dev
 │  ├─ i18n/
 │  │  ├─ nb.json, nn.json          Alle synlige tekster på bokmål og nynorsk
 │  │  └─ i18n.ts / i18n.test.ts    Språkvalg og tallformatering
-│  ├─ routes/                      TanStack Start-ruter (__root.tsx, index.tsx)
+│  ├─ routes/                      TanStack Start-ruter (__root.tsx, index.tsx) for Lovable
+│  ├─ static/                      Inngang for statisk utgave (index.html, main.tsx, forsidebilde)
 │  ├─ test/                        Tester for ruting og klientside språkbytte
 │  ├─ design-system/               Tilkoblet NDLA-designsystem (redigeres ikke lokalt)
 │  └─ assets/                      Referanse til bakgrunnsillustrasjon
+├─ vite.static.config.ts           Byggoppsett for den statiske utgaven
 └─ tests/e2e/
    └─ reading-order.spec.ts        Playwright- og axe-tester på bokmål og nynorsk
 ```
@@ -131,10 +146,10 @@ Ekstern lasting av Satoshi fra Fontshare har formell NDLA-godkjenning for dette 
 
 ## Åpne punkter
 
-- **Godkjenning av tekniske avvik hos NDLA:** TanStack Start med SSR i stedet for rent statisk Vite-oppsett; Tailwind og den lokale designbibliotek-kopien i stedet for Panda CSS/NDLA-primitiver; Plotly.js som ekstra grafbibliotek; Bun i stedet for npm. Avvikene er dokumentert i `AGENTS.md` §13, men formell godkjenning er ikke bekreftet.
+- **Godkjenning av tekniske avvik hos NDLA:** TanStack Start med SSR brukes bare til forhåndsvisningen i Lovable, mens NDLA-leveransen er et rent statisk Vite-bygg (`bun run build:static`); Tailwind og den lokale designbibliotek-kopien i stedet for Panda CSS/NDLA-primitiver; Plotly.js som ekstra grafbibliotek; Bun i stedet for npm. Avvikene er dokumentert i `AGENTS.md` §13, men formell godkjenning er ikke bekreftet.
 - **Komplett automatisert nettlesertest:** tidligere full kjøring var blokkert av manglende Chromium i testkjøreren. Målrettede kontroller er gjennomført, men en komplett grønn sluttkjøring må dokumenteres.
 - **Fersk avhengighetskontroll:** kjør og dokumenter en ny kontroll før overlevering.
-- **NDLA-leveransen og eget opphav:** kontroller bilde, fonter og øvrige ressurser på https://statisk.ndla.no/simulering/populasjonsgenetikk/. Forsidebildet er nå referert via en ekstern asset-tjeneste og må leveres fra eget opphav, eller få særskilt godkjenning. Legg til en nettverkstest som avviser uavklarte eksterne kall. Kontroller HTTP-hoder for sikkerhet og fri innbygging, og målform, fokus og fullskjerm i den faktiske artikkelrammen.
+- **NDLA-leveransen og eget opphav:** kontroller bilde, fonter og øvrige ressurser på https://statisk.ndla.no/simulering/populasjonsgenetikk/. I den statiske utgaven følger forsidebildet med fra eget opphav. Legg til en nettverkstest som avviser uavklarte eksterne kall. Kontroller HTTP-hoder for sikkerhet og fri innbygging, og målform, fokus og fullskjerm i den faktiske artikkelrammen.
 
 ## Lisenser og kreditering
 

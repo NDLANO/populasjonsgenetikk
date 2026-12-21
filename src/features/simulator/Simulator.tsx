@@ -1110,7 +1110,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <figcaption className="mb-1 text-sm font-medium">
                       <Spoken text={t(view === "alleles" ? "chartAlleles" : "chartGenotypes")} />
                     </figcaption>
-                    <div className={multi ? "grid gap-2 header:grid-cols-2" : undefined}>
+                    <div className={multi ? "grid gap-2 charts:grid-cols-2" : undefined}>
                       {Array.from({ length: run.settings.numPops }, (_, i) => (
                         <div key={i}>
                           {multi && (

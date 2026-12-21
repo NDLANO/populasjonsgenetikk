@@ -36,7 +36,8 @@ html:fullscreen .simulator-frame {
 @theme {
   --breakpoint-xs: 30rem;
   /* Frå 580 px får knapperekkja i toppen plass ved sida av tittelen.
-     Under denne bredden ligg knappane under tittelen, og då skal også
-     dei to grafpaneala liggje under kvarandre. */
+     Toppraden i oppsettet bruker dette brytepunktet. */
   --breakpoint-header: 36.25rem;
+  /* Frå 1000 px står dei to grafpaneala side ved side; under 1000 px ligg dei under kvarandre. */
+  --breakpoint-charts: 62.5rem;
 }

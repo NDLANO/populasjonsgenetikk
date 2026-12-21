@@ -11,7 +11,7 @@
 ## Gjenstår før teknisk overlevering
 
 - [ ] Formell godkjenning hos NDLA av TanStack Start/SSR, Tailwind/lokalt designbibliotek, Plotly.js og Bun.
-- [ ] Samlet lint: tidligere dokumentert med 24 feil i designsystemets leverandørkopi; venter på rettet bibliotekversjon. Ikke kontrollert på nytt i dokumentasjonsoppdateringen.
+- [x] Samlet lint etter oppdatering av NDLA Designsystem til v1.7.0: `bun run lint` består med 0 feil (2 advarsler i designsystemets leverandørkopi).
 - [ ] Komplett test:e2e og samlet grønn sluttkontroll: tidligere blokkert av manglende Chromium i testkjøreren. Ikke kjørt på nytt i dokumentasjonsoppdateringen.
 - [ ] Fersk avhengighetskontroll før overlevering.
 - [ ] Teknisk kontroll av endelig NDLA-leveranse: ressurser fra eget opphav, nettverkstest, sikkerhetshoder, fri innbygging, målform, fokus og fullskjerm i faktisk artikkelramme.

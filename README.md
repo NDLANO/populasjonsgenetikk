@@ -80,12 +80,15 @@ bun run dev
 │  ├─ features/simulator/
 │  │  ├─ Simulator.tsx             Grensesnitt for innstillinger, resultater og tabell
 │  │  ├─ PlotlyChart.tsx           Dynamisk lastet Plotly-graf
+│  │  ├─ WindowButton.tsx          Fullskjerm- og eget-vindu-knapp
 │  │  ├─ model.ts / model.test.ts  Populasjonsgenetisk modell og enhetstester
-│  │  └─ chart.ts / chart.test.ts  Hjelpere for akser og tabellutdrag
+│  │  ├─ chart.ts / chart.test.ts  Hjelpere for akser og tabellutdrag
+│  │  └─ spoken.ts / spoken.test.ts Skjermlesertilpasset opplesning av notasjon og tall
 │  ├─ i18n/
 │  │  ├─ nb.json, nn.json          Alle synlige tekster på bokmål og nynorsk
 │  │  └─ i18n.ts / i18n.test.ts    Språkvalg og tallformatering
 │  ├─ routes/                      TanStack Start-ruter (__root.tsx, index.tsx)
+│  ├─ test/                        Tester for ruting og klientside språkbytte
 │  ├─ design-system/               Tilkoblet NDLA-designsystem (redigeres ikke lokalt)
 │  └─ assets/                      Referanse til bakgrunnsillustrasjon
 └─ tests/e2e/
@@ -115,7 +118,12 @@ Bekreftet av Johannes Leiknes Nag 21. desember 2026:
 - Fagsjekk er gjennomført.
 - Manuell skjermlesertest er gjennomført. Brukeren har også bekreftet at opplesningen etter lukking av parameterdialogen fungerer.
 
-Dette er bekreftelser fra brukeren, ikke nye tester kjørt ved denne dokumentasjonsoppdateringen. Automatisert sluttkontroll og kontroll av den endelige NDLA-leveransen er separate punkter nedenfor.
+Teknisk kontroll kjørt etter oppdatering av NDLA Designsystem til v1.7.0:
+
+- `bun run test`: 34 enhetstester i 6 testfiler bestod.
+- `bun run lint`: 0 feil (2 advarsler om fast refresh i designsystemets leverandørkopi, `badge.tsx` og `button.tsx`).
+
+Komplett automatisert nettlesertest (`bun run test:e2e`), avhengighetskontroll og kontroll av den endelige NDLA-leveransen er fortsatt åpne punkter nedenfor.
 
 ## Avklart Fontshare-avvik
 
@@ -124,16 +132,15 @@ Ekstern lasting av Satoshi fra Fontshare har formell NDLA-godkjenning for dette 
 ## Åpne punkter
 
 - **Godkjenning av tekniske avvik hos NDLA:** TanStack Start med SSR i stedet for rent statisk Vite-oppsett; Tailwind og den lokale designbibliotek-kopien i stedet for Panda CSS/NDLA-primitiver; Plotly.js som ekstra grafbibliotek; Bun i stedet for npm. Avvikene er dokumentert i `AGENTS.md` §13, men formell godkjenning er ikke bekreftet.
-- **Samlet kodekontroll:** oppgavelisten dokumenterer 24 lint-feil i designsystemets leverandørkopi. Disse må løses med en rettet bibliotekversjon, ikke lokale endringer i leverandørkoden.
 - **Komplett automatisert nettlesertest:** tidligere full kjøring var blokkert av manglende Chromium i testkjøreren. Målrettede kontroller er gjennomført, men en komplett grønn sluttkjøring må dokumenteres.
 - **Fersk avhengighetskontroll:** kjør og dokumenter en ny kontroll før overlevering.
 - **NDLA-leveransen og eget opphav:** kontroller bilde, fonter og øvrige ressurser på https://statisk.ndla.no/simulering/populasjonsgenetikk/. Forsidebildet er nå referert via en ekstern asset-tjeneste og må leveres fra eget opphav, eller få særskilt godkjenning. Legg til en nettverkstest som avviser uavklarte eksterne kall. Kontroller HTTP-hoder for sikkerhet og fri innbygging, og målform, fokus og fullskjerm i den faktiske artikkelrammen.
 
 ## Lisenser og kreditering
 
-- **Tekster og forklaringer:** CC BY-SA 4.0, Johan Vikan / NDLA (se `LICENSE-CONTENT.md`).
-- **Bakgrunnsillustrasjon på startsiden:** KI-generert, opphav: Lovable, delt under CC BY-SA 4.0. Dekorativ, ikke en faglig graf; kreditering vises også under ©-knappen i appen. Bildet vises bare før første kjøring og fyller ledig plass uten å øke høyden.
-- **Kildekode:** GPL-3.0 (se `LICENSE`).
+- **Tekster og forklaringer:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.no), Johan Vikan / NDLA (se `LICENSE-CONTENT.md`).
+- **Oppstartsillustrasjon:** «Oppstartsillustrasjon: KI-generert i Lovable» (vises under ©-knappen i appen). Dekorativ, ikke en faglig graf; vises bare før første kjøring og fyller ledig plass uten å øke høyden.
+- **Kildekode:** [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) (se `LICENSE`).
 - **NDLAs designtokens:** `@ndla/preset-panda` (GPL-3.0).
 - **Grafer:** `plotly.js-basic-dist-min` (MIT), bundet lokalt og lastet dynamisk når resultatene vises.
 - **Font:** Satoshi lastes fra Fontshare med `https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap`, og preconnect til `https://api.fontshare.com` med `crossorigin="anonymous"`. Designsystemets fonttokens og Arial som reserve beholdes.

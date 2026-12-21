@@ -11,9 +11,13 @@
 ## Gjenstår før teknisk overlevering
 
 - [ ] Formell godkjenning hos NDLA av TanStack Start/SSR, Tailwind/lokalt designbibliotek, Plotly.js og Bun.
-- [ ] Avklare distribusjonslisens for selvhostet Satoshi-font (venter på NDLA).
+- [ ] Dokumentere formell NDLA-godkjenning av ekstern Fontshare-lasting for dette prosjektet og kontrollere produksjonens CSP (`*.fontshare.com` i style-src/font-src).
 - [ ] Samlet lint: tidligere dokumentert med 24 feil i designsystemets leverandørkopi; venter på rettet bibliotekversjon. Ikke kontrollert på nytt i dokumentasjonsoppdateringen.
 - [ ] Komplett test:e2e og samlet grønn sluttkontroll: tidligere blokkert av manglende Chromium i testkjøreren. Ikke kjørt på nytt i dokumentasjonsoppdateringen.
 - [ ] Fersk avhengighetskontroll før overlevering.
 - [ ] Teknisk kontroll av endelig NDLA-leveranse: ressurser fra eget opphav, nettverkstest, sikkerhetshoder, fri innbygging, målform, fokus og fullskjerm i faktisk artikkelramme.
 - [ ] Oppdatere prosjektstatusen i AGENTS.md §13 ved vedlikehold av harnessen: gamle felt om kompetansemål, ansvarlig og produksjonsadresse står fortsatt tomme/utdaterte. Oppdateringen ble avvist av filens størrelsesgrense; README har korrekte opplysninger.
+
+## Fontshare-endring 21. desember 2026
+
+- [x] Bytte til samme Fontshare-oppsett som Bananfluer og fjerne lokal Satoshi-distribusjon. Nettleserkontroll på nb/nn bekrefter at Fontshare-stilarket og fontfilen lastes med HTTP 200 og at Satoshi er aktiv.

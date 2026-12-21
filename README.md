@@ -87,7 +87,7 @@ bun run dev
 │  │  └─ i18n.ts / i18n.test.ts    Språkvalg og tallformatering
 │  ├─ routes/                      TanStack Start-ruter (__root.tsx, index.tsx)
 │  ├─ design-system/               Tilkoblet NDLA-designsystem (redigeres ikke lokalt)
-│  └─ assets/                      Selvhostet font og referanse til bakgrunnsillustrasjon
+│  └─ assets/                      Referanse til bakgrunnsillustrasjon
 └─ tests/e2e/
    └─ reading-order.spec.ts        Playwright- og axe-tester på bokmål og nynorsk
 ```
@@ -124,7 +124,7 @@ Dette er bekreftelser fra brukeren, ikke nye tester kjørt ved denne dokumentasj
 - **Komplett automatisert nettlesertest:** tidligere full kjøring var blokkert av manglende Chromium i testkjøreren. Målrettede kontroller er gjennomført, men en komplett grønn sluttkjøring må dokumenteres.
 - **Fersk avhengighetskontroll:** kjør og dokumenter en ny kontroll før overlevering.
 - **NDLA-leveransen og eget opphav:** kontroller bilde, fonter og øvrige ressurser på https://statisk.ndla.no/simulering/populasjonsgenetikk/. Forsidebildet er nå referert via en ekstern asset-tjeneste og må leveres fra eget opphav, eller få særskilt godkjenning. Legg til en nettverkstest som avviser uavklarte eksterne kall. Kontroller HTTP-hoder for sikkerhet og fri innbygging, og målform, fokus og fullskjerm i den faktiske artikkelrammen.
-- **Fontlisens:** bekreft retten til å distribuere de selvhostede Satoshi-filene. Dette er en egen lisensavklaring.
+- **Fontshare-avvik:** Johannes Leiknes Nag har valgt ekstern lasting av Satoshi 21. desember 2026, med samme oppsett som Bananfluer. Lokale Satoshi-filer distribueres ikke lenger. Dette avviker fra regelen om ingen tredjepartsressurser. Formell NDLA-godkjenning for dette prosjektet må dokumenteres; godkjenning i Bananfluer overføres ikke automatisk. Produksjonens CSP må tillate `*.fontshare.com` i `style-src` og `font-src`; nettverkstesten må ta høyde for dette avklarte ressursvalget.
 
 ## Lisenser og kreditering
 
@@ -133,4 +133,4 @@ Dette er bekreftelser fra brukeren, ikke nye tester kjørt ved denne dokumentasj
 - **Kildekode:** GPL-3.0 (se `LICENSE`).
 - **NDLAs designtokens:** `@ndla/preset-panda` (GPL-3.0).
 - **Grafer:** `plotly.js-basic-dist-min` (MIT), bundet lokalt og lastet dynamisk når resultatene vises.
-- **Font:** Satoshi Variable (`src/assets/fonts/Satoshi-Variable.woff2`), selvhostet. Lisensen må bekreftes med NDLA.
+- **Font:** Satoshi lastes fra Fontshare med `https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap`, og preconnect til `https://api.fontshare.com` med `crossorigin="anonymous"`. Designsystemets fonttokens og Arial som reserve beholdes.

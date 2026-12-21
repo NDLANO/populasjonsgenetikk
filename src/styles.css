@@ -38,6 +38,7 @@ html:fullscreen .simulator-frame {
   /* Frå 580 px får knapperekkja i toppen plass ved sida av tittelen.
      Toppraden i oppsettet bruker dette brytepunktet. */
   --breakpoint-header: 36.25rem;
-  /* Frå 1000 px står dei to grafpaneala side ved side; under 1000 px ligg dei under kvarandre. */
-  --breakpoint-charts: 62.5rem;
+  /* NDLA desktop-knekkpunkt (--breakpoints-desktop = 61.3125em = 981 px):
+     grafpaneala står under kvarandre under 981 px og side ved side frå 981 px. */
+  --breakpoint-charts: 61.3125rem;
 }

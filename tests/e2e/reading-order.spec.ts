@@ -680,14 +680,14 @@ for (const [lang, t] of langs) {
     const graphs = page.locator("div.h-64.w-full");
     await expect(graphs).toHaveCount(2);
 
-    // Under 1000 px (inkludert NDLA-artikkelramma på 744 px) ligg grafane under kvarandre.
-    await page.setViewportSize({ width: 999, height: 700 });
+    // Under 981 px (inkludert NDLA-artikkelramma på 744 px) ligg grafane under kvarandre.
+    await page.setViewportSize({ width: 980, height: 700 });
     let g1 = await graphs.nth(0).boundingBox();
     let g2 = await graphs.nth(1).boundingBox();
     expect(g2!.y).toBeGreaterThan(g1!.y + g1!.height - 2);
 
-    // Frå 1000 px og breiare står grafane ved sida av kvarandre.
-    await page.setViewportSize({ width: 1000, height: 700 });
+    // Frå 981 px (NDLA desktop-knekkpunkt) står grafane ved sida av kvarandre.
+    await page.setViewportSize({ width: 981, height: 700 });
     g1 = await graphs.nth(0).boundingBox();
     g2 = await graphs.nth(1).boundingBox();
     expect(g2!.x).toBeGreaterThan(g1!.x + g1!.width - 2);

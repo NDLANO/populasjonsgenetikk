@@ -23,3 +23,10 @@
 - [x] Produksjonens sikkerhetsinnstillinger for Fontshare er kontrollert, bekreftet av Johannes Leiknes Nag 21. desember 2026.
 
 - [x] Bytte til samme Fontshare-oppsett som Bananfluer og fjerne lokal Satoshi-distribusjon. Nettleserkontroll på nb/nn bekrefter at Fontshare-stilarket og fontfilen lastes med HTTP 200 og at Satoshi er aktiv.
+
+## Opprydding i ubrukt kode
+
+Avgrensning: fjerne bekreftet ubrukte malpakker og gammel illustrasjonsreferanse. Beholde beregninger, visninger, målformer, leverandørkode og nødvendige verktøypakker. Kontroll: enhetstester, ubrukt-kodekontroll, byggkontroll og nettleserforløp på nb/nn.
+
+- [x] Fjernet 33 ubrukte direkte pakkeoppføringer fra startmalen og gammel illustrasjonsreferanse. Nødvendige verktøypakker og designbibliotekets avhengigheter er beholdt.
+- [x] 34 enhetstester, lint med ubrukt-variabelkontroll for appens egen kode og byggkontroll bestod. Nettleserforløp på nb/nn bestod for oppsett, illustrasjon, driftinnstillinger, graf, genotypevisning, utvidelse, parameterdialog, tabell og lisensinformasjon. Axe fant ingen A/AA-brudd på oppsett, driftinnstillinger, resultat eller tabell. Ingen bekreftet ubrukte variabler ble funnet i appens egen kode.

@@ -10,13 +10,13 @@ Bygger på [populasjonsgenetikkweb](https://github.com/johanrei78/populasjonsgen
 
 - **Målgruppe:** elever på 17 år som tar Biologi 2, og læreren deres.
 - **Ansvarlig hos NDLA:** læremiddelansvarlig Thomas Bedin.
-- **Endelig produksjonsadresse:** https://statisk.ndla.no/simulering/populasjonsgenetikk/ (produksjonssetting gjenstår).
+- **Endelig produksjonsadresse:** https://statisk.ndla.no/simulering/populasjonsgenetikk/ (teknisk sluttkontroll av NDLA-leveransen gjenstår).
 
 ## Funksjoner
 
 - **Fire evolusjonsmekanismer:** naturlig seleksjon (fitness for A₁A₁, A₁A₂ og A₂A₂), mutasjon (A₁ → A₂ og A₂ → A₁), genetisk drift (inkludert flaskehals ved én populasjon) og genflyt mellom to populasjoner.
 - **Resultatvisning:** interaktive grafer for allel- og genotypefrekvenser (separate paneler per populasjon), avlesning av en valgt generasjon og utvidelse med 100 generasjoner.
-- **Tilgjengelige alternativer til graf:** tekstlig oppsummering («Resultat i tekst») og egen tabellvisning som åpner med alle generasjoner og lar deg veksle mellom alle tall og et utdrag.
+- **Tilgjengelige alternativer til graf:** egen tabellvisning som åpner med alle generasjoner og lar deg veksle mellom alle tall og et utdrag, samt avlesning av en valgt generasjon. Det er ikke et eget sammendrag av grafens utvikling.
 - **Bokmål og nynorsk:** full støtte for begge målformer via `?lang=nb` og `?lang=nn`.
 - **Tilpasset innbygging:** kompakt visning laget for artikkelramme (iframe) hos NDLA, med full tastaturstøtte og automatiserte WCAG 2.1 AA-tester.
 - **Fullskjerm:** knappen ved siden av opphavsrett åpner appen i eget vindu fra en artikkelramme. Når appen står alene, veksler knappen mellom vanlig visning og fullskjerm. Åpning fra en innbygd ramme krever at rammen tillater nye vinduer (`allow-popups` ved bruk av `sandbox`).
@@ -64,7 +64,7 @@ bun run dev
 | `bun run dev` | Starter lokal utviklingsserver |
 | `bun run test` | Kjører enhetstester (Vitest) |
 | `bun run test:watch` | Kjører enhetstester i overvåkingsmodus |
-| `bun run test:e2e` | Kjører nettleser-, skjermleser- og tilgjengelighetstester (Playwright + axe) |
+| `bun run test:e2e` | Kjører automatiserte nettleser- og tilgjengelighetstester (Playwright + axe); erstatter ikke manuell skjermlesertest |
 | `bun run lint` | Kjører ESLint |
 | `bun run format` | Formaterer kode med Prettier |
 | `bun run build` | Lager produksjonsbygg |
@@ -87,7 +87,7 @@ bun run dev
 │  │  └─ i18n.ts / i18n.test.ts    Språkvalg og tallformatering
 │  ├─ routes/                      TanStack Start-ruter (__root.tsx, index.tsx)
 │  ├─ design-system/               Tilkoblet NDLA-designsystem (redigeres ikke lokalt)
-│  └─ assets/                      Selvhostet font og bakgrunnsillustrasjon
+│  └─ assets/                      Selvhostet font og referanse til bakgrunnsillustrasjon
 └─ tests/e2e/
    └─ reading-order.spec.ts        Playwright- og axe-tester på bokmål og nynorsk
 ```
@@ -104,15 +104,27 @@ For hver generasjon beregnes mekanismene i fast rekkefølge i `src/features/simu
 ## Personvern og universell utforming
 
 - **Ingen personopplysninger:** ingen innlogging, ingen database og ingen lagring av elevsvar.
-- **Universell utforming:** bygget mot WCAG 2.1 nivå A og AA, med synlig fokus, tastaturnavigasjon, semantiske tabeller, fargeuavhengige linjestiler i grafene og tekstalternativ («Resultat i tekst»).
+- **Universell utforming:** laget med WCAG 2.1 nivå A og AA som mål, med synlig fokus, tastaturnavigasjon, semantiske tabeller, fargeuavhengige linjestiler i grafene og avlesning av tall for en valgt generasjon.
 - **Automatisert kontroll:** `bun run test:e2e` tester leserekkefølge, modaler, feilmeldinger, bokmål/nynorsk og axe-regler.
+
+## Gjennomført kvalitetssikring
+
+Bekreftet av Johannes Leiknes Nag 21. desember 2026:
+
+- Nynorsktekstene er språkvasket.
+- Fagsjekk er gjennomført.
+- Manuell skjermlesertest er gjennomført. Brukeren har også bekreftet at opplesningen etter lukking av parameterdialogen fungerer.
+
+Dette er bekreftelser fra brukeren, ikke nye tester kjørt ved denne dokumentasjonsoppdateringen. Automatisert sluttkontroll og kontroll av den endelige NDLA-leveransen er separate punkter nedenfor.
 
 ## Åpne punkter
 
-- `TODO(nn-språkvask)`: `src/i18n/nn.json` må språkvaskes av et menneske.
-- `TODO(fagsjekk)`: forklaringstekstene må sjekkes av en fagperson.
-- **Tekniske avvik:** avvikene fra NDLAs tekniske standard (TanStack Start, Tailwind/designsystem, Plotly.js, Bun) er dokumentert i `AGENTS.md` §13 og er ikke formelt godkjent ennå.
-- **Produksjon og eget opphav:** produksjonssetting på https://statisk.ndla.no/simulering/populasjonsgenetikk/ gjenstår. Bakgrunnsillustrasjonen må også hostes fra eget opphav, og en Playwright-test som feiler ved eksterne nettverkskall bør legges til. HTTP-hodene må kontrolleres for fri innbygging.
+- **Godkjenning av tekniske avvik hos NDLA:** TanStack Start med SSR i stedet for rent statisk Vite-oppsett; Tailwind og den lokale designbibliotek-kopien i stedet for Panda CSS/NDLA-primitiver; Plotly.js som ekstra grafbibliotek; Bun i stedet for npm. Avvikene er dokumentert i `AGENTS.md` §13, men formell godkjenning er ikke bekreftet.
+- **Samlet kodekontroll:** oppgavelisten dokumenterer 24 lint-feil i designsystemets leverandørkopi. Disse må løses med en rettet bibliotekversjon, ikke lokale endringer i leverandørkoden.
+- **Komplett automatisert nettlesertest:** tidligere full kjøring var blokkert av manglende Chromium i testkjøreren. Målrettede kontroller er gjennomført, men en komplett grønn sluttkjøring må dokumenteres.
+- **Fersk avhengighetskontroll:** kjør og dokumenter en ny kontroll før overlevering.
+- **NDLA-leveransen og eget opphav:** kontroller bilde, fonter og øvrige ressurser på https://statisk.ndla.no/simulering/populasjonsgenetikk/. Forsidebildet er nå referert via en ekstern asset-tjeneste og må leveres fra eget opphav, eller få særskilt godkjenning. Legg til en nettverkstest som avviser uavklarte eksterne kall. Kontroller HTTP-hoder for sikkerhet og fri innbygging, og målform, fokus og fullskjerm i den faktiske artikkelrammen.
+- **Fontlisens:** bekreft retten til å distribuere de selvhostede Satoshi-filene. Dette er en egen lisensavklaring.
 
 ## Lisenser og kreditering
 

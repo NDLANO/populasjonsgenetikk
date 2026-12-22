@@ -3,13 +3,18 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/design-system/ndla-designsystem-2be42c";
 
-type Props = { embeddedLabel: string; fullscreenLabel: string; exitLabel: string };
+type Props = {
+  embeddedLabel: string;
+  fullscreenLabel: string;
+  exitLabel: string;
+  getWindowUrl: () => string;
+};
 
 /**
  * Same oppførsel som FullscreenButton i designsystemet, men med eget ikon
  * når appen står i en iframe: der åpnes et nytt vindu, ikke fullskjerm.
  */
-export function WindowButton({ embeddedLabel, fullscreenLabel, exitLabel }: Props) {
+export function WindowButton({ embeddedLabel, fullscreenLabel, exitLabel, getWindowUrl }: Props) {
   const [embedded, setEmbedded] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
 
@@ -42,7 +47,7 @@ export function WindowButton({ embeddedLabel, fullscreenLabel, exitLabel }: Prop
       title={label}
       onClick={() => {
         if (window.self !== window.top) {
-          window.open(window.location.href, "_blank", "noopener");
+          window.open(getWindowUrl(), "_blank", "noopener");
         } else if (!document.fullscreenElement) {
           void document.documentElement.requestFullscreen?.().catch(() => {});
         } else {

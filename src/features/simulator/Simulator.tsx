@@ -13,6 +13,7 @@ import {
 } from "react";
 import { PlotlyChart } from "./PlotlyChart";
 import { WindowButton } from "./WindowButton";
+import { parseWindowState, windowStateUrl, type Settings } from "./window-state";
 import { sampleRows } from "./chart";
 import { spokenNumberValue, spokenText, spokenValues } from "./spoken";
 
@@ -34,24 +35,6 @@ import {
   type SimResult,
   type ValidationError,
 } from "./model";
-
-type Settings = {
-  generations: number;
-  numPops: 1 | 2;
-  p0: [number, number];
-  fitness: [[number, number, number], [number, number, number]];
-  mu: number;
-  nu: number;
-  useDrift: boolean;
-  N: number;
-  useBottleneck: boolean;
-  bStart: number;
-  bDuration: number;
-  bSize: number;
-  useMigration: boolean;
-  m12: number;
-  m21: number;
-};
 
 const DEFAULTS: Settings = {
   generations: 100,
@@ -129,6 +112,7 @@ const rowSpacer = (
 
 // Tomme tallfelt meldes hit, slik at simuleringen ikke kjører med en stille 0 (feil i originalen).
 type EmptyFields = {
+  drafts: Record<string, string>;
   resetVersion: number;
   report: (id: string, label: string, empty: boolean) => void;
   message: string;
@@ -160,6 +144,7 @@ function refocusAfterDialog(
 }
 
 const EmptyFieldsContext = createContext<EmptyFields>({
+  drafts: {},
   resetVersion: 0,
   report: () => {},
   message: "",
@@ -179,6 +164,7 @@ function Spoken({ text, values = false }: { text: string; values?: boolean }) {
 }
 
 function NumberField(props: {
+  fieldKey: string;
   label: string;
   value: number;
   min: number;
@@ -199,17 +185,19 @@ function NumberField(props: {
   const autoId = useId();
   const id = props.id ?? autoId;
   const errId = `${id}-err`;
-  const { report, message, ruleMessage, resetVersion } = useContext(EmptyFieldsContext);
+  const { drafts, report, message, ruleMessage, resetVersion } = useContext(EmptyFieldsContext);
   const [text, setText] = useState(String(props.value));
   const empty = text.trim() === "" || Number.isNaN(Number(text));
   const invalid = empty || !!props.invalid;
 
   // Hold teksten i takt med verdien når den endres utenfra (for eksempel Tilbakestill).
   useEffect(() => {
-    setText((prev) =>
-      prev.trim() !== "" && Number(prev) === props.value ? prev : String(props.value),
+    setText(
+      (prev) =>
+        drafts[props.fieldKey] ??
+        (prev.trim() !== "" && Number(prev) === props.value ? prev : String(props.value)),
     );
-  }, [props.value, resetVersion]);
+  }, [props.value, resetVersion, drafts, props.fieldKey]);
 
   useEffect(() => {
     report(id, props.label, empty);
@@ -240,11 +228,15 @@ function NumberField(props: {
         aria-describedby={invalid ? errId : undefined}
         onChange={(e) => {
           setText(e.target.value);
+          drafts[props.fieldKey] = e.target.value;
           const v = Number(e.target.value);
           if (e.target.value.trim() === "" || Number.isNaN(v)) return;
           const hi = props.max ?? Number.POSITIVE_INFINITY;
           const bounded = Math.min(hi, Math.max(props.min, v));
-          if (bounded !== v) setText(String(bounded));
+          if (bounded !== v) {
+            setText(String(bounded));
+            drafts[props.fieldKey] = String(bounded);
+          }
           props.onChange(bounded);
         }}
       />
@@ -417,9 +409,11 @@ export function Simulator({ lang }: { lang: Lang }) {
   // overskrifta og les frå toppen av artikkelen rundt ramma.
   const resetFocusTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(resetFocusTimer.current), []);
+  const draftsRef = useRef<Record<string, string>>({});
   const [emptyFields, setEmptyFields] = useState<Record<string, string>>({});
   const emptyCtx = useMemo<EmptyFields>(
     () => ({
+      drafts: draftsRef.current,
       resetVersion: resetCount,
       message: t("errEmptyField"),
       ruleMessage: t("errSeeSummary"),
@@ -456,6 +450,32 @@ export function Simulator({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (page === "table") tableHeadingRef.current?.focus();
   }, [page, allRows]);
+  const restoredWindow = useRef(false);
+  useEffect(() => {
+    if (restoredWindow.current) return;
+    const state = parseWindowState(window.location.hash);
+    // Preview starts in nb before resolving the URL; wait for the matching language.
+    if (!state || state.lang !== lang) return;
+    restoredWindow.current = true;
+    draftsRef.current = state.drafts;
+    setS(state.settings);
+    setRun(state.run);
+    setResultsExtended(state.resultsExtended);
+    setView(state.view);
+    setReadGen(state.readGen);
+    setReadout(state.readout);
+    setAllRows(state.allRows);
+    setRuleErrors(state.ruleErrors);
+    setResetCount((n) => n + 1);
+    setPage(state.page);
+    // Remove the transfer payload from history once it has been consumed.
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname + window.location.search,
+    );
+  }, [lang]);
+
   const readGenId = useId();
   const displayedGenerationsId = useId();
   const resetDialogRef = useRef<HTMLDialogElement>(null);
@@ -485,6 +505,7 @@ export function Simulator({ lang }: { lang: Lang }) {
     setRun({ settings: s, result: simulate(params) });
     setResultsExtended(false);
     setReadout("");
+    delete draftsRef.current["readGen"];
     setReadGen(0);
     setAllRows(false);
     setPage("results");
@@ -608,6 +629,7 @@ export function Simulator({ lang }: { lang: Lang }) {
               {/* Éi rad: ledetekst øvst, hint/populasjonsnamn i midten, felt nedst på linje. */}
               <div className="flex flex-wrap items-start gap-x-6 gap-y-3 header:grid header:grid-cols-[1fr_auto_1fr_1fr]">
                 <NumberField
+                  fieldKey="generations"
                   help={rowSpacer}
                   label={t("generations")}
                   value={s.generations}
@@ -641,6 +663,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   /* Én populasjon: feltet får overskrifta som ledetekst, så teksten står bare én gang. */
                   <div className="min-w-0">
                     <NumberField
+                      fieldKey="p0-0"
                       help={rowSpacer}
                       label={t("startFreq")}
                       value={s.p0[0]}
@@ -658,6 +681,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                     <div className="flex flex-wrap gap-x-6 gap-y-2 header:grid header:grid-cols-2">
                       {pops.map((i) => (
                         <NumberField
+                          fieldKey={`p0-${i}`}
                           key={i}
                           label={t("population", { n: i + 1 })}
                           subLabel
@@ -692,6 +716,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                         <div className="grid grid-cols-3 gap-2">
                           {([0, 1, 2] as const).map((g) => (
                             <NumberField
+                              fieldKey={`fitness-${pop}-${g}`}
                               key={g}
                               label={t("fitness", { g: GENOTYPES[g] })}
                               value={s.fitness[pop][g]}
@@ -719,6 +744,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <NumberField
+                      fieldKey="mu"
                       label={t("mu")}
                       value={s.mu}
                       min={0}
@@ -727,6 +753,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                       onChange={(v) => set("mu", v)}
                     />
                     <NumberField
+                      fieldKey="nu"
                       label={t("nu")}
                       value={s.nu}
                       min={0}
@@ -769,6 +796,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                       >
                         <div className="space-y-2">
                           <NumberField
+                            fieldKey="N"
                             label={t("popSize")}
                             value={s.N}
                             min={10}
@@ -787,6 +815,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                               {s.useBottleneck && (
                                 <div className="grid gap-2">
                                   <NumberField
+                                    fieldKey="bStart"
                                     label={t("bottleneckStart")}
                                     value={s.bStart}
                                     invalid={bad("bottleneckStart")}
@@ -796,6 +825,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                     onChange={(v) => set("bStart", Math.round(v))}
                                   />
                                   <NumberField
+                                    fieldKey="bDuration"
                                     label={t("bottleneckDuration")}
                                     value={s.bDuration}
                                     invalid={bad("bottleneckDuration")}
@@ -805,6 +835,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                     onChange={(v) => set("bDuration", Math.round(v))}
                                   />
                                   <NumberField
+                                    fieldKey="bSize"
                                     label={t("bottleneckSize")}
                                     value={s.bSize}
                                     invalid={bad("bottleneckSize")}
@@ -849,6 +880,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                           >
                             <div className="grid gap-2">
                               <NumberField
+                                fieldKey="m12"
                                 label={t("m12")}
                                 value={s.m12}
                                 invalid={bad("migrationZero")}
@@ -859,6 +891,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                                 onChange={(v) => set("m12", v)}
                               />
                               <NumberField
+                                fieldKey="m21"
                                 label={t("m21")}
                                 value={s.m21}
                                 invalid={bad("migrationZero")}
@@ -924,6 +957,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                       <Button
                         type="button"
                         onClick={() => {
+                          draftsRef.current = {};
                           setS(DEFAULTS);
                           setView("alleles");
                           setRuleErrors([]);
@@ -1179,6 +1213,7 @@ export function Simulator({ lang }: { lang: Lang }) {
                           <label htmlFor={readGenId}>{t("readHeading")}</label>
                         </h3>
                         <NumberField
+                          fieldKey="readGen"
                           id={readGenId}
                           label={t("readHeading")}
                           hideLabel
@@ -1324,6 +1359,22 @@ export function Simulator({ lang }: { lang: Lang }) {
           <div className="relative flex w-full items-center gap-2">
             <div aria-hidden="true" className="h-1 flex-1 bg-(--colors-surface-brand-2-bold)" />
             <WindowButton
+              getWindowUrl={() =>
+                windowStateUrl(window.location.href, {
+                  version: 1,
+                  lang,
+                  page,
+                  settings: s,
+                  run,
+                  resultsExtended,
+                  view,
+                  readGen,
+                  readout,
+                  allRows,
+                  ruleErrors,
+                  drafts: draftsRef.current,
+                })
+              }
               embeddedLabel={t("openWindow")}
               fullscreenLabel={t("openFullscreen")}
               exitLabel={t("exitFullscreen")}

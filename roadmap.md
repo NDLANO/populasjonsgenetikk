@@ -35,3 +35,11 @@ Avgrensning: fjerne bekreftet ubrukte malpakker og gammel illustrasjonsreferanse
 
 - [x] `bun run build:static` lager ren HTML, JS og CSS i `dist-static/` med relative stier og forsidebildet fra eget opphav. Kontrollert i nettleser fra undermappa `/simulering/populasjonsgenetikk/` på nb/nn; eneste eksterne kall er Fontshare.
 - [ ] Legge innholdet i `dist-static/` på statisk.ndla.no og kontrollere det i den faktiske artikkelrammen (gjøres hos NDLA).
+
+## Fortsette i eget vindu og fullskjerm
+
+Avgrensning: behold feltutkast, innstillinger, eksisterende simuleringsresultater og valgt side ved åpning fra iframe. Ingen serverlagring eller endring av modellen. Kontroller overføring, tomme felt, videre kjøring og fullskjerm på nb/nn, samt statisk bygg.
+
+- [x] Lokal overføring og validering av innhold, med bevaring av allerede beregnede tilfeldige resultater.
+- [x] 39 enhetstester og samlet lint bestod (0 feil, 2 eksisterende leverandøradvarsler); statisk produksjonsbygg bestod. Nettleserkontroll på nb/nn i både Lovable-forhåndsvisningen og statisk utgave: oppsett, tomt felt i lukket dialog, feil og tilbakestilling, resultatvisning og avlesning, eksakte tilfeldige resultater i tabellen, fullskjerm inn/ut og videre utvidelse til 650 generasjoner.
+- [ ] Bekrefte vindusbytte i den faktiske NDLA-artikkelrammen etter at den nye statiske utgaven er lagt ut (gjøres hos NDLA).

@@ -19,7 +19,7 @@ Bygger på [populasjonsgenetikkweb](https://github.com/johanrei78/populasjonsgen
 - **Tilgjengelige alternativer til graf:** egen tabellvisning som åpner med alle generasjoner og lar deg veksle mellom alle tall og et utdrag, samt avlesning av en valgt generasjon. Det er ikke et eget sammendrag av grafens utvikling.
 - **Bokmål og nynorsk:** full støtte for begge målformer via `?lang=nb` og `?lang=nn`.
 - **Tilpasset innbygging:** kompakt visning laget for artikkelramme (iframe) hos NDLA, med full tastaturstøtte og automatiserte WCAG 2.1 AA-tester.
-- **Fullskjerm:** knappen ved siden av opphavsrett åpner appen i eget vindu fra en artikkelramme. Når appen står alene, veksler knappen mellom vanlig visning og fullskjerm. Åpning fra en innbygd ramme krever at rammen tillater nye vinduer (`allow-popups` ved bruk av `sandbox`).
+- **Fullskjerm:** knappen ved siden av opphavsrett åpner appen i eget vindu fra en artikkelramme. Når appen står alene, veksler knappen mellom vanlig visning og fullskjerm. Innstillinger (også tomme felt), eksisterende simulering, valgt side, tabellutvalg og avlesning følger med til det nye vinduet. Inn- og utgang fra fullskjerm beholder innholdet. Overføringen skjer lokalt via et URL-fragment som fjernes etter lasting, uten server- eller nettleserlagring. Åpning fra en innbygd ramme krever at rammen tillater nye vinduer (`allow-popups` ved bruk av `sandbox`).
 
 ## Kompetansemål (LK20)
 

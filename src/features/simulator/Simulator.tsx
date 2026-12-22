@@ -1208,7 +1208,14 @@ export function Simulator({ lang }: { lang: Lang }) {
 
                   <div className="flex flex-wrap items-start gap-(--spacing-small)">
                     <div className="space-y-2">
-                      <div className="flex flex-wrap items-end gap-3">
+                      <form
+                        className="flex flex-wrap items-end gap-3"
+                        noValidate
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          readOff();
+                        }}
+                      >
                         <h3 className="flex min-h-11 items-center simulator-heading-3">
                           <label htmlFor={readGenId}>{t("readHeading")}</label>
                         </h3>
@@ -1223,10 +1230,8 @@ export function Simulator({ lang }: { lang: Lang }) {
                           step={1}
                           onChange={(v) => setReadGen(Math.round(v))}
                         />
-                        <Button type="button" onClick={readOff}>
-                          {t("readButton")}
-                        </Button>
-                      </div>
+                        <Button type="submit">{t("readButton")}</Button>
+                      </form>
                       <p aria-live="polite">
                         <Spoken text={readout} values />
                       </p>

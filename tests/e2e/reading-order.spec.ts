@@ -707,6 +707,31 @@ for (const [lang, t] of langs) {
 }
 
 for (const [lang, t] of langs) {
+  test(`Enter leser av valgt generasjon uten å flytte fokus (${lang})`, async ({ page }) => {
+    await twoPops(page, lang, t);
+    await page.getByRole("button", { name: t.run, exact: true }).click();
+    const field = page.getByRole("spinbutton", { name: t.readHeading, exact: true });
+    const readout = page.locator('p[aria-live="polite"]:not(.sr-only)');
+    await field.fill("25");
+    await field.press("Enter");
+    await expect(readout).toContainText("Generasjon 25:");
+    await expect(field).toBeFocused();
+    await field.fill("101");
+    await expect(field).toHaveValue("100");
+    await field.press("Enter");
+    await expect(readout).toContainText("Generasjon 100:");
+    await field.fill("30");
+    await field.press("Tab");
+    const button = page.getByRole("button", { name: t.readButton, exact: true });
+    await expect(button).toBeFocused();
+    await button.press("Enter");
+    await expect(readout).toContainText("Generasjon 30:");
+    await field.fill("");
+    await field.press("Enter");
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(readout).not.toContainText("Generasjon 30:");
+  });
+
   test(`avlesningen nullstilles når visningen byttes (${lang})`, async ({ page }) => {
     await twoPops(page, lang, t);
     await page.getByRole("button", { name: t.run, exact: true }).click();
